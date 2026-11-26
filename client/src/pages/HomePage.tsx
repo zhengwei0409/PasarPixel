@@ -1,80 +1,126 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowUpRight, Box, Film, ImageIcon, Layers, Music2, Search, Sparkles, Type } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import AssetSection from "@/components/home/AssetSection";
-import FloatingShapes from "@/components/home/FloatingShapes";
+import AssetCard from "@/components/marketplace/AssetCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useBrowseAssets } from "@/hooks/useAsset";
 import { cn } from "@/lib/utils";
 import type { AssetCategory } from "@/types/asset";
+import "./HomePage.css";
 
 const CATEGORIES = [
-    { value: "ALL", label: "All assets", icon: Layers },
-    { value: "THREE_D_MODEL", label: "3D models", icon: Box },
-    { value: "IMAGE", label: "Images", icon: ImageIcon },
-    { value: "VIDEO", label: "Videos", icon: Film },
-    { value: "SOUND_EFFECT", label: "Audio", icon: Music2 },
-    { value: "FONT", label: "Fonts", icon: Type },
-    { value: "ANIMATION", label: "Animations", icon: Sparkles },
-] satisfies { value: AssetCategory | "ALL"; label: string; icon: typeof Search }[];
+    { value: "ALL", label: "All assets" },
+    { value: "THREE_D_MODEL", label: "3D models" },
+    { value: "IMAGE", label: "Images" },
+    { value: "VIDEO", label: "Videos" },
+    { value: "SOUND_EFFECT", label: "Audio" },
+    { value: "FONT", label: "Fonts" },
+    { value: "ANIMATION", label: "Animations" },
+] satisfies { value: AssetCategory | "ALL"; label: string }[];
+
+const TRENDING_LIMIT = 4;
+const NEW_RELEASES_LIMIT = 12;
 
 export default function HomePage() {
     const navigate = useNavigate();
-    const [keyword, setKeyword] = useState("");
-    const [category, setCategory] = useState<AssetCategory | "ALL">("ALL");
+    const [searchParams, setSearchParams] = useSearchParams();
+    const keyword = searchParams.get("keyword") ?? "";
+    const category = CATEGORIES.find(({ value }) => value === searchParams.get("category"))?.value ?? "ALL";
+    const trending = useBrowseAssets({ sort: "best_selling", page: 1, pageSize: TRENDING_LIMIT });
+    const newReleases = useBrowseAssets({ sort: "newest", page: 1, pageSize: NEW_RELEASES_LIMIT });
+    const latest = newReleases.data?.items[0];
+
+    function updateSearchDraft(field: "keyword" | "category", value: string) {
+        const next = new URLSearchParams(searchParams);
+        if (!value || (field === "category" && value === "ALL")) next.delete(field);
+        else next.set(field, value);
+        setSearchParams(next, { replace: true, preventScrollReset: true });
+    }
 
     return (
-        <main className="relative isolate min-h-[calc(100dvh-73px)] bg-[#f7f7f2] text-[#252823]">
-            <FloatingShapes />
-            <section aria-labelledby="home-heading" className="relative z-10 overflow-hidden border-b border-[#e7e9e1] px-4 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,#e3e8d8_0%,transparent_65%)]" />
-                <div className="relative mx-auto max-w-[960px] text-center">
-                    <p className="mb-5 text-[10px] font-medium tracking-[0.22em] text-[#74796c]">GOOD IDEAS START WITH A GREAT FIND</p>
-                    <h1 id="home-heading" className="text-[clamp(2.5rem,5.5vw,4.5rem)] leading-[1.07] font-semibold tracking-[-0.055em]">
-                        Find your next<br /><span className="font-normal text-[#7a8568] italic">creative asset.</span>
-                    </h1>
-                    <p className="mx-auto mt-6 max-w-[440px] text-sm leading-6 text-[#73776e] sm:text-base sm:leading-7">
-                        From the first spark to the finishing touch.<br className="hidden sm:block" /> Discover assets that bring your ideas to life.
-                    </p>
+        <main className="home-page min-h-[calc(100dvh-73px)]">
+            <section aria-labelledby="home-heading" className="border-b border-[var(--home-line)] bg-[var(--home-hero)]">
+                <div className={cn("home-content grid items-center gap-9 py-10 sm:gap-12 sm:py-14 lg:py-16",
+                    (latest || newReleases.isPending) && "lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)]")}>
+                    <div className="min-w-0">
+                        <h1 id="home-heading" className="max-w-[680px] text-balance text-[clamp(2.5rem,6.4vw,5.25rem)] leading-[1.02] font-bold tracking-[-0.04em]">
+                            Digital assets for <span className="text-[var(--home-accent)]">your next project.</span>
+                        </h1>
+                        <p className="mt-5 max-w-[46ch] text-lg leading-7 text-[var(--home-muted)]">
+                            Shop 3D models, images, videos, audio, fonts and animations.
+                        </p>
 
-                    <form
-                        role="search"
-                        aria-label="Find creative assets"
-                        className="mx-auto mt-9 flex max-w-[600px] items-center gap-2 rounded-xl border border-[#dfe4d6] bg-white p-2 shadow-[0_8px_24px_-16px_rgba(37,40,35,0.2)]"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            const params = new URLSearchParams();
-                            if (keyword.trim()) params.set("keyword", keyword.trim());
-                            if (category !== "ALL") params.set("category", category);
-                            navigate(`/marketplace${params.size ? `?${params.toString()}` : ""}`);
-                        }}
-                    >
-                        <Search className="ml-2 size-[18px] shrink-0 text-[#85897f]" aria-hidden="true" />
-                        <Input type="search" aria-label="Search assets" placeholder="Search for models, images, sounds…" value={keyword} onChange={(event) => setKeyword(event.target.value)} className="h-10 min-w-0 rounded-md border-0 bg-transparent px-1 shadow-none placeholder:text-[#a0a499] focus-visible:ring-[#7a8568]/20" />
-                        <Button type="submit" className="h-10 rounded-lg bg-[#30392b] px-4 text-xs font-medium text-white hover:bg-[#444f3a] motion-reduce:transition-none sm:px-6 sm:text-sm">Search</Button>
-                    </form>
-
-                    <div className="mx-auto mt-4 flex flex-nowrap gap-2 overflow-x-auto px-1 py-1" role="group" aria-label="Search category">
-                        {CATEGORIES.map(({ value, label, icon: Icon }) => (
-                            <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)} className={cn(
-                                "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-[11px] font-medium whitespace-nowrap transition-colors first:ml-auto last:mr-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7a8568] motion-reduce:transition-none",
-                                category === value ? "border-[#657152] bg-[#657152] text-white" : "border-transparent bg-[#eceee7] text-[#73776e] hover:border-[#c5cfb5] hover:bg-[#e3e8d8] hover:text-[#30392b]",
-                            )}><Icon className="size-3" aria-hidden="true" />{label}</button>
-                        ))}
+                        <form
+                            role="search"
+                            aria-label="Find digital assets"
+                            className="mt-7 max-w-[33rem] sm:mt-8"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                const params = new URLSearchParams();
+                                const term = keyword.trim();
+                                if (term) params.set("keyword", term);
+                                if (category !== "ALL") params.set("category", category);
+                                navigate({ pathname: "/marketplace", search: params.toString() });
+                            }}
+                        >
+                            <div className="flex items-center gap-2 rounded-xl border border-[var(--home-control-line)] bg-white p-1.5 sm:gap-3">
+                                <Search className="ms-2 size-5 shrink-0 text-[var(--home-muted)]" aria-hidden="true" />
+                                <Input
+                                    type="search"
+                                    aria-label="Search assets"
+                                    placeholder="Search assets"
+                                    value={keyword}
+                                    onChange={(event) => updateSearchDraft("keyword", event.target.value)}
+                                    className="h-11 min-w-0 flex-1 rounded-md border-0 bg-white px-1 text-base shadow-none placeholder:text-[var(--home-muted)] focus-visible:ring-2 focus-visible:ring-[var(--home-accent)] md:text-base"
+                                />
+                                <Button type="submit" className="h-11 shrink-0 rounded-lg bg-[var(--home-accent)] px-4 text-base font-semibold text-white hover:bg-[var(--home-accent-hover)] focus-visible:ring-[var(--home-accent)] sm:px-6">
+                                    Search
+                                </Button>
+                            </div>
+                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
+                                <label className="flex min-w-0 items-center gap-2 text-base font-medium text-[var(--home-muted)]">
+                                    <span className="shrink-0">Search in</span>
+                                    <span className="relative">
+                                        <select
+                                            value={category}
+                                            onChange={(event) => updateSearchDraft("category", event.target.value)}
+                                            className="home-focus min-h-11 w-36 cursor-pointer appearance-none rounded-lg border border-[var(--home-control-line)] bg-white py-2 ps-3 pe-8 text-base font-semibold text-[var(--home-ink)]"
+                                        >
+                                            {CATEGORIES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                                        </select>
+                                        <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--home-accent)]" aria-hidden="true" />
+                                    </span>
+                                </label>
+                                <Link to="/marketplace" aria-label="Browse all assets" className="home-link home-focus inline-flex min-h-11 items-center gap-1.5 rounded-sm text-base font-semibold">
+                                    Browse all <ArrowRight className="size-4" aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </form>
                     </div>
-                    <p className="mt-6 text-xs text-[#85897f]">A world of possibilities. One place to explore.</p>
+
+                    {latest ? (
+                        <section aria-labelledby="latest-release-heading" className="min-w-0">
+                            <h2 id="latest-release-heading" className="mb-2.5 text-xl font-semibold tracking-[-0.02em]">
+                                Latest release
+                            </h2>
+                            <AssetCard asset={latest} variant="showcase" />
+                        </section>
+                    ) : newReleases.isPending ? (
+                        <div aria-hidden="true" className="aspect-[4/3] rounded-2xl bg-[var(--home-tint)] motion-safe:animate-pulse" />
+                    ) : null}
                 </div>
             </section>
 
-            <div className="relative z-10 mx-auto max-w-[1104px] space-y-16 px-4 py-14 sm:space-y-20 sm:px-8 sm:py-20 lg:px-12">
-                <AssetSection title="Trending" eyebrow="COMMUNITY FAVORITES" description="The assets creators keep coming back for." sort="best_selling" layout="grid" limit={4} />
-                <AssetSection title="New releases" eyebrow="FRESH ON THE MARKETPLACE" description="Newly uploaded. Ready for your next project." sort="newest" layout="scroller" limit={12} />
-            </div>
+            <AssetSection title="Trending" sort="best_selling" layout="grid" limit={TRENDING_LIMIT} query={trending} />
+            <AssetSection title="New releases" sort="newest" layout="scroller" limit={NEW_RELEASES_LIMIT} query={newReleases} />
 
-            <footer className="relative z-10 border-t border-[#e7e9e1] px-4 py-7 sm:px-8">
-                <div className="mx-auto flex max-w-[1008px] flex-wrap items-center justify-between gap-4 text-xs text-[#85897f]">
-                    <p>PasarPixel <span className="mx-2 text-[#c5cfb5]">/</span> Creative assets. New possibilities.</p>
-                    <Link to="/marketplace" className="inline-flex items-center gap-1.5 rounded-sm text-[#657152] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568]">Explore the marketplace <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>
+            <footer className="bg-[var(--home-ink)] text-white">
+                <div className="home-content flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5">
+                    <p className="text-base font-semibold">PasarPixel</p>
+                    <Link to="/verify" className="inline-flex min-h-11 items-center gap-2 rounded-sm text-base font-medium text-[var(--home-coral)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">
+                        Verify a license <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
                 </div>
             </footer>
         </main>

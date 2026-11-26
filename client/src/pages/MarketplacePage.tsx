@@ -308,7 +308,7 @@ export default function MarketplacePage() {
                                 </Select>
                                 <span aria-hidden="true" className="h-7 w-px shrink-0 bg-[#dfe4d6]" />
                                 <Search className="size-[18px] shrink-0 text-[#85897f]" aria-hidden="true" />
-                                <Input type="search" placeholder="Search for models, images, sounds…" value={keyword} onChange={(event) => setBrowseParam("keyword", event.target.value)} aria-label="Search marketplace assets" className="h-10 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1 shadow-none placeholder:text-[#a0a499] focus-visible:ring-[#7a8568]/20" />
+                                <Input type="search" placeholder="Search assets" value={keyword} onChange={(event) => setBrowseParam("keyword", event.target.value)} aria-label="Search marketplace assets" className="h-10 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1 shadow-none placeholder:text-[#5e6357] focus-visible:ring-[#7a8568]/20" />
                                 <Button type="submit" className="h-10 rounded-lg bg-[#30392b] px-4 text-xs font-medium text-white hover:bg-[#444f3a] motion-reduce:transition-none sm:px-6 sm:text-sm">Search</Button>
                             </form>
                             <div className="flex flex-wrap items-center justify-between gap-4">

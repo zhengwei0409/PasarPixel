@@ -10,10 +10,12 @@ import AccountMenu from './AccountMenu';
 import NotificationBell from './NotificationBell';
 import CurrencySwitcher from './CurrencySwitcher';
 import logo from '@/assets/pasarpixel-logo.jpeg';
+import './Navbar.css';
 
 export default function Navbar() {
     const { user, logout } = useAuth();
     const location = useLocation();
+    const homeTheme = location.pathname === '/' ? 'home' : undefined;
     const [menuLocation, setMenuLocation] = useState<string | null>(null);
     const menuTriggerRef = useRef<HTMLButtonElement>(null);
     const menuOpen = menuLocation === location.key;
@@ -35,10 +37,19 @@ export default function Navbar() {
             open={menuOpen}
             onOpenChange={(open) => setMenuLocation(open ? location.key : null)}
         >
-            <header className="sticky top-0 z-40 border-b border-[#e7e9e1] bg-[#fcfcfa]/95 text-[#252823] backdrop-blur-xl">
-                <div className="mx-auto flex h-18 max-w-[1296px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
+            <header
+                data-navbar-theme={homeTheme}
+                className={cn(
+                    'site-navbar-theme sticky top-0 z-40 border-b border-[var(--nav-line)] text-[var(--nav-ink)]',
+                    homeTheme ? 'bg-[var(--nav-surface)]' : 'bg-[var(--nav-surface)]/95 backdrop-blur-xl',
+                )}
+            >
+                <div className={cn(
+                    'flex h-18 items-center justify-between gap-4',
+                    homeTheme ? 'home-content' : 'mx-auto max-w-[1296px] px-4 sm:px-8 lg:px-12',
+                )}>
                     <div className="flex min-w-0 items-center gap-10">
-                        <Link to="/" aria-label="PasarPixel home" className="group flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568]">
+                        <Link to="/" aria-label="PasarPixel home" className="group flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus)]">
                             <svg
                                 viewBox="600 236 336 344"
                                 className="size-6 transition-transform duration-300 group-hover:-rotate-6 motion-reduce:transition-none"
@@ -52,13 +63,13 @@ export default function Navbar() {
                                             values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.26575 -0.894 -0.09025 0 1.25"
                                             result="logoMask"
                                         />
-                                        <feFlood floodColor="#30392b" />
+                                        <feFlood floodColor="var(--nav-action)" />
                                         <feComposite in2="logoMask" operator="in" />
                                     </filter>
                                 </defs>
                                 <image href={logo} width="1536" height="1024" filter="url(#navbar-logo-theme)" />
                             </svg>
-                            <span className="text-lg font-semibold tracking-[-0.045em]">Pasar<span className="font-normal text-[#657152]">Pixel</span></span>
+                            <span className="text-lg font-semibold tracking-[-0.045em]">Pasar<span className="font-normal text-[var(--nav-accent)]">Pixel</span></span>
                         </Link>
 
                         <nav aria-label="Main navigation" className="hidden h-18 items-center gap-7 lg:flex">
@@ -67,8 +78,8 @@ export default function Navbar() {
                                     key={to}
                                     to={to}
                                     className={({ isActive }) => cn(
-                                        'relative flex h-full items-center rounded-sm text-sm transition-colors duration-200 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-[#7a8568] after:transition-transform after:duration-200 hover:text-[#30392b] hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568] motion-reduce:transition-none motion-reduce:after:transition-none',
-                                        isActive ? 'font-medium text-[#30392b] after:scale-x-100' : 'text-[#73776e]',
+                                        'nav-control-text relative flex h-full items-center rounded-sm transition-colors duration-200 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-[var(--nav-focus)] after:transition-transform after:duration-200 hover:text-[var(--nav-action)] hover:after:scale-x-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus)] motion-reduce:transition-none motion-reduce:after:transition-none',
+                                        isActive ? 'font-medium text-[var(--nav-action)] after:scale-x-100' : 'text-[var(--nav-muted)]',
                                     )}
                                 >
                                     {label}
@@ -79,36 +90,36 @@ export default function Navbar() {
 
                     <div className="flex shrink-0 items-center gap-1 sm:gap-3">
                         <div className="hidden sm:block"><CurrencySwitcher /></div>
-                        <div aria-hidden="true" className="mx-1 hidden h-5 w-px bg-[#e2e5dc] sm:block" />
+                        <div aria-hidden="true" className="mx-1 hidden h-5 w-px bg-[var(--nav-line)] sm:block" />
                         {user ? (
                             <>
                                 {isBuyer && (
-                                    <Button asChild variant="ghost" size="icon" className="relative hidden size-10 rounded-full text-[#657152] hover:bg-[#eef0e7] hover:text-[#30392b] motion-reduce:transition-none sm:inline-flex">
+                                    <Button asChild variant="ghost" size="icon" className="relative hidden size-10 rounded-full text-[var(--nav-accent)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-action)] motion-reduce:transition-none sm:inline-flex">
                                         <NavLink to="/cart" aria-label={cartLabel}>
                                             <ShoppingBag className="size-[18px]" aria-hidden="true" />
                                             {cartCount > 0 && (
-                                                <span aria-hidden="true" className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#657152] px-1 text-[9px] font-medium text-white ring-2 ring-[#fcfcfa]">
+                                                <span aria-hidden="true" className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--nav-accent)] px-1 text-[9px] font-medium text-white ring-2 ring-[var(--nav-surface)]">
                                                     {cartBadge}
                                                 </span>
                                             )}
                                         </NavLink>
                                     </Button>
                                 )}
-                                <NotificationBell />
-                                <AccountMenu email={user.email} isBuyer={!!isBuyer} isSeller={user.roles.includes('SELLER')} logout={logout} />
+                                <NotificationBell theme={homeTheme} />
+                                <AccountMenu theme={homeTheme} email={user.email} isBuyer={!!isBuyer} isSeller={user.roles.includes('SELLER')} logout={logout} />
                             </>
                         ) : (
                             <>
-                                <Button asChild variant="ghost" className="h-10 px-3 text-xs font-medium text-[#555e49] hover:bg-[#eef0e7] hover:text-[#30392b] motion-reduce:transition-none sm:text-sm">
+                                <Button asChild variant="ghost" className="nav-control-text h-11 px-3 font-medium text-[var(--nav-label)] hover:bg-[var(--nav-hover)] hover:text-[var(--nav-action)] motion-reduce:transition-none">
                                     <Link to="/login">Sign in</Link>
                                 </Button>
-                                <Button asChild className="hidden h-10 rounded-lg bg-[#30392b] px-4 text-sm font-medium text-white hover:bg-[#444f3a] motion-reduce:transition-none sm:inline-flex">
+                                <Button asChild className="nav-control-text hidden h-10 rounded-lg bg-[var(--nav-action)] px-4 font-medium text-white hover:bg-[var(--nav-action-hover)] focus-visible:ring-[var(--nav-focus)] motion-reduce:transition-none sm:inline-flex">
                                     <Link to="/register">Create account</Link>
                                 </Button>
                             </>
                         )}
                         <Collapsible.Trigger asChild>
-                            <Button ref={menuTriggerRef} variant="ghost" size="icon" className="size-10 text-[#555e49] hover:bg-[#eef0e7] motion-reduce:transition-none lg:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}>
+                            <Button ref={menuTriggerRef} variant="ghost" size="icon" className="size-11 text-[var(--nav-label)] hover:bg-[var(--nav-hover)] motion-reduce:transition-none lg:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}>
                                 {menuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
                             </Button>
                         </Collapsible.Trigger>
@@ -116,7 +127,7 @@ export default function Navbar() {
                 </div>
 
                 <Collapsible.Content
-                    className="border-t border-[#e7e9e1] bg-[#fcfcfa] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-200 motion-reduce:animate-none lg:hidden"
+                    className="border-t border-[var(--nav-line)] bg-[var(--nav-surface)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-200 motion-reduce:animate-none lg:hidden"
                     onKeyDown={(event) => {
                         if (event.key === 'Escape') {
                             setMenuLocation(null);
@@ -124,24 +135,27 @@ export default function Navbar() {
                         }
                     }}
                 >
-                    <nav aria-label="Mobile navigation" className="mx-auto max-w-[1296px] space-y-1 px-4 py-4 sm:px-8">
+                    <nav aria-label="Mobile navigation" className={cn(
+                        'space-y-1 py-4',
+                        homeTheme ? 'home-content' : 'mx-auto max-w-[1296px] px-4 sm:px-8',
+                    )}>
                         {[...links, ...(isBuyer ? [{ to: '/cart', label: 'Shopping cart' }] : [])].map(({ to, label }) => (
                             <NavLink key={to} to={to} aria-label={to === '/cart' ? cartLabel : undefined} onClick={() => setMenuLocation(null)} className={({ isActive }) => cn(
-                                'flex items-center justify-between rounded-lg px-3 py-3 text-sm transition-colors hover:bg-[#eef0e7] focus-visible:outline-2 focus-visible:outline-[#7a8568] motion-reduce:transition-none',
-                                isActive ? 'bg-[#eef0e7] font-medium text-[#30392b]' : 'text-[#73776e]',
+                                'nav-control-text flex items-center justify-between rounded-lg px-3 py-3 transition-colors hover:bg-[var(--nav-hover)] focus-visible:outline-2 focus-visible:outline-[var(--nav-focus)] motion-reduce:transition-none',
+                                isActive ? 'bg-[var(--nav-hover)] font-medium text-[var(--nav-action)]' : 'text-[var(--nav-muted)]',
                             )}>
                                 {label}
                                 {to === '/cart' && cartCount > 0 && (
-                                    <span aria-hidden="true" className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#657152] px-1 text-[9px] font-medium text-white">
+                                    <span aria-hidden="true" className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--nav-accent)] px-1 text-[9px] font-medium text-white">
                                         {cartBadge}
                                     </span>
                                 )}
                             </NavLink>
                         ))}
-                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#e7e9e1] px-3 pt-4 sm:hidden">
+                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--nav-line)] px-3 pt-4 sm:hidden">
                             <CurrencySwitcher />
                             {!user && (
-                                <Button asChild className="h-10 bg-[#30392b] text-white hover:bg-[#444f3a] motion-reduce:transition-none">
+                                <Button asChild className="nav-control-text h-10 bg-[var(--nav-action)] text-white hover:bg-[var(--nav-action-hover)] focus-visible:ring-[var(--nav-focus)] motion-reduce:transition-none">
                                     <Link to="/register" onClick={() => setMenuLocation(null)}>Create account</Link>
                                 </Button>
                             )}

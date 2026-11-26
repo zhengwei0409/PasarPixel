@@ -1,0 +1,48 @@
+.home-page,
+[data-navbar-theme="home"] {
+    --home-canvas: #fffaf5;
+    --home-hero: #f7d6b8;
+    --home-ink: #292431;
+    --home-muted: #4a3c56;
+    --home-accent: #8028f5;
+    --home-accent-hover: #671acb;
+    --home-accent-text: #5518a3;
+    --home-coral: #ff775c;
+    --home-lavender: #b9a7ef;
+    --home-tint: color-mix(in srgb, var(--home-lavender) 32%, var(--home-canvas));
+    --home-line: #d9c9df;
+    --home-control-line: #79678b;
+}
+
+.home-page {
+    background: var(--home-canvas);
+    color: var(--home-ink);
+}
+
+.home-page ::selection {
+    background: var(--home-accent);
+    color: white;
+}
+
+.home-content {
+    width: min(calc(100% - clamp(2rem, 7vw, 6rem)), 75rem);
+    margin-inline: auto;
+}
+
+.home-focus:focus-visible {
+    outline: 2px solid var(--home-accent);
+    outline-offset: 3px;
+}
+
+.home-link {
+    color: var(--home-accent-text);
+    text-underline-offset: 0.24em;
+}
+
+.home-link:hover {
+    text-decoration: underline;
+}
+
+.home-release-list {
+    scrollbar-color: var(--home-control-line) transparent;
+}
