@@ -1,5 +1,6 @@
 FROM node:24-alpine
 
+ARG NODE_OPTIONS
 RUN npm install -g pnpm@10.33.3
 
 WORKDIR /app

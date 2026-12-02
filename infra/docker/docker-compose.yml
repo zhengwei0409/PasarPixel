@@ -1,3 +1,7 @@
+# Give Docker Desktop time to connect before Node tries another address.
+x-build-args: &build-args
+  NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
+
 services:
   rabbitmq:
     image: rabbitmq:4-management
@@ -35,6 +39,7 @@ services:
     build:
       context: ../..
       dockerfile: services/auth-service/Dockerfile
+      args: *build-args
     expose:
       - "3001"
     depends_on:
@@ -52,6 +57,7 @@ services:
     build:
       context: ../..
       dockerfile: services/main-api/Dockerfile
+      args: *build-args
     expose:
       - "3002"
     depends_on:
@@ -72,6 +78,7 @@ services:
     build:
       context: ../..
       dockerfile: services/notification-service/Dockerfile
+      args: *build-args
     expose:
       - "3003"
     depends_on:
@@ -89,6 +96,7 @@ services:
     build:
       context: ../..
       dockerfile: services/blockchain-service/Dockerfile
+      args: *build-args
     expose:
       - "3004"
     env_file:
@@ -139,14 +147,18 @@ services:
 
   client:
     build:
-      context: ../../client
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: client/Dockerfile
+      args: *build-args
     ports:
       - "5173:5173"
+    env_file:
+      - path: ../../client/.env
+        required: false
     volumes:
-      - ../../client:/app
-      - ../../shared:/shared:ro
-      - /app/node_modules
+      - ../../client/src:/app/client/src
+      - ../../client/public:/app/client/public
+      - ../../shared:/app/shared:ro
     depends_on:
       - auth-service
     

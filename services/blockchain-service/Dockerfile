@@ -1,6 +1,7 @@
 FROM node:24-alpine
 
 RUN apk add --no-cache openssl
+ARG NODE_OPTIONS
 RUN npm install -g pnpm@10.33.3
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./

@@ -2,6 +2,7 @@ FROM node:24-alpine
 
 RUN apk add --no-cache fontconfig ttf-dejavu ffmpeg
 
+ARG NODE_OPTIONS
 RUN npm install -g pnpm@10.33.3
 
 WORKDIR /app

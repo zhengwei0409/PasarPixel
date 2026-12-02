@@ -1,31 +1,33 @@
-import { defineConfig, searchForWorkspaceRoot } from 'vite'
+import { defineConfig, searchForWorkspaceRoot, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
+const rechartsEsToolkitEsm = {
+  name: 'recharts-es-toolkit-esm',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.replace(/\\/g, '/').includes('/recharts/')) return
+
+    // Use the ESM compat exports to avoid the CommonJS initialization crash.
+    // https://github.com/recharts/recharts/issues/7376
+    const updated = code.replace(
+      /import\s+([\w$]+)\s+from\s+(['"])es-toolkit\/compat\/([\w$]+)\2\s*;?/g,
+      (_, localName, _quote, exportName) =>
+        `import { ${exportName} as ${localName} } from 'es-toolkit/compat';`,
+    )
+    if (updated !== code) return { code: updated, map: null }
+  },
+} satisfies Plugin
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    {
-      name: 'recharts-es-toolkit-esm',
-      enforce: 'pre',
-      transform(code, id) {
-        if (!id.replace(/\\/g, '/').includes('/recharts/')) return
-
-        // The per-function compat entries are CommonJS. Use the same helpers
-        // from the ESM barrel to avoid a Vite 8 runtime initialization crash.
-        // https://github.com/recharts/recharts/issues/7376
-        const updated = code.replace(
-          /import\s+([\w$]+)\s+from\s+(['"])es-toolkit\/compat\/([\w$]+)\2\s*;?/g,
-          (_, localName, _quote, exportName) =>
-            `import { ${exportName} as ${localName} } from 'es-toolkit/compat';`,
-        )
-        if (updated !== code) return { code: updated, map: null }
-      },
+  plugins: [rechartsEsToolkitEsm, react(), tailwindcss()],
+  optimizeDeps: {
+    rolldownOptions: {
+      plugins: [rechartsEsToolkitEsm],
     },
-    react(),
-    tailwindcss(),
-  ],
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
