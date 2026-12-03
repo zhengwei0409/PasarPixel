@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import type { PaymentStatus } from "@/types/order";
 
 const statuses: Record<PaymentStatus, { label: string; className: string }> = {
@@ -7,11 +8,11 @@ const statuses: Record<PaymentStatus, { label: string; className: string }> = {
     REFUNDED: { label: "Refunded", className: "bg-muted text-muted-foreground" },
 };
 
-export default function OrderStatus({ status }: { status: PaymentStatus }) {
-    const { label, className } = statuses[status];
+export default function OrderStatus({ status, className }: { status: PaymentStatus; className?: string }) {
+    const { label, className: statusStyle } = statuses[status];
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${className}`}>
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+        <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium [overflow-wrap:anywhere]", statusStyle, className)}>
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
             {label}
         </span>
     );

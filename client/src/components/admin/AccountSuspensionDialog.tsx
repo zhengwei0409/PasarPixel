@@ -34,18 +34,18 @@ export function AccountSuspensionDialog({ target, currentUserId, onClose, onSucc
     return (
         <Dialog open={target !== null} onOpenChange={(open) => { if (!open && !mutation.isPending) close(); }}>
             <DialogContent
-                className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+                className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md text-base [&>[data-slot=dialog-close]]:size-11"
                 showCloseButton={!mutation.isPending}
                 onCloseAutoFocus={restoreFocus ? (event) => { event.preventDefault(); restoreFocus(); } : undefined}
                 onEscapeKeyDown={(event) => { if (mutation.isPending) event.preventDefault(); }}
                 onInteractOutside={(event) => { if (mutation.isPending) event.preventDefault(); }}
             >
                 <DialogHeader>
-                    <DialogTitle>{action} account?</DialogTitle>
-                    <DialogDescription>
+                    <DialogTitle className="pr-10 text-xl leading-snug">{action} account?</DialogTitle>
+                    <DialogDescription className="text-base leading-6">
                         {suspended
-                            ? "This blocks account access and ends existing sessions. The user's records are kept."
-                            : "This restores account access. The user will need to sign in again."}
+                            ? "Blocks access and ends active sessions. The user’s records are kept."
+                            : "Restores access. The user can sign in again."}
                     </DialogDescription>
                 </DialogHeader>
                 {target && (
@@ -59,12 +59,12 @@ export function AccountSuspensionDialog({ target, currentUserId, onClose, onSucc
                             },
                         });
                     }}>
-                        <div className="break-words rounded-lg bg-secondary/60 p-3 text-sm">
+                        <div className="break-words rounded-lg bg-secondary/60 p-3 text-base">
                             <p className="font-semibold">{target.name}</p>
                             <p className="text-muted-foreground">{target.email}</p>
                         </div>
                         <fieldset disabled={mutation.isPending} className="min-w-0 space-y-2">
-                            <Label htmlFor="account-suspension-reason">Reason</Label>
+                            <Label className="text-base" htmlFor="account-suspension-reason">Reason</Label>
                             {suspended ? (
                                 <div className="[&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-trigger]]:whitespace-normal [&_[data-slot=select-trigger]]:text-left [&_[data-slot=select-value]]:line-clamp-none">
                                     <ReasonPicker
@@ -74,11 +74,11 @@ export function AccountSuspensionDialog({ target, currentUserId, onClose, onSucc
                                         onChange={setReason}
                                         placeholder="Choose a reason"
                                         maxLength={ACCOUNT_MODERATION_REASON_LIMIT}
-                                        contentClassName="max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10"
+                                        contentClassName="max-w-[calc(100vw-4rem)]"
                                     />
                                 </div>
                             ) : (
-                                <Textarea
+                                <Textarea className="border-control md:text-base"
                                     id="account-suspension-reason"
                                     value={reason}
                                     onChange={(event) => setReason(event.target.value)}
@@ -87,14 +87,14 @@ export function AccountSuspensionDialog({ target, currentUserId, onClose, onSucc
                                     required
                                 />
                             )}
-                            <p id="account-suspension-reason-help" className="text-xs text-muted-foreground">
-                                The user will see this reason in their notifications.
+                            <p id="account-suspension-reason-help" className="text-base text-muted-foreground">
+                                The user will receive this reason.
                             </p>
                         </fieldset>
-                        {mutation.error && <p role="alert" className="text-sm text-red-700">{getErrorMessage(mutation.error, "Unable to update the account. Please try again.")}</p>}
-                        <DialogFooter className="m-0 gap-3 rounded-none border-0 bg-transparent p-0">
-                            <Button type="button" variant="outline" disabled={mutation.isPending} onClick={close}>Cancel</Button>
-                            <Button type="submit" variant={suspended ? "destructive" : "default"} disabled={!canSubmit || mutation.isPending}>
+                        {mutation.error && <p role="alert" className="text-base text-red-700">{getErrorMessage(mutation.error, "Unable to update the account. Please try again.")}</p>}
+                        <DialogFooter className="m-0 gap-3 rounded-none border-0 bg-transparent p-0 flex-wrap">
+                            <Button className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control" type="button" variant="outline" disabled={mutation.isPending} onClick={close}>Cancel</Button>
+                            <Button className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6" type="submit" variant={suspended ? "destructive" : "default"} disabled={!canSubmit || mutation.isPending}>
                                 {mutation.isPending && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
                                 {action} account
                             </Button>

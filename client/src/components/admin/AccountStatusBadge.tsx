@@ -9,7 +9,7 @@ const statusColors: Record<AccountStatus, string> = {
 
 export function AccountStatusBadge({ status }: { status: AccountStatus }) {
     return (
-        <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${statusColors[status]}`}>
+        <span className={`inline-block rounded-md px-2 py-0.5 text-base font-medium ${statusColors[status]}`}>
             {ACCOUNT_STATUS_LABELS[status]}
         </span>
     );

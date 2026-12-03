@@ -48,8 +48,8 @@ const legacy = { totalUsers: 20, totalAssets: 12, totalRevenue: 100, revenueCurr
 test('admin dashboard renders with the older API response instead of crashing', () => {
     const html = renderDashboard(legacy);
     assert.match(html, /Admin dashboard/);
-    assert.match(html, /Seller applications to review/);
-    assert.match(html, /Assets awaiting review/);
+    assert.match(html, /aria-label="Seller applications, count unavailable"/);
+    assert.match(html, /aria-label="Assets, count unavailable"/);
     assert.match(html, /—/);
     assert.doesNotMatch(html, /undefined/);
 });
@@ -75,7 +75,7 @@ for (const [displayCurrency, total, monthly] of [['USD', '1.48', '0.74'], ['MYR'
 test('admin dashboard renders queue counts and charts with the updated API response', () => {
     const html = renderDashboard({ ...legacy, pendingApplications: 2, pendingAssets: 3, pendingReports: 4, monthlyTrends: [{ month: '2026-10', users: 5, revenue: 100 }] });
     assert.match(html, /Admin dashboard/);
-    assert.match(html, /aria-label="Reports awaiting review, 4 pending"/);
+    assert.match(html, /aria-label="Reports, 4 pending"/);
     assert.match(html, /New users per month/);
     assert.match(html, /Monthly sales \(USD\)/);
 });

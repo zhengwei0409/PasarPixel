@@ -115,7 +115,7 @@ test('dismiss asks for confirmation and sends no take down reason', () => {
     view.render(); view.open('Review report 1'); view.render();
     view.button('Dismiss report').onClick();
     assert.equal(view.calls.length, 0);
-    assert.match(view.render(), /without changing the listing/);
+    assert.match(view.render(), /Closes only the report/);
     view.button('Dismiss report').onClick();
     assert.equal(view.calls[0].value.action, 'dismiss');
     assert.equal(view.calls[0].value.reportId, 1);
