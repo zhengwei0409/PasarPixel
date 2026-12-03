@@ -1,18 +1,16 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import MarketplacePage from './pages/MarketplacePage';
-import AssetDetailPage from './pages/AssetDetailPage';
 import CartPage from './pages/CartPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
 import AuthCallback from './pages/AuthCallback';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import ProfilePage from './pages/ProfilePage';
 import SellerApplicationPage from './pages/SellerApplicationPage';
-import SellerUploadPage from './pages/SellerUploadPage';
 import MySellerListingsPage from './pages/MySellerListingsPage';
 import AdminApplicationsPage from './pages/AdminApplicationsPage';
 import AdminApplicationDetailPage from './pages/AdminApplicationDetailPage';
@@ -37,6 +35,10 @@ import VerifyPage from './pages/VerifyPage';
 import StorePage from './pages/StorePage';
 import StoreSettingsPage from './pages/StoreSettingsPage';
 
+const AssetDetailPage = lazy(() => import('./pages/AssetDetailPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const SellerUploadPage = lazy(() => import('./pages/SellerUploadPage'));
+
 
 function App() {
   useCartIntent();
@@ -45,6 +47,7 @@ function App() {
   return (
     <>
     <Navbar />
+    <Suspense fallback={<main className="home-content py-8"><p role="status" className="text-sm text-muted-foreground">Loading page…</p></main>}>
     <Routes>
       <Route path='/' element={<HomePage/>} />
       <Route path='/marketplace' element={<MarketplacePage/>} />
@@ -96,6 +99,7 @@ function App() {
         <Route path="/admin/activity-log" element={<AdminActivityLogPage />} />
       </Route>
     </Routes>
+    </Suspense>
     </>
   )
 }

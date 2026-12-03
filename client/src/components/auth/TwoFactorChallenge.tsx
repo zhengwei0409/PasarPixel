@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { useVerifyLogin } from "../../hooks/useTwoFactor";
 import { getErrorMessage } from "../../lib/errors";
 import type { TwoFactorChallenge as LoginChallenge, TwoFactorVerificationError } from "../../types/auth";
@@ -15,6 +16,8 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
     const [attemptsRemaining, setAttemptsRemaining] = useState(challenge.attemptsRemaining);
     const [lockedUntil, setLockedUntil] = useState(() => Date.parse(challenge.lockedUntil ?? "") || 0);
     const [now, setNow] = useState(Date.now);
+    const codeInput = useRef<HTMLInputElement>(null);
+    const heading = useRef<HTMLHeadingElement>(null);
     const { mutate: verify, isPending, error, reset } = useVerifyLogin(challenge.tempToken);
     const verificationError = isAxiosError<TwoFactorVerificationError>(error) ? error.response?.data : undefined;
 
@@ -32,12 +35,17 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
     const restartRequired = lockedUntil > 0 || verificationError?.code === "TWO_FACTOR_CHALLENGE_EXPIRED";
     const showAttempts = attemptsRemaining > 0 && attemptsRemaining < 5;
 
+    useEffect(() => {
+        if (restartRequired) heading.current?.focus();
+        else codeInput.current?.focus();
+    }, [restartRequired, useRecovery]);
+
     if (restartRequired) {
         const minutes = Math.floor(secondsLeft / 60);
         const seconds = String(secondsLeft % 60).padStart(2, "0");
         return (
             <div className="w-full max-w-sm space-y-4">
-                <h1 className="text-2xl font-bold">Two-factor authentication</h1>
+                <h1 ref={heading} tabIndex={-1} className="text-2xl leading-tight font-semibold">Two-factor authentication</h1>
                 {secondsLeft > 0 ? (
                     <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
                         <p role="status">Too many incorrect codes. Two-factor sign-in is temporarily locked.</p>
@@ -45,12 +53,12 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
                     </div>
                 ) : (
                     <>
-                        <p role="status" className="text-sm text-gray-600">
+                        <p role="status" className="text-sm text-muted-foreground">
                             {lockedUntil > 0
                                 ? "You can try again. Sign in to enter a new code."
                                 : "Your sign-in session has expired. Sign in again to continue."}
                         </p>
-                        <Button type="button" className="w-full" onClick={onRestart}>Sign in again</Button>
+                        <Button type="button" className="home-focus min-h-12 w-full" onClick={onRestart}>Sign in again</Button>
                     </>
                 )}
             </div>
@@ -59,8 +67,8 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
 
     return (
         <div className="w-full max-w-sm space-y-4">
-            <h1 className="text-2xl font-bold">Two-factor authentication</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-2xl leading-tight font-semibold">Two-factor authentication</h1>
+            <p id="two-factor-hint" className="text-sm text-muted-foreground">
                 {useRecovery
                     ? "Enter one of your recovery codes."
                     : "Enter the 6-digit code from your authenticator app."}
@@ -87,19 +95,23 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
                 className="space-y-4"
                 aria-busy={isPending}
             >
-                <Input
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    aria-label={useRecovery ? "Recovery code" : "Authenticator code"}
-                    aria-describedby="two-factor-feedback"
-                    aria-invalid={typeof verificationError?.attemptsRemaining === "number"}
-                    inputMode={useRecovery ? "text" : "numeric"}
-                    autoComplete={useRecovery ? "off" : "one-time-code"}
-                    placeholder={useRecovery ? "xxxx-xxxx-xxxx" : "123456"}
-                    autoFocus
-                />
+                <div className="space-y-2">
+                    <Label htmlFor="two-factor-code">{useRecovery ? "Recovery code" : "Authenticator code"}</Label>
+                    <Input
+                        ref={codeInput}
+                        id="two-factor-code"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value)}
+                        aria-describedby={error ? "two-factor-hint two-factor-feedback" : "two-factor-hint"}
+                        aria-invalid={typeof verificationError?.attemptsRemaining === "number"}
+                        inputMode={useRecovery ? "text" : "numeric"}
+                        autoComplete={useRecovery ? "off" : "one-time-code"}
+                        required
+                        className="home-focus h-12 border-control bg-background px-3.5 motion-reduce:transition-none"
+                    />
+                </div>
 
-                <div id="two-factor-feedback" role="status" className="empty:hidden text-sm text-red-700">
+                <div id="two-factor-feedback" role="status" className="empty:hidden break-words text-sm text-destructive">
                     {error && <p>{getErrorMessage(error)}</p>}
                     {showAttempts && (
                         <p className="font-medium">
@@ -108,10 +120,11 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
                     )}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={!code.trim() || isPending}>
-                    {isPending ? "Verifying..." : "Verify"}
+                <Button type="submit" className="home-focus min-h-12 w-full" disabled={!code.trim() || isPending}>
+                    {isPending ? "Verifying…" : "Verify"}
                 </Button>
             </form>
+            <p role="status" className="sr-only">{isPending ? "Verifying…" : ""}</p>
 
             <button
                 type="button"
@@ -121,7 +134,7 @@ export default function TwoFactorChallenge({ challenge, onRestart }: {
                     setCode("");
                     reset();
                 }}
-                className="text-sm text-gray-500 underline"
+                className="home-focus inline-flex min-h-11 items-center rounded-sm text-start text-sm font-medium text-brand-link underline underline-offset-4 disabled:opacity-50"
             >
                 {useRecovery
                     ? "Use your authenticator app instead"
