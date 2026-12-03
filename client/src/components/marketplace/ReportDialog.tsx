@@ -42,7 +42,7 @@ export default function ReportDialog({
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent
-        className="asset-detail-theme max-h-[90dvh] overflow-y-auto rounded-2xl p-6 shadow-2xl duration-300 motion-reduce:animate-none motion-reduce:transition-none sm:max-w-[400px]"
+        className="max-h-[90dvh] overflow-y-auto rounded-2xl p-6 shadow-2xl duration-300 motion-reduce:animate-none motion-reduce:transition-none sm:max-w-[400px]"
         onCloseAutoFocus={reset}
       >
         {submitted || duplicate ? (

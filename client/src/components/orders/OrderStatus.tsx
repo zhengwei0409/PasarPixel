@@ -1,10 +1,10 @@
 import type { PaymentStatus } from "@/types/order";
 
 const statuses: Record<PaymentStatus, { label: string; className: string }> = {
-    COMPLETED: { label: "Completed", className: "bg-[#edf1e6] text-[#536442]" },
+    COMPLETED: { label: "Completed", className: "bg-muted text-brand-link" },
     PENDING: { label: "Pending", className: "bg-[#f6efdf] text-[#886928]" },
     FAILED: { label: "Failed", className: "bg-[#f8eae6] text-[#9b5141]" },
-    REFUNDED: { label: "Refunded", className: "bg-[#eceee7] text-[#656c5d]" },
+    REFUNDED: { label: "Refunded", className: "bg-muted text-muted-foreground" },
 };
 
 export default function OrderStatus({ status }: { status: PaymentStatus }) {

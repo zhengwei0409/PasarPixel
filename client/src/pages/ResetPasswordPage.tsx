@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { StatusPanel } from "../components/ui/status-panel";
 import { useResetPassword } from "../hooks/useResetPassword";
 import { getErrorMessage } from "../lib/errors";
 
@@ -21,66 +22,45 @@ type ResetPasswordForm = z.infer<typeof schema>;
 export default function ResetPasswordPage() {
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
-
     const { mutate: resetPassword, isPending, isSuccess, error } = useResetPassword();
-
     const { register, handleSubmit, formState: { errors } } = useForm<ResetPasswordForm>({
         resolver: zodResolver(schema),
     });
 
-    if (!token) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="w-full max-w-sm space-y-4 text-center">
-                    <h1 className="text-2xl font-bold">Invalid Link</h1>
-                    <p className="text-sm text-gray-500">This reset link is missing a token.</p>
-                    <Link to="/forgot-password" className="text-sm underline text-black">
-                        Request a new link
-                    </Link>
-                </div>
-            </div>
-        );
-    }
-
-    if (isSuccess) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="w-full max-w-sm space-y-4 text-center">
-                    <h1 className="text-2xl font-bold">Password Reset!</h1>
-                    <p className="text-sm text-gray-500">Your password has been updated successfully.</p>
-                    <Link to="/login" className="text-sm underline text-black">
-                        Login
-                    </Link>
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <div className="min-h-screen flex items-center justify-center">
-            <div className="w-full max-w-sm space-y-6">
-                <h1 className="text-2xl font-bold">Reset Password</h1>
-
-                <form onSubmit={handleSubmit((data) => resetPassword({ token, newPassword: data.newPassword }))} className="space-y-4">
-                    <div className="space-y-1">
-                        <Label>New Password</Label>
-                        <Input {...register("newPassword")} type="password" />
-                        {errors.newPassword && <p className="text-sm text-red-500">{errors.newPassword.message}</p>}
+        <main className="grid min-h-[calc(100dvh-73px)] place-items-center bg-brand-peach/45 px-4 py-8">
+            <div className="w-full max-w-md">
+                {!token ? (
+                    <StatusPanel title="Invalid reset link" description="Request a new link to reset your password."
+                        actions={<Button asChild className="h-11"><Link to="/forgot-password">Request a new link</Link></Button>}
+                    />
+                ) : isSuccess ? (
+                    <StatusPanel title="Password updated" description="Use your new password to sign in."
+                        actions={<Button asChild className="h-11"><Link to="/login">Sign in</Link></Button>}
+                    />
+                ) : (
+                    <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+                        <h1 className="text-3xl font-semibold tracking-[-0.04em]">Reset password</h1>
+                        <form onSubmit={handleSubmit((data) => resetPassword({ token, newPassword: data.newPassword }))} className="mt-7 space-y-5" aria-busy={isPending}>
+                            <fieldset disabled={isPending} className="space-y-5">
+                                <div className="space-y-2">
+                                    <Label htmlFor="new-password">New password</Label>
+                                    <Input {...register("newPassword")} id="new-password" type="password" autoComplete="new-password" className="h-11 text-base md:text-base" aria-invalid={!!errors.newPassword} aria-describedby={errors.newPassword ? "new-password-error" : undefined} />
+                                    {errors.newPassword && <p id="new-password-error" role="alert" className="text-sm text-destructive">{errors.newPassword.message}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="confirm-password">Confirm password</Label>
+                                    <Input {...register("confirmPassword")} id="confirm-password" type="password" autoComplete="new-password" className="h-11 text-base md:text-base" aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined} />
+                                    {errors.confirmPassword && <p id="confirm-password-error" role="alert" className="text-sm text-destructive">{errors.confirmPassword.message}</p>}
+                                </div>
+                                {error && <p role="alert" className="text-sm text-destructive">{getErrorMessage(error, "Couldn’t reset your password. Please try again.")}</p>}
+                                <Button type="submit" className="h-11 w-full" disabled={isPending}>{isPending ? "Updating…" : "Reset password"}</Button>
+                            </fieldset>
+                        </form>
+                        <Link to="/forgot-password" className="mt-5 inline-block text-sm font-medium text-brand-link underline-offset-4 hover:underline">Request a new link</Link>
                     </div>
-
-                    <div className="space-y-1">
-                        <Label>Confirm Password</Label>
-                        <Input {...register("confirmPassword")} type="password" />
-                        {errors.confirmPassword && <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>}
-                    </div>
-
-                    {error && <p className="text-sm text-red-500">{getErrorMessage(error, "Something went wrong. Please try again.")}</p>}
-
-                    <Button type="submit" className="w-full" disabled={isPending}>
-                        {isPending ? "Resetting..." : "Reset Password"}
-                    </Button>
-                </form>
+                )}
             </div>
-        </div>
+        </main>
     );
 }

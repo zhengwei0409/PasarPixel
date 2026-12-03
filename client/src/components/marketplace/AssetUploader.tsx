@@ -295,7 +295,7 @@ function UploadSlot({
                 files.map((file) => (
                     <figure
                         key={file.id}
-                        className="max-w-sm overflow-hidden rounded-2xl border border-[#dfe4d6] bg-white"
+                        className="max-w-sm overflow-hidden rounded-2xl border border-border bg-white"
                     >
                         <img
                             src={file.fileUrl}
@@ -324,19 +324,19 @@ function UploadSlot({
                     }}
                     className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
                         isDragging
-                            ? "border-[#657152] bg-[#edf0e5]"
-                            : "border-[#d4dbc9] bg-[#f7f7f2] hover:border-[#9aa68a]"
+                            ? "border-brand-link bg-muted"
+                            : "border-border bg-background hover:border-brand-lavender"
                     }`}
                 >
                     {showThumbnail && (
                         <ImageIcon
-                            className="mx-auto mb-4 size-8 text-[#657152]"
+                            className="mx-auto mb-4 size-8 text-brand-link"
                             aria-hidden="true"
                         />
                     )}
                     <p className="text-sm text-muted-foreground">
                         Drag &amp; drop, or{" "}
-                        <span className="text-[#657152] underline">
+                        <span className="text-brand-link underline">
                             click to browse
                         </span>
                     </p>
@@ -495,13 +495,13 @@ function SingleBoxUploader({ assetId }: { assetId: number }) {
                 onClick={() => inputRef.current?.click()}
                 className={`border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-colors ${
                     isDragging
-                        ? "border-[#657152] bg-[#edf0e5]"
-                        : "border-[#d4dbc9] bg-[#f7f7f2] hover:border-[#9aa68a]"
+                        ? "border-brand-link bg-muted"
+                        : "border-border bg-background hover:border-brand-lavender"
                 }`}
             >
                 <p className="text-muted-foreground">
                     Drag &amp; drop files here, or{" "}
-                    <span className="text-[#657152] underline">
+                    <span className="text-brand-link underline">
                         click to browse
                     </span>
                 </p>
@@ -642,7 +642,7 @@ export default function AssetUploader({
     return (
         <div className="space-y-6">
             {hasSourceGlb && section !== "cover" && (
-                <p className="rounded-xl bg-[#edf0e5] p-4 text-sm text-[#555e49]">
+                <p className="rounded-xl bg-muted p-4 text-sm text-brand-link">
                     The GLB uploaded in Step 1 is used for the public
                     interactive preview. No additional GLB upload is needed.
                 </p>

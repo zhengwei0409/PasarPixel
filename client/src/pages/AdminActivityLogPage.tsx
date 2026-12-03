@@ -107,7 +107,7 @@ export default function AdminActivityLogPage() {
     }
 
     return (
-        <main className="admin-dashboard-theme min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
+        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
             <div className="mx-auto max-w-[1200px] space-y-6">
                 <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Link to="/dashboard" className="inline-flex min-h-8 items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"><ArrowLeft className="size-3.5" aria-hidden="true" />Dashboard</Link>

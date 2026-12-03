@@ -34,7 +34,7 @@ export default function SolPurchasePanel({ assetId, sellerId, assetTitle }: { as
         client.setQueryData(["solPurchase", user?.sub, data.purchase.id], data);
         setResult(data);
     };
-    if (!user) return <Button asChild className="h-10 w-full text-sm hover:bg-[#444f3a]"><Link to="/login">Sign in to buy with SOL</Link></Button>;
+    if (!user) return <Button asChild className="h-10 w-full text-sm hover:bg-primary-hover"><Link to="/login">Sign in to buy with SOL</Link></Button>;
     if (Number(user.sub) === sellerId) return <p className="rounded-xl border p-5 text-sm text-muted-foreground">This is your listing. You cannot buy your own asset.</p>;
     if (!canBuy) return <p className="text-sm text-muted-foreground">A buyer account is required for SOL purchases.</p>;
     return <div className="space-y-4 rounded-xl border p-5">
@@ -54,7 +54,7 @@ export default function SolPurchasePanel({ assetId, sellerId, assetTitle }: { as
                 </div>
                 {purchase?.status === "CONFIRMED" && purchase.orderId ? <>
                     <p role="status" className="text-sm">Purchase complete. Your License NFT is ready.</p>
-                    <Button asChild className="h-10 w-full text-sm hover:bg-[#444f3a]"><Link to={`/orders/${purchase.orderId}`}>View order and download</Link></Button>
+                    <Button asChild className="h-10 w-full text-sm hover:bg-primary-hover"><Link to={`/orders/${purchase.orderId}`}>View order and download</Link></Button>
                     <Button asChild variant="secondary" className="h-10 w-full text-sm">
                         <a href={purchase.explorerUrl} target="_blank" rel="noreferrer">View License NFT <ArrowUpRight /></a>
                     </Button>
@@ -63,7 +63,7 @@ export default function SolPurchasePanel({ assetId, sellerId, assetTitle }: { as
                     {purchase?.error && <p role="status" className="text-xs text-muted-foreground">{purchase.error}</p>}
                 </>}
                 <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-                    {!(purchase?.status === "CONFIRMED" && purchase.orderId) && <DialogTrigger asChild><Button className="h-10 w-full text-sm hover:bg-[#444f3a]" disabled={price === "0" && !pending}>
+                    {!(purchase?.status === "CONFIRMED" && purchase.orderId) && <DialogTrigger asChild><Button className="h-10 w-full text-sm hover:bg-primary-hover" disabled={price === "0" && !pending}>
                         {pending ? "View purchase status" : `Buy with ${formatLamportsSol(price)}`}
                     </Button></DialogTrigger>}
                     {checkoutOpen && <SolCheckoutDialog key={`${user.sub}:${assetId}`} userId={user.sub} assetId={assetId} assetTitle={assetTitle} tier={selectedTier} offer={offer.data} purchase={purchase} onPurchase={onPurchase} />}

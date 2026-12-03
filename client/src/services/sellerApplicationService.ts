@@ -1,5 +1,6 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 import apiClient from "../lib/apiClient";
+import { transferStoredFile } from "../lib/storageTransfer";
 import type {
     SellerApplication,
     SellerApplicationWithUser,
@@ -25,14 +26,21 @@ export async function getIdDocumentUploadUrl(
 }
 
 export async function uploadIdDocumentToS3(uploadUrl: string, file: File): Promise<void> {
-    await axios.put(uploadUrl, file, {
+    await transferStoredFile(uploadUrl, {
+        method: "PUT",
+        data: file,
         headers: { "Content-Type": file.type },
     });
 }
 
-export async function getMyApplication(): Promise<SellerApplication> {
-    const res = await apiClient.get<SellerApplication>("/seller-applications/me");
-    return res.data;
+export async function getMyApplication(): Promise<SellerApplication | null> {
+    try {
+        const { data } = await apiClient.get<SellerApplication>("/seller-applications/me");
+        return data;
+    } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 404) return null;
+        throw error;
+    }
 }
 
 export async function listApplications(status?: string): Promise<SellerApplicationWithUser[]> {

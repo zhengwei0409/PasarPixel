@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     approveAsset,
     takeDownAdminAsset,
@@ -47,11 +47,15 @@ export function useAsset(assetId: number | null) {
     });
 }
 
-export function useBrowseAssets(params: BrowseAssetsParams) {
-    return useQuery({
+export function browseAssetOptions(params: BrowseAssetsParams) {
+    return queryOptions({
         queryKey: ["assets", "browse", params],
-        queryFn: () => browseAssets(params),
+        queryFn: ({ signal }) => browseAssets(params, signal),
     });
+}
+
+export function useBrowseAssets(params: BrowseAssetsParams) {
+    return useQuery(browseAssetOptions(params));
 }
 
 export function usePublicAsset(assetId: number | null) {

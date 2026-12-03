@@ -1,24 +1,25 @@
-import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/button';
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { StatusPanel } from "@/components/ui/status-panel";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function ForbiddenPage() {
+    const { user } = useAuth();
+    const canViewDashboard = user?.roles.some((role) => role === "SELLER" || role === "ADMIN");
+
     return (
-        <div className="min-h-screen flex items-center justify-center p-8">
-            <div className="max-w-md text-center space-y-4">
-                <h1 className="text-6xl font-bold text-gray-800">403</h1>
-                <h2 className="text-2xl font-semibold">Access Denied</h2>
-                <p className="text-gray-500">
-                    You don't have permission to view this page.
-                </p>
-                <div className="flex gap-2 justify-center pt-2">
-                    <Button asChild>
-                        <Link to="/dashboard">Go to Dashboard</Link>
+        <main className="grid min-h-[calc(100dvh-73px)] place-items-center bg-brand-peach/45 px-4 py-8">
+            <StatusPanel
+                title="Access denied"
+                description="You don’t have permission to view this page."
+                className="w-full max-w-md"
+                actions={<>
+                    <Button asChild className="h-11">
+                        {canViewDashboard ? <Link to="/dashboard">Go to dashboard</Link> : <Link to="/marketplace">Browse marketplace</Link>}
                     </Button>
-                    <Button variant="outline" asChild>
-                        <Link to="/">Home</Link>
-                    </Button>
-                </div>
-            </div>
-        </div>
+                    <Button asChild variant="outline" className="h-11"><Link to="/">Home</Link></Button>
+                </>}
+            />
+        </main>
     );
 }

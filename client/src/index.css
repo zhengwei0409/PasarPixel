@@ -39,6 +39,12 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-brand-peach: var(--home-hero);
+    --color-brand-lavender: var(--home-lavender);
+    --color-brand-coral: var(--home-coral);
+    --color-brand-link: var(--home-accent-text);
+    --color-primary-hover: var(--home-accent-hover);
+    --color-control: var(--home-control-line);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -49,113 +55,80 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --home-canvas: #fffaf5;
+    --home-hero: #f7d6b8;
+    --home-ink: #292431;
+    --home-muted: #4a3c56;
+    --home-accent: #8028f5;
+    --home-accent-hover: #671acb;
+    --home-accent-text: #5518a3;
+    --home-coral: #ff775c;
+    --home-lavender: #b9a7ef;
+    --home-tint: color-mix(in srgb, var(--home-lavender) 32%, var(--home-canvas));
+    --home-line: #d9c9df;
+    --home-control-line: #79678b;
+    --background: var(--home-canvas);
+    --foreground: var(--home-ink);
+    --card: #ffffff;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: var(--home-accent);
+    --primary-foreground: #ffffff;
+    --secondary: var(--home-tint);
+    --secondary-foreground: var(--home-accent-text);
+    --muted: var(--home-tint);
+    --muted-foreground: var(--home-muted);
+    --accent: var(--home-tint);
+    --accent-foreground: var(--home-accent-text);
+    --destructive: #b42332;
+    --border: var(--home-line);
+    --input: var(--home-line);
+    --ring: var(--home-accent);
+    --chart-1: var(--home-accent);
+    --chart-2: var(--home-coral);
+    --chart-3: var(--home-accent-text);
+    --chart-4: var(--home-lavender);
+    --chart-5: var(--home-hero);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar: var(--background);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+
+    body {
+        @apply bg-background text-foreground;
+        accent-color: var(--primary);
+        caret-color: var(--primary);
+        scrollbar-color: var(--home-control-line) transparent;
     }
-  html {
-    @apply font-sans;
+
+    html {
+        @apply font-sans;
+    }
+
+    ::selection {
+        color: var(--primary-foreground);
+        background: var(--primary);
     }
 }
 
-/* Homepage palette for marketplace pages and their portaled dialogs. */
-.asset-detail-theme,
-.checkout-theme,
-.orders-theme,
-.profile-theme,
-.settings-theme,
-.seller-upload-theme,
-.seller-listings-theme,
-.seller-dashboard-theme,
-.admin-dashboard-theme,
-.store-settings-theme,
-.storefront-theme {
-    --background: #f7f7f2;
-    --foreground: #252823;
-    --card: #ffffff;
-    --card-foreground: #252823;
-    --popover: #ffffff;
-    --popover-foreground: #252823;
-    --primary: #30392b;
-    --primary-foreground: #ffffff;
-    --secondary: #eceee7;
-    --secondary-foreground: #555e49;
-    --muted: #e9ecdf;
-    --muted-foreground: #73776e;
-    --accent: #e3e8d8;
-    --accent-foreground: #30392b;
-    --border: #dfe4d6;
-    --input: #dfe4d6;
-    --ring: #7a8568;
+.home-content {
+    width: min(calc(100% - clamp(2rem, 7vw, 6rem)), 75rem);
+    margin-inline: auto;
+}
+
+.home-focus:focus-visible {
+    outline: 2px solid var(--home-accent);
+    outline-offset: 3px;
 }

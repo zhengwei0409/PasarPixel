@@ -18,8 +18,8 @@ import FloatingShapes from "@/components/home/FloatingShapes";
 import { getSocialLinkUrls, normalizeSocialLink } from "../../../shared/utils/socialLinks";
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
-const fieldLabelClass = "text-[10px] font-medium uppercase tracking-[0.18em] text-[#73776e]";
-const fieldInputClass = "h-11 rounded-lg border-[#dfe4d6] bg-[#fafbf7] px-3 shadow-none focus-visible:border-[#7a8568] focus-visible:ring-[#7a8568]/20";
+const fieldLabelClass = "text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground";
+const fieldInputClass = "h-11 rounded-lg border-border bg-background px-3 shadow-none focus-visible:border-ring focus-visible:ring-ring/20";
 
 interface ProfileForm {
     name: string;
@@ -95,30 +95,29 @@ export default function ProfilePage() {
     const initials = name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
 
     return (
-        <main className="profile-theme relative isolate min-h-[calc(100dvh-73px)] bg-[#f7f7f2] text-[#252823]">
+        <main className="relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground">
             <FloatingShapes />
             <div className="relative z-10 mx-auto max-w-[1104px] px-4 py-10 sm:px-8 sm:py-16 lg:px-12">
                 {isLoading ? (
-                    <div role="status" className="flex min-h-80 items-center justify-center gap-3 text-sm text-[#73776e]">
+                    <div role="status" className="flex min-h-80 items-center justify-center gap-3 text-sm text-muted-foreground">
                         <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Loading your profile…
                     </div>
                 ) : isError || !profile ? (
-                    <div role="alert" className="rounded-xl border border-[#dfe4d6] bg-white p-8 text-center">
+                    <div role="alert" className="rounded-xl border border-border bg-white p-8 text-center">
                         <h1 className="text-xl font-semibold">Unable to load your profile</h1>
-                        <p className="mt-2 text-sm text-[#73776e]">Please try again in a moment.</p>
-                        <Button onClick={() => void refetch()} className="mt-5 h-10 px-5 hover:bg-[#444f3a]">Try again</Button>
+                        <p className="mt-2 text-sm text-muted-foreground">Please try again in a moment.</p>
+                        <Button onClick={() => void refetch()} className="mt-5 h-10 px-5 hover:bg-primary-hover">Try again</Button>
                     </div>
                 ) : (
                     <>
-                        <p className="mb-7 text-[10px] font-medium tracking-[0.22em] text-[#73776e]">YOUR PERSONAL SPACE</p>
                         <header className="flex flex-col items-start gap-7 sm:flex-row sm:items-center sm:gap-9">
                             <div className="shrink-0">
                                 <div className="relative w-fit">
-                                    <Avatar className="size-32! overflow-hidden rounded-2xl bg-[#e3e8d8] ring-4 ring-white after:rounded-2xl sm:size-40!">
+                                    <Avatar className="size-32! overflow-hidden rounded-2xl bg-muted ring-4 ring-white after:rounded-2xl sm:size-40!">
                                         {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={`${name || "Your"} profile picture`} className="rounded-2xl" />}
-                                        <AvatarFallback className="rounded-2xl bg-[#e3e8d8] text-4xl font-medium tracking-[-0.04em] text-[#657152] sm:text-5xl">{initials}</AvatarFallback>
+                                        <AvatarFallback className="rounded-2xl bg-muted text-4xl font-medium tracking-[-0.04em] text-brand-link sm:text-5xl">{initials}</AvatarFallback>
                                     </Avatar>
-                                    <Button type="button" size="icon" aria-label="Change profile picture" title="Change profile picture" className="absolute -right-2 -bottom-2 size-10 rounded-xl border-4 border-[#f7f7f2] hover:bg-[#444f3a]" onClick={() => fileInputRef.current?.click()} disabled={avatarBusy}>
+                                    <Button type="button" size="icon" aria-label="Change profile picture" title="Change profile picture" className="absolute -right-2 -bottom-2 size-10 rounded-xl border-4 border-border hover:bg-primary-hover" onClick={() => fileInputRef.current?.click()} disabled={avatarBusy}>
                                         {avatarBusy ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Pencil className="size-3.5" aria-hidden="true" />}
                                     </Button>
                                 </div>
@@ -127,30 +126,30 @@ export default function ProfilePage() {
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                                     <h1 className="max-w-full wrap-anywhere text-2xl leading-tight font-semibold tracking-[-0.04em] sm:text-3xl">{name || "My profile"}</h1>
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-[#d3dbc5] bg-[#e9ecdf] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] text-[#555e49] uppercase">
-                                        <span className="size-1.5 rounded-full bg-[#7a8568]" aria-hidden="true" /> {role} account
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-brand-lavender bg-muted px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] text-brand-link uppercase">
+                                        <span className="size-1.5 rounded-full bg-ring" aria-hidden="true" /> {role} account
                                     </span>
                                 </div>
-                                <p className="mt-3 max-w-xl whitespace-pre-line break-words text-sm leading-6 text-[#73776e]">{bio || "A little about you, all in one place."}</p>
+                                <p className="mt-3 max-w-xl whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">{bio || "A little about you, all in one place."}</p>
                                 <div className="mt-6 flex flex-wrap gap-3">
-                                    <Button type="button" onClick={() => startEditing()} disabled={isEditing} className="h-11 gap-2 rounded-lg px-5 hover:bg-[#444f3a]">
+                                    <Button type="button" onClick={() => startEditing()} disabled={isEditing} className="h-11 gap-2 rounded-lg px-5 hover:bg-primary-hover">
                                         <Pencil className="size-3.5" aria-hidden="true" /> Edit profile
                                     </Button>
                                 </div>
                             </div>
                         </header>
 
-                        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#73776e]">
+                        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
                             <span>JPG, PNG or other images. Up to 5 MB.</span>
-                            {profile.avatarUrl && <button type="button" className="cursor-pointer rounded-sm underline underline-offset-4 hover:text-[#30392b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568] disabled:cursor-default disabled:opacity-50" disabled={avatarBusy} onClick={() => { setAvatarError(""); uploadAvatar.reset(); removeAvatar.mutate(); }}>{removeAvatar.isPending ? "Removing…" : "Remove picture"}</button>}
+                            {profile.avatarUrl && <button type="button" className="cursor-pointer rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50" disabled={avatarBusy} onClick={() => { setAvatarError(""); uploadAvatar.reset(); removeAvatar.mutate(); }}>{removeAvatar.isPending ? "Removing…" : "Remove picture"}</button>}
                         </div>
                         {(avatarError || uploadAvatar.error || removeAvatar.error) && <p role="alert" className="mt-3 text-sm text-red-700">{avatarError || (uploadAvatar.error ? "Upload failed. Please try again." : "Could not remove your picture. Please try again.")}</p>}
 
-                        <section aria-labelledby="account-details-heading" className="mt-10 rounded-xl border border-[#e7e9e1] bg-white p-6 shadow-[0_2px_4px_-3px_rgba(37,40,35,0.15)] sm:mt-12 sm:p-9">
+                        <section aria-labelledby="account-details-heading" className="mt-10 rounded-xl border border-border bg-white p-6 shadow-[0_2px_4px_-3px_rgba(37,40,35,0.15)] sm:mt-12 sm:p-9">
                             <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
                                 <div>
                                     <h2 id="account-details-heading" className="text-xl font-semibold tracking-[-0.03em]">{isEditing ? "Edit your profile" : "Account details"}</h2>
-                                    <p className="mt-1.5 text-sm text-[#73776e]">{isEditing ? "Keep your personal information up to date." : "Your personal information and account preferences."}</p>
+                                    <p className="mt-1.5 text-sm text-muted-foreground">{isEditing ? "Keep your personal information up to date." : "Your personal information and account preferences."}</p>
                                 </div>
                             </div>
                             {isEditing ? (
@@ -159,13 +158,13 @@ export default function ProfilePage() {
                                         <div className="space-y-2.5">
                                             <Label htmlFor="profile-name" className={fieldLabelClass}>Display name</Label>
                                             <Input id="profile-name" autoFocus autoComplete="nickname" placeholder="Your display name" className={fieldInputClass} aria-invalid={!!errors.name} aria-describedby={errors.name ? "profile-name-help profile-name-error" : "profile-name-help"} {...register("name", { validate: (value) => value.trim().length > 0 || "Please enter your display name." })} />
-                                            <p id="profile-name-help" className="text-xs leading-5 text-[#73776e]">Choose the name shown on your profile.</p>
+                                            <p id="profile-name-help" className="text-xs leading-5 text-muted-foreground">Choose the name shown on your profile.</p>
                                             {errors.name && <p id="profile-name-error" role="alert" className="text-xs text-red-700">{errors.name.message}</p>}
                                         </div>
                                         <div className="space-y-2.5">
                                             <Label htmlFor="profile-email" className={fieldLabelClass}>Email address</Label>
-                                            <Input id="profile-email" type="email" readOnly value={user?.email ?? ""} className={`${fieldInputClass} text-[#73776e]`} aria-describedby="profile-email-help" />
-                                            <p id="profile-email-help" className="text-xs leading-5 text-[#73776e]">Your login email stays the same when you change your display name.</p>
+                                            <Input id="profile-email" type="email" readOnly value={user?.email ?? ""} className={`${fieldInputClass} text-muted-foreground`} aria-describedby="profile-email-help" />
+                                            <p id="profile-email-help" className="text-xs leading-5 text-muted-foreground">Your login email stays the same when you change your display name.</p>
                                         </div>
                                         <div className="space-y-2.5">
                                             <Label htmlFor="profile-phone" className={fieldLabelClass}>Phone number</Label>
@@ -181,11 +180,11 @@ export default function ProfilePage() {
                                         </div>
                                         <div className="space-y-2.5 sm:col-span-2">
                                             <Label htmlFor="profile-bio" className={fieldLabelClass}>About you</Label>
-                                            <textarea id="profile-bio" rows={3} className="w-full resize-y rounded-lg border border-[#dfe4d6] bg-[#fafbf7] px-3 py-3 text-sm outline-none placeholder:text-[#85897f] focus-visible:border-[#7a8568] focus-visible:ring-3 focus-visible:ring-[#7a8568]/20 disabled:opacity-50" placeholder="Tell us a little about yourself" {...register("bio")} />
+                                            <textarea id="profile-bio" rows={3} className="w-full resize-y rounded-lg border border-border bg-background px-3 py-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:opacity-50" placeholder="Tell us a little about yourself" {...register("bio")} />
                                         </div>
-                                        <section aria-labelledby="profile-social-links" className="border-t border-[#e7e9e1] pt-6 sm:col-span-2">
+                                        <section aria-labelledby="profile-social-links" className="border-t border-border pt-6 sm:col-span-2">
                                             <h3 id="profile-social-links" className="text-sm font-semibold">Social links</h3>
-                                            <p id="profile-social-help" className="mt-1 text-sm text-[#73776e]">Add links to your social profiles or website.</p>
+                                            <p id="profile-social-help" className="mt-1 text-sm text-muted-foreground">Add links to your social profiles or website.</p>
                                             {fields.length > 0 && (
                                                 <ul className="mt-4 max-w-xl space-y-3">
                                                     {fields.map((field, index) => {
@@ -197,7 +196,7 @@ export default function ProfilePage() {
                                                                 <Label htmlFor={inputId} className="sr-only">Social link {index + 1}</Label>
                                                                 <div className="flex items-center gap-2">
                                                                     <div className="relative min-w-0 flex-1">
-                                                                        <SocialLinkIcon icon={platform?.icon} className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#657152]" />
+                                                                        <SocialLinkIcon icon={platform?.icon} className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-brand-link" />
                                                                         <Input
                                                                             id={inputId}
                                                                             inputMode="url"
@@ -212,7 +211,7 @@ export default function ProfilePage() {
                                                                             })}
                                                                         />
                                                                     </div>
-                                                                    <Button type="button" variant="ghost" size="icon" aria-label={`Remove social link ${index + 1}`} title="Remove link" className="size-11 text-[#657152]" onClick={() => { remove(index); addLinkRef.current?.focus(); }}>
+                                                                    <Button type="button" variant="ghost" size="icon" aria-label={`Remove social link ${index + 1}`} title="Remove link" className="size-11 text-brand-link" onClick={() => { remove(index); addLinkRef.current?.focus(); }}>
                                                                         <X aria-hidden="true" />
                                                                     </Button>
                                                                 </div>
@@ -234,9 +233,9 @@ export default function ProfilePage() {
                                                 : "Failed to save your profile. Please try again."}
                                         </p>
                                     )}
-                                    <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-[#e7e9e1] pt-6">
+                                    <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-border pt-6">
                                         <Button type="button" variant="outline" disabled={updateProfile.isPending} className="h-11 bg-white px-5" onClick={() => { updateProfile.reset(); setIsEditing(false); }}>Cancel</Button>
-                                        <Button type="submit" disabled={updateProfile.isPending} className="h-11 px-5 hover:bg-[#444f3a]">{updateProfile.isPending ? "Saving…" : "Save changes"}</Button>
+                                        <Button type="submit" disabled={updateProfile.isPending} className="h-11 px-5 hover:bg-primary-hover">{updateProfile.isPending ? "Saving…" : "Save changes"}</Button>
                                     </div>
                                 </form>
                             ) : (
@@ -250,16 +249,16 @@ export default function ProfilePage() {
                                     ].map(({ label, value }) => (
                                         <div key={label}>
                                             <dt className={fieldLabelClass}>{label}</dt>
-                                            <dd className={`mt-2.5 whitespace-pre-line break-words text-sm leading-6 ${value ? "text-[#252823]" : "text-[#85897f]"}`}>{value || "Not provided"}</dd>
+                                            <dd className={`mt-2.5 whitespace-pre-line break-words text-sm leading-6 ${value ? "text-foreground" : "text-muted-foreground"}`}>{value || "Not provided"}</dd>
                                         </div>
                                     ))}
                                     <div>
                                         <dt className={fieldLabelClass}>Two-factor authentication</dt>
                                         <dd className="mt-2.5 flex items-center gap-2 text-sm leading-6">
-                                            {twoFactor.isLoading ? <span className="text-[#85897f]">Checking…</span> : twoFactor.isError ? <span className="text-[#85897f]">Unavailable</span> : twoFactor.data?.enabled ? <span className="inline-flex items-center gap-2 text-[#657152]"><Check className="size-4" aria-hidden="true" /> Enabled</span> : <><span className="text-[#73776e]">Not enabled</span><Link to="/settings" className="rounded-sm text-xs text-[#657152] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568]">Set up</Link></>}
+                                            {twoFactor.isLoading ? <span className="text-muted-foreground">Checking…</span> : twoFactor.isError ? <span className="text-muted-foreground">Unavailable</span> : twoFactor.data?.enabled ? <span className="inline-flex items-center gap-2 text-brand-link"><Check className="size-4" aria-hidden="true" /> Enabled</span> : <><span className="text-muted-foreground">Not enabled</span><Link to="/settings" className="rounded-sm text-xs text-brand-link underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">Set up</Link></>}
                                         </dd>
                                     </div>
-                                    <div className="border-t border-[#e7e9e1] pt-6 sm:col-span-2">
+                                    <div className="border-t border-border pt-6 sm:col-span-2">
                                         <dt className="text-sm font-semibold">Social links</dt>
                                         <dd className="mt-2">
                                             {socialLinks.length > 0 ? (
@@ -269,13 +268,13 @@ export default function ProfilePage() {
                                                         const displayUrl = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
                                                         return (
                                                             <li key={url} className="min-w-0">
-                                                                <a href={url} target="_blank" rel="noopener noreferrer" title={url} className="group flex h-full min-h-14 items-center gap-3 rounded-lg bg-[#fafbf7] px-3 py-2 text-[#3f4b35] transition-colors hover:bg-[#f0f2e9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7a8568]">
-                                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e9ecdf] text-[#4e5b42]">
+                                                                <a href={url} target="_blank" rel="noopener noreferrer" title={url} className="group flex h-full min-h-14 items-center gap-3 rounded-lg bg-background px-3 py-2 text-primary-hover transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-brand-link">
                                                                         <SocialLinkIcon icon={platform?.icon} className="size-5" />
                                                                     </span>
                                                                     <span className="min-w-0 flex-1 wrap-anywhere">
                                                                         {platform && <span className="block text-sm font-semibold">{platform.name}</span>}
-                                                                        <span className={`block group-hover:underline group-hover:underline-offset-4 ${platform ? "text-xs text-[#616959]" : "text-sm"}`}>{displayUrl}</span>
+                                                                        <span className={`block group-hover:underline group-hover:underline-offset-4 ${platform ? "text-xs text-muted-foreground" : "text-sm"}`}>{displayUrl}</span>
                                                                     </span>
                                                                     <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
                                                                     <span className="sr-only"> (opens in a new tab)</span>
@@ -286,7 +285,7 @@ export default function ProfilePage() {
                                                 </ul>
                                             ) : (
                                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                                                    <p className="text-sm text-[#73776e]">No links added yet.</p>
+                                                    <p className="text-sm text-muted-foreground">No links added yet.</p>
                                                     <Button type="button" variant="link" className="h-11 gap-1.5 px-2" onClick={() => startEditing(true)}>
                                                         <Plus aria-hidden="true" /> Add link
                                                     </Button>
@@ -297,7 +296,7 @@ export default function ProfilePage() {
                                 </dl>
                             )}
                         </section>
-                        {updateProfile.isSuccess && <p role="status" className="mt-4 flex items-center gap-2 text-sm text-[#657152]"><Check className="size-4" aria-hidden="true" /> Profile saved successfully.</p>}
+                        {updateProfile.isSuccess && <p role="status" className="mt-4 flex items-center gap-2 text-sm text-brand-link"><Check className="size-4" aria-hidden="true" /> Profile saved successfully.</p>}
                     </>
                 )}
             </div>

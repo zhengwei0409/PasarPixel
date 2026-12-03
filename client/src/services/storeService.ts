@@ -1,5 +1,5 @@
-import axios from "axios";
 import apiClient from "../lib/apiClient";
+import { transferStoredFile } from "../lib/storageTransfer";
 import type {
     Store,
     StoreAssetsResponse,
@@ -41,7 +41,9 @@ export async function getStoreImageUploadUrl(
 }
 
 export async function uploadStoreImageToS3(uploadUrl: string, file: File): Promise<void> {
-    await axios.put(uploadUrl, file, {
+    await transferStoredFile(uploadUrl, {
+        method: "PUT",
+        data: file,
         headers: { "Content-Type": file.type },
     });
 }

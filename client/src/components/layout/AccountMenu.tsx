@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button';
 import { useProfile } from '@/hooks/useProfile';
 
 interface AccountMenuProps {
-    theme?: 'home';
     email: string;
     isBuyer: boolean;
     isSeller: boolean;
     logout: () => Promise<void>;
 }
 
-export default function AccountMenu({ theme, email, isBuyer, isSeller, logout }: AccountMenuProps) {
+export default function AccountMenu({ email, isBuyer, isSeller, logout }: AccountMenuProps) {
     const { data: profile } = useProfile();
     const name = profile?.name?.trim() || email;
     const itemClass = 'nav-control-text flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[var(--nav-label)] outline-none transition-colors data-[highlighted]:bg-[var(--nav-hover)] data-[highlighted]:text-[var(--nav-action)] motion-reduce:transition-none';
@@ -31,7 +30,7 @@ export default function AccountMenu({ theme, email, isBuyer, isSeller, logout }:
                 </Button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
-                <DropdownMenu.Content data-navbar-theme={theme} align="end" sideOffset={12} collisionPadding={16} className="site-navbar-theme z-50 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--nav-line)] bg-[var(--nav-surface)] p-1.5 shadow-[0_12px_40px_-12px_rgba(37,40,35,0.2)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-150 motion-reduce:animate-none">
+                <DropdownMenu.Content align="end" sideOffset={12} collisionPadding={16} className="site-navbar-theme z-50 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--nav-line)] bg-[var(--nav-surface)] p-1.5 shadow-[0_12px_40px_-12px_rgba(37,40,35,0.2)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-150 motion-reduce:animate-none">
                     <DropdownMenu.Label className="px-3 py-3">
                         <p className="nav-control-text truncate font-medium text-[var(--nav-ink)]">{name}</p>
                         <p className="mt-1 truncate text-xs font-normal text-[var(--nav-muted)]">{email}</p>

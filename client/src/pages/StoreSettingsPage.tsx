@@ -1,3 +1,4 @@
+import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import FloatingShapes from "@/components/home/FloatingShapes";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -13,7 +14,7 @@ import type { StoreImageKind } from "@/types/store";
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 export default function StoreSettingsPage() {
-    const { data: store, isLoading, isError } = useMyStore();
+    const { data: store, isLoading, isFetching, refetch } = useMyStore();
     const updateStore = useUpdateMyStore();
     const uploadImage = useUploadStoreImage();
     const [draftName, setDraftName] = useState<string | null>(null);
@@ -54,18 +55,18 @@ export default function StoreSettingsPage() {
     };
 
     const uploading = (kind: StoreImageKind) => uploadImage.isPending && uploadImage.variables?.kind === kind;
+    const failedUpload = uploadImage.isError ? uploadImage.variables : undefined;
     const logoInitial = (storeName.trim() || store?.storeName || "S").charAt(0).toUpperCase();
 
     return (
-        <main className="store-settings-theme relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground">
+        <main className="relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground">
             <FloatingShapes />
-            <header className="relative z-10 overflow-hidden border-b border-border px-4 py-10 sm:px-8 sm:py-14">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,#e3e8d8_0%,transparent_70%)]" />
+            <header className="relative z-10 overflow-hidden border-b border-border bg-brand-peach/65 px-4 py-10 sm:px-8 sm:py-14">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,var(--muted)_0%,transparent_70%)]" />
                 <div className="relative mx-auto flex max-w-[1008px] flex-col justify-between gap-6 sm:flex-row sm:items-center">
                     <div>
-                        <p className="mb-3 text-[10px] font-medium tracking-[0.22em] text-[#74796c]">YOUR CREATIVE STOREFRONT</p>
-                        <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Store settings</h1>
-                        <p className="mt-3 text-sm leading-6 text-muted-foreground">A little personality. A lasting first impression.</p>
+                        <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Store settings</h1>
+                        <p className="mt-3 text-sm leading-6 text-muted-foreground">Manage your public store profile, logo and banner.</p>
                     </div>
                     {store && (
                         <Button asChild variant="outline" className="w-fit bg-white/70">
@@ -81,8 +82,11 @@ export default function StoreSettingsPage() {
                         <p className="text-sm text-muted-foreground">Loading your store…</p>
                         <div aria-hidden="true" className="h-72 animate-pulse rounded-2xl border border-border bg-white motion-reduce:animate-none" />
                     </div>
-                ) : isError || !store ? (
-                    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">Failed to load your store. Please try again later.</p>
+                ) : !store ? (
+                    <div role="alert" className="rounded-xl border border-border bg-card p-6">
+                        <p className="text-sm text-muted-foreground">We couldn’t load your store settings.</p>
+                        <Button variant="outline" className="mt-4 h-11" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                    </div>
                 ) : (
                     <div className="space-y-10 sm:space-y-12">
                         <section aria-labelledby="branding-heading" className="grid gap-5 md:grid-cols-[240px_minmax(0,1fr)] md:gap-10">
@@ -91,15 +95,13 @@ export default function StoreSettingsPage() {
                                 <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">Make it yours with a banner and logo that reflect your work.</p>
                             </div>
                             <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-white">
-                                <div className="relative h-40 overflow-hidden bg-[#e9ecdf] sm:h-48">
-                                    {store.bannerUrl ? (
-                                        <img src={store.bannerUrl} alt="Your current store banner" className="h-full w-full object-cover" />
-                                    ) : (
-                                        <div className="flex h-full flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse_at_top_right,#d5ddc7_0%,transparent_70%)] text-[#657152]">
+                                <div className="relative h-40 overflow-hidden bg-muted sm:h-48">
+                                    <ImageWithFallback src={store.bannerUrl} alt="Your current store banner" className="size-full object-cover"
+                                        fallback={<div className="flex h-full flex-col items-center justify-center gap-2 bg-brand-lavender/40 text-brand-link">
                                             <ImageIcon aria-hidden="true" className="size-7 stroke-1" />
-                                            <span className="text-xs">A blank canvas for your store</span>
-                                        </div>
-                                    )}
+                                            <span className="text-sm">{store.bannerUrl ? "Banner preview unavailable" : "No banner uploaded"}</span>
+                                        </div>}
+                                    />
                                 </div>
                                 <div className="space-y-6 p-5 sm:p-6">
                                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -113,9 +115,9 @@ export default function StoreSettingsPage() {
                                         </Button>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
-                                        <Avatar className="size-16 ring-4 ring-[#f7f7f2] sm:size-20">
+                                        <Avatar className="size-16 ring-4 ring-border sm:size-20">
                                             {store.logoUrl && <AvatarImage src={store.logoUrl} alt={store.storeName} />}
-                                            <AvatarFallback className="bg-secondary text-2xl font-medium text-[#657152]">{logoInitial}</AvatarFallback>
+                                            <AvatarFallback className="bg-secondary text-2xl font-medium text-brand-link">{logoInitial}</AvatarFallback>
                                         </Avatar>
                                         <div className="min-w-0 flex-1">
                                             <h3 className="text-sm font-medium">Store logo</h3>
@@ -127,8 +129,14 @@ export default function StoreSettingsPage() {
                                         </Button>
                                     </div>
                                     <p className="text-xs leading-5 text-muted-foreground">Image changes are saved automatically.</p>
-                                    {(imageError || uploadImage.isError) && <p role="alert" className="text-sm text-red-800">{imageError || "Image upload failed. Please try again."}</p>}
-                                    {uploadImage.isSuccess && !imageError && <p role="status" className="flex items-center gap-2 text-sm text-[#465638]"><Check aria-hidden="true" className="size-4" />Store image updated.</p>}
+                                    {imageError && <p role="alert" className="text-sm text-destructive">{imageError}</p>}
+                                    {failedUpload && (
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <p role="alert" className="text-sm text-destructive">Image upload failed.</p>
+                                            <Button type="button" variant="outline" onClick={() => uploadImage.mutate(failedUpload)}>Retry upload</Button>
+                                        </div>
+                                    )}
+                                    {uploadImage.isSuccess && !imageError && <p role="status" className="flex items-center gap-2 text-sm text-primary-hover"><Check aria-hidden="true" className="size-4" />Store image updated.</p>}
                                 </div>
                                 <input ref={bannerInputRef} type="file" accept="image/*" aria-label="Upload store banner" className="hidden" onChange={handleImageChange("banner")} />
                                 <input ref={logoInputRef} type="file" accept="image/*" aria-label="Upload store logo" className="hidden" onChange={handleImageChange("logo")} />
@@ -144,18 +152,18 @@ export default function StoreSettingsPage() {
                                 <div className="space-y-6 p-5 sm:p-6">
                                     <div className="space-y-2">
                                         <Label htmlFor="storeName">Store name</Label>
-                                        <Input id="storeName" value={storeName} disabled={updateStore.isPending} aria-invalid={!!nameError} aria-describedby={nameError ? "store-name-error" : undefined} onChange={(event) => { setDraftName(event.target.value); setNameError(null); updateStore.reset(); }} className="h-11 bg-[#fafbf7]" />
+                                        <Input id="storeName" value={storeName} disabled={updateStore.isPending} aria-invalid={!!nameError} aria-describedby={nameError ? "store-name-error" : undefined} onChange={(event) => { setDraftName(event.target.value); setNameError(null); updateStore.reset(); }} className="h-11 bg-background" />
                                         {nameError && <p id="store-name-error" role="alert" className="text-sm text-red-800">{nameError}</p>}
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="description">Description <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                                        <Textarea id="description" rows={5} value={description} disabled={updateStore.isPending} onChange={(event) => { setDraftDescription(event.target.value); updateStore.reset(); }} placeholder="Tell buyers about your work, your style, and what makes your store special…" className="min-h-32 resize-y bg-[#fafbf7] leading-6" aria-describedby="description-help" />
+                                        <Textarea id="description" rows={5} value={description} disabled={updateStore.isPending} onChange={(event) => { setDraftDescription(event.target.value); updateStore.reset(); }} placeholder="Tell buyers about your work, your style, and what makes your store special…" className="min-h-32 resize-y bg-background leading-6" aria-describedby="description-help" />
                                         <p id="description-help" className="text-xs leading-5 text-muted-foreground">Shown on your public storefront.</p>
                                     </div>
                                 </div>
-                                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-[#fafbf7] px-5 py-4 sm:px-6">
+                                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-background px-5 py-4 sm:px-6">
                                     <div aria-live="polite" className="text-xs text-muted-foreground">
-                                        {updateStore.isError ? <p role="alert" className="text-red-800">Failed to save. Please try again.</p> : updateStore.isSuccess ? <p className="flex items-center gap-1.5 text-[#465638]"><Check aria-hidden="true" className="size-3.5" />Changes saved.</p> : <p>Save to update your store details.</p>}
+                                        {updateStore.isError ? <p role="alert" className="text-red-800">Failed to save. Please try again.</p> : updateStore.isSuccess ? <p className="flex items-center gap-1.5 text-primary-hover"><Check aria-hidden="true" className="size-3.5" />Changes saved.</p> : <p>Save to update your store details.</p>}
                                     </div>
                                     <Button type="submit" disabled={updateStore.isPending} className="ml-auto">
                                         {updateStore.isPending && <Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />}

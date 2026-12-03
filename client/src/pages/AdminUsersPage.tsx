@@ -89,14 +89,14 @@ export default function AdminUsersPage() {
     }
 
     return (
-        <main className="admin-dashboard-theme min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
+        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
             <div className="mx-auto max-w-[1200px] space-y-6">
                 <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"><ArrowLeft className="size-3.5" aria-hidden="true" />Dashboard</Link>
                     <span aria-hidden="true" className="px-1 text-border">/</span><span aria-current="page" className="text-foreground">Users</span>
                 </nav>
                 <header className="flex min-h-11 items-center pb-2"><h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Users</h1></header>
-                <div role="status" aria-live="polite" className={notice ? "flex items-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm text-[#425137]" : "sr-only"}>{notice && <><Check className="size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 break-words">{notice}</p></>}</div>
+                <div role="status" aria-live="polite" className={notice ? "flex items-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm text-primary-hover" : "sr-only"}>{notice && <><Check className="size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 break-words">{notice}</p></>}</div>
                 <section aria-labelledby="user-list-heading" aria-busy={users.isLoading} className="overflow-hidden rounded-xl border border-border bg-card">
                     <div className="flex flex-col gap-4 border-b border-border px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
                         <h2 id="user-list-heading" className="flex h-11 items-center gap-2 px-1 text-sm font-medium">All users<span className="rounded-md bg-secondary px-1.5 py-0.5 text-xs tabular-nums text-secondary-foreground">{allUsers?.length.toLocaleString() ?? "—"}</span></h2>
@@ -104,24 +104,24 @@ export default function AdminUsersPage() {
                             <div className="relative col-span-2 min-w-0 sm:col-span-1"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input ref={searchRef} type="search" aria-label="Search users" placeholder="Search users…" value={search} onChange={(event) => updateList({ search: event.target.value })} className="h-11 bg-background/60 pl-9 text-sm" /></div>
                             <Select value={role} onValueChange={(value) => updateList({ role: value })}>
                                 <SelectTrigger aria-label="Filter by role" className={FILTER_CLASS}><SelectValue /></SelectTrigger>
-                                <SelectContent className="admin-dashboard-theme">
+                                <SelectContent>
                                     <SelectItem value="ALL">All roles</SelectItem>
                                     {Object.entries(ROLE_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                             <Select value={status} onValueChange={(value) => updateList({ status: value })}>
                                 <SelectTrigger aria-label="Filter by account status" className={FILTER_CLASS}><SelectValue /></SelectTrigger>
-                                <SelectContent className="admin-dashboard-theme">
+                                <SelectContent>
                                     <SelectItem value="ALL">All statuses</SelectItem>
                                     {Object.entries(ACCOUNT_STATUS_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
                                 </SelectContent>
                             </Select>
-                            <Select value={sort} onValueChange={(value) => updateList({ sort: value })}><SelectTrigger aria-label="Sort users" className={`${FILTER_CLASS} col-span-2 sm:col-span-1`}><SelectValue /></SelectTrigger><SelectContent className="admin-dashboard-theme"><SelectItem value="newest">Newest first</SelectItem><SelectItem value="oldest">Oldest first</SelectItem><SelectItem value="name">Name A–Z</SelectItem></SelectContent></Select>
+                            <Select value={sort} onValueChange={(value) => updateList({ sort: value })}><SelectTrigger aria-label="Sort users" className={`${FILTER_CLASS} col-span-2 sm:col-span-1`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Newest first</SelectItem><SelectItem value="oldest">Oldest first</SelectItem><SelectItem value="name">Name A–Z</SelectItem></SelectContent></Select>
                         </div>
                     </div>
                     {users.isLoading ? <div role="status" className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Loading users…</div>
                         : users.error || !users.data ? <div role="alert" className="flex min-h-64 flex-col items-center justify-center gap-4 px-6 text-center"><p className="text-sm">Unable to load users.</p><Button variant="outline" className="h-10" disabled={users.isFetching} onClick={() => void users.refetch()}>Try again</Button></div>
-                        : visible.length === 0 ? <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center"><Users className="mb-4 size-8 text-[#7a8568]" strokeWidth={1.5} aria-hidden="true" /><h3 className="text-base font-medium">{hasCriteria ? "No users found" : "No users yet"}</h3>{hasCriteria && <Button variant="outline" className="mt-4 h-10" onClick={clearCriteria}>{hasFilters ? (query ? "Clear search and filters" : "Clear filters") : "Clear search"}</Button>}</div>
+                        : visible.length === 0 ? <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center"><Users className="mb-4 size-8 text-ring" strokeWidth={1.5} aria-hidden="true" /><h3 className="text-base font-medium">{hasCriteria ? "No users found" : "No users yet"}</h3>{hasCriteria && <Button variant="outline" className="mt-4 h-10" onClick={clearCriteria}>{hasFilters ? (query ? "Clear search and filters" : "Clear filters") : "Clear search"}</Button>}</div>
                         : <table className="w-full table-fixed text-left text-sm">
                             <caption className="sr-only">Registered users</caption>
                             <thead className="border-b border-border bg-background/50 text-xs text-muted-foreground"><tr>
@@ -140,7 +140,7 @@ export default function AdminUsersPage() {
                                     <Link to={`/admin/users/${item.userId}`} state={{ filters }} aria-label={`View details for ${userName(item)}, user ${item.userId}`} className="inline-flex min-h-8 min-w-0 max-w-full items-center gap-1.5 rounded-sm font-semibold leading-5 tracking-tight underline decoration-border underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none">
                                         <span className="min-w-0 break-words">{userName(item)}</span><ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                                     </Link>
-                                    {item.userId === currentUserId && <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-[#425137]">You</span>}</div><p className="mt-1.5 break-words text-xs text-muted-foreground md:hidden">{item.email || "No email"}</p><div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground lg:hidden"><span className="break-words">{roleLabel}</span><AccountStatusBadge status={item.status} /></div><p className="mt-1.5 text-xs text-muted-foreground sm:hidden">Joined <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time></p></div></div></th>
+                                    {item.userId === currentUserId && <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-primary-hover">You</span>}</div><p className="mt-1.5 break-words text-xs text-muted-foreground md:hidden">{item.email || "No email"}</p><div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground lg:hidden"><span className="break-words">{roleLabel}</span><AccountStatusBadge status={item.status} /></div><p className="mt-1.5 text-xs text-muted-foreground sm:hidden">Joined <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time></p></div></div></th>
                                 <td className="hidden break-words px-4 py-5 text-sm text-muted-foreground md:table-cell">{item.email || "—"}</td>
                                 <td className="hidden break-words px-4 py-5 text-xs text-muted-foreground lg:table-cell">{roleLabel}</td>
                                 <td className="hidden px-4 py-5 lg:table-cell"><AccountStatusBadge status={item.status} /></td>
@@ -182,10 +182,10 @@ export default function AdminUsersPage() {
                 }}
             />
             <Dialog open={selected !== null} onOpenChange={(open) => { if (!open && !remove.isPending) setSelected(null); }}>
-                <DialogContent className="admin-dashboard-theme max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto p-6 sm:max-w-md" showCloseButton={!remove.isPending} onCloseAutoFocus={(event) => { event.preventDefault(); if (actionButtonRef.current?.isConnected) actionButtonRef.current.focus(); else searchRef.current?.focus(); }} onEscapeKeyDown={(event) => { if (remove.isPending) event.preventDefault(); }} onInteractOutside={(event) => { if (remove.isPending) event.preventDefault(); }}>
+                <DialogContent className="max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto p-6 sm:max-w-md" showCloseButton={!remove.isPending} onCloseAutoFocus={(event) => { event.preventDefault(); if (actionButtonRef.current?.isConnected) actionButtonRef.current.focus(); else searchRef.current?.focus(); }} onEscapeKeyDown={(event) => { if (remove.isPending) event.preventDefault(); }} onInteractOutside={(event) => { if (remove.isPending) event.preventDefault(); }}>
                     <DialogHeader className="gap-3"><DialogTitle className="text-xl font-semibold tracking-tight">Delete user?</DialogTitle><DialogDescription className="leading-6">This permanently deletes the account and its listings, orders, and files. This cannot be undone.</DialogDescription></DialogHeader>
                     {selected && <div className="min-w-0 rounded-lg bg-secondary/60 p-4"><p className="break-words text-sm font-semibold">{userName(selected)}</p><p className="mt-1 break-words text-sm text-muted-foreground">{selected.email || "No email"}</p><p className="mt-3 text-xs text-muted-foreground">User #{selected.userId}</p></div>}
-                    {selected && <fieldset disabled={remove.isPending} className="min-w-0 space-y-2 [&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-trigger]]:whitespace-normal [&_[data-slot=select-trigger]]:text-left [&_[data-slot=select-value]]:line-clamp-none"><legend className="mb-2 text-sm font-medium">Reason</legend><ReasonPicker key={selected.userId} presets={USER_DELETE_REASONS} onChange={setDeleteReason} placeholder="Choose a reason" contentClassName="admin-dashboard-theme max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10" /></fieldset>}
+                    {selected && <fieldset disabled={remove.isPending} className="min-w-0 space-y-2 [&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-trigger]]:whitespace-normal [&_[data-slot=select-trigger]]:text-left [&_[data-slot=select-value]]:line-clamp-none"><legend className="mb-2 text-sm font-medium">Reason</legend><ReasonPicker key={selected.userId} presets={USER_DELETE_REASONS} onChange={setDeleteReason} placeholder="Choose a reason" contentClassName="max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10" /></fieldset>}
                     {remove.error && <p role="alert" className="text-sm text-red-700">{getErrorMessage(remove.error, "Unable to delete this user. Please try again.")}</p>}
                     <DialogFooter className="m-0 gap-3 rounded-none border-0 bg-transparent p-0"><Button variant="outline" className="h-11 px-4" disabled={remove.isPending} onClick={() => setSelected(null)}>Cancel</Button><Button variant="destructive" className="h-11 px-4" disabled={remove.isPending || !canDelete || !deleteReason.trim()} onClick={confirmDelete}>{remove.isPending && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}{remove.isPending ? "Deleting…" : "Delete user"}</Button></DialogFooter>
                 </DialogContent>

@@ -80,7 +80,7 @@ const detailsSchema = z
     });
 type Details = z.infer<typeof detailsSchema>;
 const fieldClass =
-    "h-12 data-[size=default]:h-12 w-full rounded-xl border-[#dfe4d6] bg-white px-4 shadow-none";
+    "h-12 data-[size=default]:h-12 w-full rounded-xl border-border bg-white px-4 shadow-none";
 
 export default function UploadDetailsStep({
     asset,
@@ -227,7 +227,7 @@ export default function UploadDetailsStep({
                 <div className="grid gap-6 sm:grid-cols-[2fr_1fr]">
                     <div className="space-y-2.5">
                         <Label htmlFor="asset-title">
-                            Asset name <span className="text-[#7a8568]">*</span>
+                            Asset name <span className="text-ring">*</span>
                         </Label>
                         <Input
                             id="asset-title"
@@ -248,7 +248,7 @@ export default function UploadDetailsStep({
                     </div>
                     <div className="space-y-2.5">
                         <Label htmlFor="asset-category">
-                            Category <span className="text-[#7a8568]">*</span>
+                            Category <span className="text-ring">*</span>
                         </Label>
                         <Select
                             disabled={busy}
@@ -287,7 +287,7 @@ export default function UploadDetailsStep({
                 {category === "SOUND_EFFECT" && (
                     <div className="max-w-sm space-y-2.5">
                         <Label htmlFor="asset-audio-type">
-                            Audio type <span className="text-[#7a8568]">*</span>
+                            Audio type <span className="text-ring">*</span>
                         </Label>
                         <Select
                             disabled={busy}
@@ -333,7 +333,7 @@ export default function UploadDetailsStep({
                         {...register("description")}
                         maxLength={2000}
                         placeholder="Tell buyers what makes your asset useful. Include its features, intended use, and what’s included…"
-                        className="min-h-40 resize-y rounded-xl border-[#dfe4d6] bg-white p-4 shadow-none"
+                        className="min-h-40 resize-y rounded-xl border-border bg-white p-4 shadow-none"
                         aria-describedby="description-count"
                         aria-invalid={!!errors.description}
                     />
@@ -349,11 +349,11 @@ export default function UploadDetailsStep({
                         </p>
                     )}
                 </div>
-                <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-[#555e49]">
+                <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-brand-link">
                     <input
                         type="checkbox"
                         {...register("isAiGenerated")}
-                        className="size-4 accent-[#657152]"
+                        className="size-4 accent-primary"
                     />
                     This asset was created with AI
                 </label>
@@ -384,9 +384,9 @@ export default function UploadDetailsStep({
                             if (!busy)
                                 addFiles(Array.from(event.dataTransfer.files));
                         }}
-                        className={`flex min-h-64 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${dragging ? "border-[#657152] bg-[#e3e8d8]" : "border-[#d4dbc9] bg-[#eef0e8]/60"}`}
+                        className={`flex min-h-64 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${dragging ? "border-brand-link bg-muted" : "border-border bg-muted/60"}`}
                     >
-                        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-[#e3e8d8] text-[#657152]">
+                        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-muted text-brand-link">
                             <CloudUpload
                                 className="size-6"
                                 aria-hidden="true"
@@ -431,7 +431,7 @@ export default function UploadDetailsStep({
                                     className="flex items-center gap-3 rounded-xl border bg-white p-3"
                                 >
                                     <FileArchive
-                                        className="size-5 shrink-0 text-[#7a8568]"
+                                        className="size-5 shrink-0 text-ring"
                                         aria-hidden="true"
                                     />
                                     <div className="min-w-0 flex-1">
@@ -479,7 +479,7 @@ export default function UploadDetailsStep({
                                 className="flex items-center gap-3 rounded-xl border bg-white p-3"
                             >
                                 <FileArchive
-                                    className="size-5 shrink-0 text-[#7a8568]"
+                                    className="size-5 shrink-0 text-ring"
                                     aria-hidden="true"
                                 />
                                 <div className="min-w-0 flex-1">
@@ -541,7 +541,7 @@ export default function UploadDetailsStep({
                 ) : (
                     <Link
                         to="/seller/listings"
-                        className="rounded-sm text-sm font-medium text-[#657152] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+                        className="rounded-sm text-sm font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
                     >
                         Cancel
                     </Link>

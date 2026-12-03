@@ -83,14 +83,14 @@ export default function TwoFactorSection() {
     return (
         <section
             aria-labelledby="security-heading"
-            className="rounded-xl border border-[#e7e9e1] bg-white p-6 shadow-[0_2px_4px_-3px_rgba(37,40,35,0.15)] sm:p-9"
+            className="rounded-xl border border-border bg-white p-6 shadow-[0_2px_4px_-3px_rgba(37,40,35,0.15)] sm:p-9"
         >
             <div className="flex items-start gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#e9ecdf] text-[#657152]">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-brand-link">
                     <ShieldCheck className="size-5" aria-hidden="true" />
                 </div>
                 <div>
-                    <p className="mb-2 text-[10px] font-medium tracking-[0.18em] text-[#73776e] uppercase">
+                    <p className="mb-2 text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
                         Security
                     </p>
                     <h2
@@ -99,7 +99,7 @@ export default function TwoFactorSection() {
                     >
                         Two-factor authentication
                     </h2>
-                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#73776e]">
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
                         Add an extra layer of protection with a code from your
                         authenticator app when you sign in.
                     </p>
@@ -138,9 +138,9 @@ export default function TwoFactorSection() {
 
             {/* ENABLED: offer to disable */}
             {!isLoading && !isError && status?.enabled && stage === "idle" && (
-                <div className="mt-8 flex flex-col gap-5 border-t border-[#e7e9e1] pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-8 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-[#e9ecdf] px-3 py-1.5 text-xs font-medium text-[#555e49]">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-brand-link">
                             <Check className="size-3.5" aria-hidden="true" />{" "}
                             2FA is enabled
                         </span>
@@ -168,11 +168,11 @@ export default function TwoFactorSection() {
                 status &&
                 !status.enabled &&
                 stage === "idle" && (
-                    <div className="mt-8 flex flex-col gap-5 border-t border-[#e7e9e1] pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-8 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <span className="inline-flex items-center gap-2 rounded-full bg-[#f0f1eb] px-3 py-1.5 text-xs font-medium text-[#73776e]">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
                                 <span
-                                    className="size-1.5 rounded-full bg-[#85897f]"
+                                    className="size-1.5 rounded-full bg-muted-foreground"
                                     aria-hidden="true"
                                 />{" "}
                                 Not enabled
@@ -183,7 +183,7 @@ export default function TwoFactorSection() {
                             </p>
                         </div>
                         <Button
-                            className="h-11 self-start px-5 hover:bg-[#444f3a] sm:self-center"
+                            className="h-11 self-start px-5 hover:bg-primary-hover sm:self-center"
                             onClick={handleStartSetup}
                             disabled={setup.isPending}
                         >
@@ -199,7 +199,7 @@ export default function TwoFactorSection() {
 
             {/* SCANNING: show QR + verify code */}
             {stage === "scanning" && qrCode && (
-                <div className="mt-8 space-y-5 border-t border-[#e7e9e1] pt-6">
+                <div className="mt-8 space-y-5 border-t border-border pt-6">
                     <p className="max-w-xl text-sm leading-6 text-muted-foreground">
                         Scan this QR code with your authenticator app, then
                         enter the 6-digit code it shows.
@@ -207,12 +207,12 @@ export default function TwoFactorSection() {
                     <img
                         src={qrCode}
                         alt="2FA QR code"
-                        className="size-48 rounded-xl border border-[#dfe4d6] bg-white p-3"
+                        className="size-48 rounded-xl border border-border bg-white p-3"
                     />
                     <div className="space-y-2.5">
                         <Label
                             htmlFor="two-factor-code"
-                            className="text-[10px] font-medium tracking-[0.18em] text-[#73776e] uppercase"
+                            className="text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase"
                         >
                             Authenticator code
                         </Label>
@@ -228,10 +228,10 @@ export default function TwoFactorSection() {
                                     setCode(e.target.value.replace(/\D/g, ""))
                                 }
                                 placeholder="123456"
-                                className="h-11 w-40 rounded-lg bg-[#fafbf7] px-3 font-mono tracking-[0.2em] shadow-none focus-visible:ring-[#7a8568]/20"
+                                className="h-11 w-40 rounded-lg bg-background px-3 font-mono tracking-[0.2em] shadow-none focus-visible:ring-ring/20"
                             />
                             <Button
-                                className="h-11 px-5 hover:bg-[#444f3a]"
+                                className="h-11 px-5 hover:bg-primary-hover"
                                 onClick={handleVerify}
                                 disabled={
                                     !/^\d{6}$/.test(code) || enable.isPending
@@ -264,7 +264,7 @@ export default function TwoFactorSection() {
                     if (!open) setRecoveryCodes([]);
                 }}
             >
-                <DialogContent className="settings-theme border-[#dfe4d6] bg-white text-[#252823] sm:max-w-md [&_button]:min-h-10">
+                <DialogContent className="border-border bg-white text-foreground sm:max-w-md [&_button]:min-h-10">
                     <DialogHeader>
                         <DialogTitle>Save your recovery codes</DialogTitle>
                         <DialogDescription>
@@ -292,7 +292,7 @@ export default function TwoFactorSection() {
             </Dialog>
 
             <Dialog open={confirmDisable} onOpenChange={setConfirmDisable}>
-                <DialogContent className="settings-theme border-[#dfe4d6] bg-white text-[#252823] sm:max-w-md [&_button]:min-h-10">
+                <DialogContent className="border-border bg-white text-foreground sm:max-w-md [&_button]:min-h-10">
                     <DialogHeader>
                         <DialogTitle>
                             Disable two-factor authentication?

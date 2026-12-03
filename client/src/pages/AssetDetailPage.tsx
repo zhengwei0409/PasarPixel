@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -24,6 +25,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AiBadge } from "@/components/marketplace/AiBadge";
 import AssetCard from "@/components/marketplace/AssetCard";
 import ReportDialog from "@/components/marketplace/ReportDialog";
+import { MediaPreview, PreviewUnavailable } from "@/components/marketplace/MediaPreview";
+import { ImageWithFallback } from "@/components/ui/image-with-fallback";
+import { StatusPanel } from "@/components/ui/status-panel";
 import ModelViewer from "@/components/marketplace/ModelViewer";
 import StarRating from "@/components/marketplace/StarRating";
 import type { AssetCategory } from "@/types/asset";
@@ -56,7 +60,7 @@ function extractFileName(fileUrl: string): string {
 
 export default function AssetDetailPage() {
   return (
-    <main className="asset-detail-theme overflow-x-clip min-h-[calc(100dvh-73px)] bg-background text-foreground">
+    <main className="overflow-x-clip min-h-[calc(100dvh-73px)] bg-background text-foreground">
       <AssetDetailPageContent />
     </main>
   );
@@ -64,20 +68,22 @@ export default function AssetDetailPage() {
 
 function AssetDetailPageContent() {
   const { id } = useParams<{ id: string }>();
-  const assetId = id ? parseInt(id, 10) : NaN;
-  const validId = !isNaN(assetId);
+  const assetId = Number(id);
+  const validId = Number.isSafeInteger(assetId) && assetId > 0;
 
   const {
     data: asset,
     isLoading,
     error,
+    isFetching,
+    refetch,
   } = usePublicAsset(validId ? assetId : null);
 
   if (!validId) {
     return (
-      <div className="mx-auto max-w-[1064px] px-6 py-8">
-        <p className="text-destructive">Invalid asset id.</p>
-      </div>
+      <StatusPanel title="Asset not found" description="We couldn’t find an asset at this address." className="home-content mt-8"
+        actions={<Button asChild variant="outline"><Link to="/marketplace">Back to marketplace</Link></Button>}
+      />
     );
   }
 
@@ -97,17 +103,19 @@ function AssetDetailPageContent() {
     );
   }
 
-  if (error || !asset) {
+  if (!asset) {
+    const notFound = isAxiosError(error) && error.response?.status === 404;
     return (
-      <div className="mx-auto max-w-[1064px] px-6 py-8 text-center">
-        <h1 className="mb-2 text-2xl font-semibold">Asset not found</h1>
-        <p className="mb-6 text-muted-foreground">
-          This asset may have been removed or is no longer available.
-        </p>
-        <Link to="/marketplace">
-          <Button variant="outline">Back to marketplace</Button>
-        </Link>
-      </div>
+      <StatusPanel
+        title={notFound ? "Asset not found" : "This asset couldn’t load"}
+        description={notFound ? "This listing may have been removed." : "Try loading the listing again in a moment."}
+        className="home-content mt-8"
+        alert={!notFound}
+        actions={<>
+          {!notFound && <Button disabled={isFetching} onClick={() => void refetch()}>Try again</Button>}
+          <Button asChild variant="outline"><Link to="/marketplace">Back to marketplace</Link></Button>
+        </>}
+      />
     );
   }
 
@@ -221,59 +229,20 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
       <div className="grid min-w-0 items-start gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="min-w-0">
           <div className="mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-2xl border border-border bg-muted shadow-[0_2px_8px_rgba(37,40,35,0.04)] lg:mx-0">
-            {asset.category === "THREE_D_MODEL" && glbFile ? (
-              <ModelViewer
-                src={glbPreviewSrc!}
-                alt={asset.title}
-                poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl}
-              />
-            ) : asset.category === "THREE_D_MODEL" && !glbFile ? (
-              thumbnail ? (
-                <img
-                  src={thumbnail.previewUrl ?? thumbnail.fileUrl}
-                  alt={asset.title}
-                  className="h-full w-full object-cover"
-                />
+            {asset.category === "THREE_D_MODEL" ? (
+              glbPreviewSrc ? (
+                <ModelViewer key={glbPreviewSrc} src={glbPreviewSrc} alt={asset.title} poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl} />
               ) : (
-                <div className="flex h-full w-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                  Interactive 3D preview unavailable for this listing.
-                </div>
+                <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-cover" fallback={<PreviewUnavailable />} />
               )
             ) : videoPreviewSrc ? (
-              <video
-                src={videoPreviewSrc}
-                controls
-                controlsList="nodownload"
-                className="h-full w-full object-cover"
-              />
-            ) : fontFile && fontFile.previewUrl ? (
-              <img
-                src={fontFile.previewUrl}
-                alt={asset.title}
-                className="h-full w-full object-contain bg-white"
-              />
-            ) : audioFile && audioFile.previewUrl ? (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-6">
-                <div className="text-sm text-muted-foreground">
-                  Audio preview
-                </div>
-                <audio
-                  src={audioFile.previewUrl}
-                  controls
-                  controlsList="nodownload"
-                  className="w-full"
-                />
-              </div>
-            ) : thumbnail ? (
-              <img
-                src={thumbnail.previewUrl ?? thumbnail.fileUrl}
-                alt={asset.title}
-                className="h-full w-full object-cover"
-              />
+              <MediaPreview key={videoPreviewSrc} kind="video" src={videoPreviewSrc} alt={asset.title} poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl} />
+            ) : fontFile?.previewUrl ? (
+              <ImageWithFallback src={fontFile.previewUrl} alt={asset.title} className="size-full bg-card object-contain" fallback={<PreviewUnavailable />} />
+            ) : audioFile?.previewUrl ? (
+              <MediaPreview key={audioFile.previewUrl} kind="audio" src={audioFile.previewUrl} alt={asset.title} />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-                No preview
-              </div>
+              <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-cover" fallback={<PreviewUnavailable />} />
             )}
           </div>
 
@@ -342,7 +311,7 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
                     aria-pressed={tier === license}
                     disabled={!available}
                     onClick={() => setTier(license)}
-                    className={`flex w-full items-start justify-between gap-4 rounded-xl border-2 p-5 text-left transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${tier === license ? "border-primary bg-primary/5" : "border-border bg-white hover:border-[#c5cfb5]"}`}
+                    className={`flex w-full items-start justify-between gap-4 rounded-xl border-2 p-5 text-left transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${tier === license ? "border-primary bg-primary/5" : "border-border bg-white hover:border-brand-lavender"}`}
                   >
                     <div>
                       <p className="text-sm font-semibold">
@@ -375,7 +344,7 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
           {!isBlockchain && canAddToCart && (
             <div className="space-y-2">
               <Button
-                className="h-10 w-full text-sm hover:bg-[#444f3a]"
+                className="h-10 w-full text-sm hover:bg-primary-hover"
                 disabled={fiatPrice === null || addToCart.isPending}
                 onClick={handleAddToCart}
               >
@@ -417,7 +386,7 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
           )}
           <Link
             to={`/stores/${asset.seller.userId}`}
-            className="flex items-center gap-3 rounded-xl border border-border bg-white p-4 transition hover:border-[#c5cfb5]"
+            className="flex items-center gap-3 rounded-xl border border-border bg-white p-4 transition hover:border-brand-lavender"
           >
             <Avatar size="lg">
               {shop.logoUrl && (
@@ -504,13 +473,13 @@ function formatReviewDate(iso: string): string {
 
 function ReviewsSection({ asset }: { asset: AssetData }) {
   const { user } = useAuth();
-  const { data, isLoading } = useAssetReviews(asset.id);
+  const { data, isLoading, isError, isFetching, refetch } = useAssetReviews(asset.id);
   const reviews = data?.items ?? [];
 
   // The JWT carries the user id as `sub` (a string); review.userId/sellerId are numbers.
   const userId = user ? Number(user.sub) : null;
   const isSeller = userId === asset.sellerId;
-  const { data: eligibility } = useReviewEligibility(asset.id, user?.sub);
+  const { data: eligibility, isError: eligibilityError } = useReviewEligibility(asset.id, user?.sub);
   const canShowForm = eligibility?.canReview === true;
   const myReview =
     userId !== null ? (reviews.find((r) => r.userId === userId) ?? null) : null;
@@ -533,13 +502,19 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
         />
       )}
 
-      {!canShowForm && !isSeller && (
+      {eligibilityError && !isSeller && <p className="mb-5 text-sm text-muted-foreground">Review eligibility couldn’t be checked.</p>}
+      {!canShowForm && !isSeller && !eligibilityError && (
         <p className="mb-5 text-sm text-muted-foreground">
           Purchase this asset to share your rating and review.
         </p>
       )}
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading reviews…</p>
+      ) : isError && !data ? (
+        <div role="alert" className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          <p>Reviews couldn’t load.</p>
+          <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+        </div>
       ) : reviews.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No reviews yet. Be the first to review this asset.
@@ -714,7 +689,7 @@ function SellerReply({
   return (
     <div className="pt-3">
       {review.sellerReply && (
-        <div className="rounded-lg border-l-2 border-primary/40 bg-background/70 p-3">
+        <div className="rounded-lg bg-muted/70 p-3">
           <p className="mb-1 text-xs font-semibold">Seller reply</p>
           <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">
             {review.sellerReply}

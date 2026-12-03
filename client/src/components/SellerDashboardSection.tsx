@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, XAxis } from "recharts";
 import { Banknote, ShoppingBag, Package, Clock, ChartNoAxesColumn } from "lucide-react";
+import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader } from "./ui/card";
 import {
     ChartContainer,
@@ -13,7 +14,7 @@ import { useCurrencyStore } from "../stores/currencyStore";
 import SellerRecentOrdersSection from "./SellerRecentOrdersSection";
 
 const chartConfig = {
-    revenue: { label: "Revenue", color: "#7a8568" },
+    revenue: { label: "Revenue", color: "var(--ring)" },
 } satisfies ChartConfig;
 
 function formatMonth(month: string): string {
@@ -33,7 +34,7 @@ function StatCard({ title, value, description, icon }: {
         <Card className="gap-3 rounded-xl py-5 ring-border">
             <CardHeader className="flex flex-row items-center justify-between gap-3 px-5">
                 <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{title}</h3>
-                <span className="text-[#7a8568]" aria-hidden="true">{icon}</span>
+                <span className="text-ring" aria-hidden="true">{icon}</span>
             </CardHeader>
             <CardContent className="px-5">
                 <p className="break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-[28px]">{value}</p>
@@ -44,14 +45,22 @@ function StatCard({ title, value, description, icon }: {
 }
 
 export default function SellerDashboardSection() {
-    const { data, isLoading, isError } = useSellerDashboard();
+    const { data, isLoading, isFetching, refetch } = useSellerDashboard();
     const displayCurrency = useCurrencyStore((s) => s.displayCurrency);
 
     if (isLoading) {
         return <p role="status" className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading dashboard…</p>;
     }
-    if (isError || !data) {
-        return <p role="alert" className="rounded-xl border border-border bg-card p-6 text-sm text-red-600">Failed to load seller dashboard.</p>;
+    if (!data) {
+        return (
+            <section aria-label="Seller performance" className="space-y-6">
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-6 text-sm">
+                    <p>We couldn’t load seller performance.</p>
+                    <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                </div>
+                <SellerRecentOrdersSection />
+            </section>
+        );
     }
 
     const chartData = data.revenueSeries.map((p) => ({
@@ -87,7 +96,7 @@ export default function SellerDashboardSection() {
                         <CardContent className="px-4 sm:px-6">
                             {chartData.length === 0 ? (
                                 <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg bg-background px-6 text-center">
-                                    <ChartNoAxesColumn className="mb-4 size-8 text-[#7a8568]" aria-hidden="true" />
+                                    <ChartNoAxesColumn className="mb-4 size-8 text-ring" aria-hidden="true" />
                                     <p className="text-sm font-medium">No sales yet</p>
                                     <p className="mt-2 max-w-xs text-xs leading-5 text-muted-foreground">Your monthly revenue will appear here once you make your first sale.</p>
                                 </div>
@@ -98,7 +107,7 @@ export default function SellerDashboardSection() {
                                         <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={12} minTickGap={20} tick={{ fontSize: 10 }} />
                                         <ChartTooltip content={<ChartTooltipContent formatter={(value) => formatPrice(Number(value), displayCurrency, displayCurrency, { zeroAsFree: false })} />} />
                                         <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[5, 5, 0, 0]} maxBarSize={80}>
-                                            {chartData.map((point, index) => <Cell key={point.month} fill={index === chartData.length - 1 ? "#657152" : "#d8dfca"} />)}
+                                            {chartData.map((point, index) => <Cell key={point.month} fill={index === chartData.length - 1 ? "var(--home-accent-text)" : "var(--home-lavender)"} />)}
                                         </Bar>
                                     </BarChart>
                                 </ChartContainer>

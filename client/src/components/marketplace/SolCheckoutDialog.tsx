@@ -87,7 +87,7 @@ export default function SolCheckoutDialog({ userId, assetId, assetTitle, tier, o
         } catch { setFeedback({ kind: "unknown", message: "Purchase status is still unavailable. Please check again before trying another payment." }); }
         finally { setChecking(false); }
     };
-    return <DialogContent className="checkout-theme max-h-[90dvh] overflow-y-auto bg-background p-6 shadow-xl ring-border sm:max-w-md" showCloseButton={!busy}
+    return <DialogContent className="max-h-[90dvh] overflow-y-auto bg-background p-6 shadow-xl ring-border sm:max-w-md" showCloseButton={!busy}
         onEscapeKeyDown={event => { if (busy) event.preventDefault(); }}
         onPointerDownOutside={event => { if (busy) event.preventDefault(); }}>
         <DialogHeader>
@@ -102,7 +102,7 @@ export default function SolCheckoutDialog({ userId, assetId, assetTitle, tier, o
         </div>
         {completed ? <div className="space-y-4">
             <p role="status" className="flex items-center gap-2 text-sm text-primary"><Check className="size-4" /> Your License NFT is ready.</p>
-            <Button asChild className="w-full hover:bg-[#444f3a]"><Link to={`/orders/${purchase!.orderId}`}>View order and download</Link></Button>
+            <Button asChild className="w-full hover:bg-primary-hover"><Link to={`/orders/${purchase!.orderId}`}>View order and download</Link></Button>
             <a href={purchase!.explorerUrl} target="_blank" rel="noreferrer" className="block text-sm text-primary underline underline-offset-4 hover:text-secondary-foreground">View License NFT</a>
         </div> : pending ? <div role="status" className="space-y-2 py-3 text-sm">
             <p className="flex items-center gap-2 font-medium"><LoaderCircle className="size-4 animate-spin" /> Confirming purchase…</p>
@@ -136,8 +136,8 @@ export default function SolCheckoutDialog({ userId, assetId, assetTitle, tier, o
             {!offer.enabled && <p role="status" className="text-xs text-muted-foreground">This listing is currently unavailable for new purchases. Your checkout selection is saved.</p>}
             <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" className="mt-1 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" disabled={busy} checked={Boolean(agreement && acceptedHash === agreement.hash)} onChange={event => setAcceptedHash(event.target.checked ? agreement?.hash ?? null : null)} />
                 I accept the selected license terms. My License NFT cannot be transferred or burned.</label>
-            {feedback?.kind === "unknown" ? <Button className="w-full hover:bg-[#444f3a]" disabled={busy} onClick={() => void checkPurchase()}>{checking ? "Checking purchase…" : "Check purchase status"}</Button>
-                : <Button className="h-11 w-full hover:bg-[#444f3a] disabled:bg-accent disabled:text-secondary-foreground disabled:opacity-100" disabled={busy || wallet.status.isError || state !== "ready" || !offer.enabled || price === "0" || !agreement || acceptedHash !== agreement.hash} onClick={() => pay.mutate()}>
+            {feedback?.kind === "unknown" ? <Button className="w-full hover:bg-primary-hover" disabled={busy} onClick={() => void checkPurchase()}>{checking ? "Checking purchase…" : "Check purchase status"}</Button>
+                : <Button className="h-11 w-full hover:bg-primary-hover disabled:bg-accent disabled:text-secondary-foreground disabled:opacity-100" disabled={busy || wallet.status.isError || state !== "ready" || !offer.enabled || price === "0" || !agreement || acceptedHash !== agreement.hash} onClick={() => pay.mutate()}>
                     {pay.isPending ? step === "submitting" ? "Submitting payment…" : step === "signing" ? "Approve payment in Phantom…" : "Preparing payment…" : `Pay ${formatLamportsSol(price)}`}
                 </Button>}
             {state === "ready" && !busy && <p className="text-xs text-muted-foreground">Wallet setup is complete. Payment is requested only when you click Pay.</p>}

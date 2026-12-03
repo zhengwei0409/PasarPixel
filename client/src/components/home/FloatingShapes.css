@@ -12,8 +12,8 @@
     bottom: -180px;
     width: min(var(--shape-size), 24vw);
     aspect-ratio: 1;
-    border: 1px solid #657152;
-    background: #9ca98c;
+    border: 1px solid var(--home-accent-text);
+    background: var(--home-lavender);
     opacity: 0;
     animation: home-shape-rise var(--shape-duration) var(--shape-delay) linear infinite;
 }
@@ -31,7 +31,7 @@
 .home-floating-shape--dot {
     border-radius: 50%;
     border: 0;
-    background: #657152;
+    background: var(--home-accent-text);
 }
 
 @keyframes home-shape-rise {

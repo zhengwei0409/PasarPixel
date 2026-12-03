@@ -17,7 +17,7 @@ export default function MasterMintPanel({ assetId }: { assetId: number }) {
                 {!status.data?.enabled && master?.status !== "READY" && <p className="text-muted-foreground">NFT minting is currently unavailable. Please try again later.</p>}
                 {master?.status === "READY" ? <>
                     <p className="break-all font-mono text-xs text-muted-foreground">{master.assetAddress}</p>
-                    <a href={master.explorerUrl} target="_blank" rel="noreferrer" className="font-medium text-[#657152] underline underline-offset-4">View Master NFT on Solana Explorer</a>
+                    <a href={master.explorerUrl} target="_blank" rel="noreferrer" className="font-medium text-brand-link underline underline-offset-4">View Master NFT on Solana Explorer</a>
                 </> : <>
                     <p className="text-muted-foreground">Create one non-transferable Master NFT in your bound wallet. The platform pays the Devnet fees. Your bound wallet cannot be replaced after minting.</p>
                     <Button size="sm" disabled={!status.data?.enabled || mint.isPending || pending} onClick={() => mint.mutate()}>

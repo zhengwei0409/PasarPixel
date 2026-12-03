@@ -17,8 +17,8 @@ type SellerFilter = "ALL" | "APPROVED" | "REVOKED";
 const PAGE_SIZE = 10;
 
 function SellerStatus({ active }: { active: boolean }) {
-    return <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${active ? "bg-accent text-[#425137]" : "bg-secondary text-secondary-foreground"}`}>
-        <span aria-hidden="true" className={`size-1.5 rounded-full ${active ? "bg-[#657152]" : "bg-[#92978b]"}`} />
+    return <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${active ? "bg-accent text-primary-hover" : "bg-secondary text-secondary-foreground"}`}>
+        <span aria-hidden="true" className={`size-1.5 rounded-full ${active ? "bg-primary" : "bg-muted-foreground"}`} />
         {active ? "Active" : "Removed"}
     </span>;
 }
@@ -78,7 +78,7 @@ export default function AdminSellersPage() {
     }
 
     return (
-        <main className="admin-dashboard-theme min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
+        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
             <div className="mx-auto max-w-[1200px] space-y-6">
                 <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"><ArrowLeft className="size-3.5" aria-hidden="true" />Dashboard</Link>
@@ -89,7 +89,7 @@ export default function AdminSellersPage() {
                     <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Sellers</h1>
                     <Button asChild className="h-11 gap-2 px-4 hover:bg-primary/90 motion-reduce:transition-none"><Link to="/admin/applications">Review applications<ArrowUpRight className="size-4" aria-hidden="true" /></Link></Button>
                 </header>
-                <div role="status" aria-live="polite" className={notice ? "flex items-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm text-[#425137]" : "sr-only"}>
+                <div role="status" aria-live="polite" className={notice ? "flex items-center gap-2 rounded-lg bg-accent px-4 py-3 text-sm text-primary-hover" : "sr-only"}>
                     {notice && <><Check className="size-4 shrink-0" aria-hidden="true" /><p className="min-w-0 break-words">{notice}</p></>}
                 </div>
                 <Tabs value={filter} onValueChange={(value) => { setFilter(value as SellerFilter); setPage(1); }} className="gap-0 overflow-hidden rounded-xl border border-border bg-card">
@@ -106,14 +106,14 @@ export default function AdminSellersPage() {
                             </div>
                             <Select value={sort} onValueChange={(value) => { setSort(value); setPage(1); }}>
                                 <SelectTrigger aria-label="Sort sellers" className="h-11 w-full bg-background/60 sm:w-40 data-[size=default]:h-11"><SelectValue /></SelectTrigger>
-                                <SelectContent className="admin-dashboard-theme"><SelectItem value="newest">Newest first</SelectItem><SelectItem value="name">Store name A–Z</SelectItem></SelectContent>
+                                <SelectContent><SelectItem value="newest">Newest first</SelectItem><SelectItem value="name">Store name A–Z</SelectItem></SelectContent>
                             </Select>
                         </div>
                     </div>
                     <TabsContent value={filter} className="m-0" aria-busy={loading}>
                         {loading ? <div role="status" className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Loading sellers…</div>
                             : loadError ? <div role="alert" className="flex min-h-64 flex-col items-center justify-center gap-4 px-6 text-center"><p className="text-sm">Unable to load sellers.</p><Button variant="outline" className="h-10" disabled={active.isFetching || revoked.isFetching} onClick={() => { void active.refetch(); void revoked.refetch(); }}>Try again</Button></div>
-                            : visible.length === 0 ? <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center"><Store className="mb-4 size-8 text-[#7a8568]" strokeWidth={1.5} aria-hidden="true" /><h2 className="text-base font-medium">{query ? "No sellers found" : filter === "APPROVED" ? "No active sellers" : filter === "REVOKED" ? "No removed sellers" : "No sellers yet"}</h2>{query && <Button variant="outline" className="mt-4 h-10" onClick={() => { setSearch(""); setPage(1); }}>Clear search</Button>}</div>
+                            : visible.length === 0 ? <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center"><Store className="mb-4 size-8 text-ring" strokeWidth={1.5} aria-hidden="true" /><h2 className="text-base font-medium">{query ? "No sellers found" : filter === "APPROVED" ? "No active sellers" : filter === "REVOKED" ? "No removed sellers" : "No sellers yet"}</h2>{query && <Button variant="outline" className="mt-4 h-10" onClick={() => { setSearch(""); setPage(1); }}>Clear search</Button>}</div>
                             : <table className="w-full table-fixed text-left text-sm">
                                 <caption className="sr-only">Sellers and their marketplace access</caption>
                                 <thead className="border-b border-border bg-background/50 text-xs text-muted-foreground"><tr>
@@ -147,12 +147,12 @@ export default function AdminSellersPage() {
                 </Tabs>
             </div>
             <Dialog open={selected !== null} onOpenChange={(open) => { if (!open && !busy) setSelected(null); }}>
-                <DialogContent className="admin-dashboard-theme max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto p-6 sm:max-w-md" showCloseButton={!busy} onCloseAutoFocus={(event) => { event.preventDefault(); if (actionButtonRef.current?.isConnected) actionButtonRef.current.focus(); else searchRef.current?.focus(); }} onEscapeKeyDown={(event) => { if (busy) event.preventDefault(); }} onInteractOutside={(event) => { if (busy) event.preventDefault(); }}>
+                <DialogContent className="max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto p-6 sm:max-w-md" showCloseButton={!busy} onCloseAutoFocus={(event) => { event.preventDefault(); if (actionButtonRef.current?.isConnected) actionButtonRef.current.focus(); else searchRef.current?.focus(); }} onEscapeKeyDown={(event) => { if (busy) event.preventDefault(); }} onInteractOutside={(event) => { if (busy) event.preventDefault(); }}>
                     <DialogHeader className="gap-3">
                         <DialogTitle className="text-xl font-semibold tracking-tight">{removing ? "Remove seller access?" : "Restore seller access?"}</DialogTitle>
                         <DialogDescription className="break-words leading-6"><span className="font-medium text-foreground">{selected?.storeName}</span>{removing ? " will lose seller access. Their live listings will be hidden." : " can sell again. Listings hidden when access was removed will be restored."}</DialogDescription>
                     </DialogHeader>
-                    {removing ? <fieldset disabled={busy} className="min-w-0 space-y-2 [&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-trigger]]:whitespace-normal [&_[data-slot=select-trigger]]:text-left [&_[data-slot=select-value]]:line-clamp-none"><legend className="mb-2 text-sm font-medium">Reason (sent to seller)</legend><ReasonPicker key={selected?.id} presets={SELLER_REVOKE_REASONS} onChange={setRevokeNote} placeholder="Choose a reason" contentClassName="admin-dashboard-theme max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10" /></fieldset>
+                    {removing ? <fieldset disabled={busy} className="min-w-0 space-y-2 [&_[data-slot=select-trigger]]:h-auto [&_[data-slot=select-trigger]]:min-h-11 [&_[data-slot=select-trigger]]:whitespace-normal [&_[data-slot=select-trigger]]:text-left [&_[data-slot=select-value]]:line-clamp-none"><legend className="mb-2 text-sm font-medium">Reason (sent to seller)</legend><ReasonPicker key={selected?.id} presets={SELLER_REVOKE_REASONS} onChange={setRevokeNote} placeholder="Choose a reason" contentClassName="max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10" /></fieldset>
                         : selected?.adminNote && <div className="rounded-lg bg-secondary/60 p-3"><p className="text-xs font-medium text-muted-foreground">Removal reason</p><p className="mt-1 break-words text-sm leading-6">{selected.adminNote}</p></div>}
                     {actionError && <p role="alert" className="text-sm text-red-700">{getErrorMessage(actionError, "Unable to update seller access. Please try again.")}</p>}
                     <DialogFooter className="m-0 gap-3 rounded-none border-0 bg-transparent p-0"><Button variant="outline" className="h-11 px-4" disabled={busy} onClick={() => setSelected(null)}>Cancel</Button><Button variant={removing ? "destructive" : "default"} className="h-11 px-4 hover:opacity-90" disabled={busy || (removing && !revokeNote.trim())} onClick={confirmChange}>{busy && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}{busy ? (removing ? "Removing…" : "Restoring…") : removing ? "Remove access" : "Restore access"}</Button></DialogFooter>

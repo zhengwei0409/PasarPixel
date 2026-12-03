@@ -14,15 +14,14 @@ export default function DashboardPage() {
     const [params] = useSearchParams();
     const isAdmin = user?.roles.includes("ADMIN");
     const isSeller = !isAdmin && user?.roles.includes("SELLER");
-    const isThemed = isAdmin || isSeller;
 
     if (isSeller && params.get("stripe") === "refresh") {
         return <Navigate to="/settings?stripe=refresh#stripe-payments" replace />;
     }
 
     return (
-        <div className={isThemed ? `${isAdmin ? "admin-dashboard-theme" : "seller-dashboard-theme"} min-h-screen bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10` : "min-h-screen p-8"}>
-            <div className={`mx-auto space-y-6 ${isThemed ? "max-w-[1200px]" : "max-w-3xl"}`}>
+        <main className="min-h-[calc(100dvh-73px)] bg-background py-8 sm:py-10">
+            <div className="home-content space-y-6">
                 {newRoles && (
                     <div className="flex items-center justify-between gap-4 rounded-md border border-blue-200 bg-blue-50 px-4 py-3">
                         <p className="text-sm text-blue-800">
@@ -34,7 +33,6 @@ export default function DashboardPage() {
 
                 {!isAdmin && <header className="flex flex-wrap items-center justify-between gap-5 pb-2">
                     <div>
-                        {isSeller && <p className="mb-2 text-[10px] font-medium tracking-[0.2em] text-muted-foreground">YOUR CREATIVE BUSINESS</p>}
                         <h1 className={isSeller ? "text-3xl font-semibold tracking-[-0.04em] sm:text-4xl" : "text-2xl font-bold"}>
                             {isSeller ? "Seller dashboard" : "Dashboard"}
                         </h1>
@@ -45,7 +43,7 @@ export default function DashboardPage() {
                     </div>
                     {isSeller && (
                         <div className="flex flex-wrap gap-3">
-                            <Button asChild variant="secondary" className="h-11 gap-2 border-[#c5cfb5] bg-[#e3e8d8] px-5 text-[#425137] hover:bg-[#d8dfca]">
+                            <Button asChild variant="secondary" className="h-11 gap-2 border-brand-lavender bg-muted px-5 text-primary-hover hover:bg-brand-lavender">
                                 <Link to="/seller/listings"><Package className="size-4" aria-hidden="true" />My Listings</Link>
                             </Button>
                             <Button asChild className="h-11 gap-2 px-5">
@@ -102,6 +100,6 @@ export default function DashboardPage() {
 
                 {isAdmin && <AdminDashboardSection />}
             </div>
-        </div>
+        </main>
     );
 }

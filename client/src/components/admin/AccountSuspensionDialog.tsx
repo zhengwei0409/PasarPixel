@@ -34,7 +34,7 @@ export function AccountSuspensionDialog({ target, currentUserId, onClose, onSucc
     return (
         <Dialog open={target !== null} onOpenChange={(open) => { if (!open && !mutation.isPending) close(); }}>
             <DialogContent
-                className="admin-dashboard-theme max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+                className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
                 showCloseButton={!mutation.isPending}
                 onCloseAutoFocus={restoreFocus ? (event) => { event.preventDefault(); restoreFocus(); } : undefined}
                 onEscapeKeyDown={(event) => { if (mutation.isPending) event.preventDefault(); }}
@@ -74,7 +74,7 @@ export function AccountSuspensionDialog({ target, currentUserId, onClose, onSucc
                                         onChange={setReason}
                                         placeholder="Choose a reason"
                                         maxLength={ACCOUNT_MODERATION_REASON_LIMIT}
-                                        contentClassName="admin-dashboard-theme max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10"
+                                        contentClassName="max-w-[calc(100vw-4rem)] [&_[data-slot=select-item]]:min-h-10"
                                     />
                                 </div>
                             ) : (

@@ -259,7 +259,7 @@ export default function AdminUserDetailPage() {
     }, [userId]);
 
     return (
-        <main className="admin-dashboard-theme min-h-[calc(100dvh-72px)] bg-background px-4 py-6 text-foreground sm:px-8 sm:py-9">
+        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-6 text-foreground sm:px-8 sm:py-9">
             <div className="mx-auto max-w-[1200px]">
                 <nav aria-label="Breadcrumb" className="mb-4 flex min-h-11 flex-wrap items-center gap-3 text-sm text-muted-foreground">
                     <Link to="/admin/users" state={state} className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-primary transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none">

@@ -65,7 +65,7 @@ function TransactionDetails({ transaction, close, restoreFocus }: {
 }) {
     return (
         <Dialog open={transaction !== null} onOpenChange={(open) => { if (!open) close(); }}>
-            <DialogContent className="admin-dashboard-theme max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
+            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
                 onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}>
                 {transaction && <>
                     <DialogHeader>
@@ -139,7 +139,7 @@ export default function AdminTransactionsPage() {
     const th = "px-4 py-3 text-left text-xs font-medium text-muted-foreground sm:px-6";
 
     return (
-        <main className="admin-dashboard-theme min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
+        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
             <div className="mx-auto max-w-[1200px] space-y-6">
                 <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Link to="/dashboard" className="inline-flex min-h-8 items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"><ArrowLeft className="size-3.5" aria-hidden="true" />Dashboard</Link>
@@ -154,14 +154,14 @@ export default function AdminTransactionsPage() {
                         <div className="grid grid-cols-2 gap-3">
                             <Select value={method ?? "ALL"} onValueChange={(value) => update("method", value === "ALL" ? "" : value)}>
                                 <SelectTrigger aria-label="Filter by payment method" className={`${filterClass} lg:w-40`}><SelectValue /></SelectTrigger>
-                                <SelectContent className="admin-dashboard-theme">
+                                <SelectContent>
                                     <SelectItem value="ALL">All methods</SelectItem>
                                     {ADMIN_PAYMENT_METHODS.map((value) => <SelectItem key={value} value={value}>{METHOD_LABELS[value]}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                             <Select value={filters.status ?? "ALL"} onValueChange={(value) => update("status", value === "ALL" ? "" : value)}>
                                 <SelectTrigger aria-label="Filter by status" className={`${filterClass} lg:w-40`}><SelectValue /></SelectTrigger>
-                                <SelectContent className="admin-dashboard-theme">
+                                <SelectContent>
                                     <SelectItem value="ALL">All statuses</SelectItem>
                                     {ADMIN_PAYMENT_STATUSES.map((value) => <SelectItem key={value} value={value}>{STATUS_LABELS[value]}</SelectItem>)}
                                 </SelectContent>
@@ -171,7 +171,7 @@ export default function AdminTransactionsPage() {
                     {transactions.isPending ? <div role="status" className="flex min-h-56 items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Loading transactions…</div>
                         : transactions.isError || !data ? <div role="alert" className="flex min-h-56 flex-col items-center justify-center gap-3 px-6 text-center text-sm"><p>Unable to load transactions.</p><Button variant="outline" onClick={() => void transactions.refetch()}>Try again</Button></div>
                         : rows.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center px-6 py-8 text-center">
-                            <ReceiptText className="mb-3 size-8 text-[#7a8568]" strokeWidth={1.5} aria-hidden="true" />
+                            <ReceiptText className="mb-3 size-8 text-ring" strokeWidth={1.5} aria-hidden="true" />
                             <h2 className="text-base font-semibold">{data.total > 0 ? "No transactions on this page" : hasFilters ? "No matching transactions" : "No purchases yet"}</h2>
                             {data.total > 0 ? <Button className="mt-4" variant="outline" onClick={() => update("page", "")}>Go to first page</Button>
                                 : hasFilters && <Button className="mt-4" variant="outline" onClick={clearFilters}>Clear filters</Button>}

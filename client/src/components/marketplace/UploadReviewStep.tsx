@@ -20,6 +20,8 @@ import { formatSol } from "../../lib/price";
 import type { AssetFile, AssetWithFiles } from "../../types/asset";
 import { Button } from "../ui/button";
 import AssetUploader from "./AssetUploader";
+import { MediaPreview } from "./MediaPreview";
+import { ImageWithFallback } from "../ui/image-with-fallback";
 import ModelViewer from "./ModelViewer";
 
 const categories = {
@@ -199,7 +201,7 @@ export default function UploadReviewStep({
             <div className="space-y-4">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <p className="mb-2 text-xs font-medium tracking-wider text-[#74796c]">
+                        <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground">
                             FINAL REVIEW
                         </p>
                         <h2
@@ -213,7 +215,7 @@ export default function UploadReviewStep({
                             see.
                         </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-[#e3e8d8] px-3 py-1 text-xs font-medium text-[#555e49]">
+                    <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium text-brand-link">
                         Final check
                     </span>
                 </div>
@@ -221,7 +223,7 @@ export default function UploadReviewStep({
                     {[1, 2, 3].map((step) => (
                         <div
                             key={step}
-                            className="h-1.5 rounded-full bg-[#657152]"
+                            className="h-1.5 rounded-full bg-primary"
                         />
                     ))}
                 </div>
@@ -256,10 +258,11 @@ export default function UploadReviewStep({
                                 {images.map((file, index) => (
                                     <figure
                                         key={file.id}
-                                        className="overflow-hidden rounded-xl border border-[#dfe4d6] bg-white"
+                                        className="overflow-hidden rounded-xl border border-border bg-white"
                                     >
-                                        <img
-                                            src={publicPreview(file)!}
+                                        <ImageWithFallback
+                                            src={publicPreview(file)}
+                                            fallback={<div role="status" className="grid aspect-square place-items-center bg-muted p-4 text-center text-sm text-muted-foreground">Preview unavailable</div>}
                                             alt={`${asset.title} — ${index === 0 ? "thumbnail" : `preview ${index + 1}`}`}
                                             className="aspect-square w-full object-cover"
                                         />
@@ -299,28 +302,21 @@ export default function UploadReviewStep({
                 {media.map((file) => (
                     <div
                         key={file.id}
-                        className="overflow-hidden rounded-xl border border-[#dfe4d6] bg-white p-4"
+                        className="overflow-hidden rounded-xl border border-border bg-white p-4"
                     >
                         <p className="mb-3 truncate text-sm font-medium">
                             {fileName(file)}
                         </p>
                         {file.fileType.startsWith("video/") ? (
-                            <video
-                                controls
-                                preload="metadata"
-                                src={publicPreview(file)!}
-                                className="max-h-80 w-full rounded-lg"
-                            />
+                            <div className="aspect-video max-h-80 overflow-hidden rounded-lg bg-muted">
+                                <MediaPreview key={publicPreview(file)} kind="video" src={publicPreview(file)!} alt={fileName(file)} />
+                            </div>
                         ) : file.fileType.startsWith("audio/") ? (
-                            <audio
-                                controls
-                                preload="metadata"
-                                src={publicPreview(file)!}
-                                className="w-full"
-                            />
+                            <MediaPreview key={publicPreview(file)} kind="audio" src={publicPreview(file)!} alt={fileName(file)} />
                         ) : (
                             <div className="h-72">
                                 <ModelViewer
+                                    key={publicPreview(file)}
                                     src={publicPreview(file)!}
                                     alt={asset.title}
                                 />
@@ -331,7 +327,7 @@ export default function UploadReviewStep({
                 {["THREE_D_MODEL", "ANIMATION"].includes(asset.category) && (
                     <div
                         inert={busy}
-                        className="rounded-2xl border border-[#dfe4d6] bg-white p-5 sm:p-6"
+                        className="rounded-2xl border border-border bg-white p-5 sm:p-6"
                     >
                         <AssetUploader
                             assetId={asset.id}
@@ -342,12 +338,12 @@ export default function UploadReviewStep({
                     </div>
                 )}
             </div>
-            <div className="space-y-6 rounded-2xl border border-[#dfe4d6] bg-white p-5 sm:p-7">
+            <div className="space-y-6 rounded-2xl border border-border bg-white p-5 sm:p-7">
                 <h3 className="text-lg font-semibold">Final review summary</h3>
                 <div className="grid gap-6 sm:grid-cols-2">
                     <div className="min-w-0">
                         <div className="mb-3 flex items-center justify-between gap-2">
-                            <h4 className="text-xs font-medium tracking-wider text-[#74796c]">
+                            <h4 className="text-xs font-medium tracking-wider text-muted-foreground">
                                 ASSET DETAILS
                             </h4>
                             {edit("details")}
@@ -391,7 +387,7 @@ export default function UploadReviewStep({
                     </div>
                     <div>
                         <div className="mb-3 flex items-center justify-between gap-2">
-                            <h4 className="text-xs font-medium tracking-wider text-[#74796c]">
+                            <h4 className="text-xs font-medium tracking-wider text-muted-foreground">
                                 TECHNICAL SPECIFICATIONS
                             </h4>
                             {edit("specifications")}
@@ -462,9 +458,9 @@ export default function UploadReviewStep({
                         </dl>
                     </div>
                 </div>
-                <div className="border-t border-[#e1e5d9] pt-5">
+                <div className="border-t border-border pt-5">
                     <div className="mb-3 flex items-center justify-between">
-                        <h4 className="text-xs font-medium tracking-wider text-[#74796c]">
+                        <h4 className="text-xs font-medium tracking-wider text-muted-foreground">
                             LICENSE & PRICING
                         </h4>
                         {edit("pricing")}
@@ -482,7 +478,7 @@ export default function UploadReviewStep({
                             ].map(([label, value]) => (
                                 <div
                                     key={label}
-                                    className="rounded-xl bg-[#f7f7f2] p-4"
+                                    className="rounded-xl bg-background p-4"
                                 >
                                     <p className="text-sm text-muted-foreground">
                                         {label}
@@ -503,17 +499,17 @@ export default function UploadReviewStep({
                         </p>
                     )}
                 </div>
-                <div className="border-t border-[#e1e5d9] pt-5">
-                    <h4 className="mb-3 text-xs font-medium tracking-wider text-[#74796c]">
+                <div className="border-t border-border pt-5">
+                    <h4 className="mb-3 text-xs font-medium tracking-wider text-muted-foreground">
                         FILES INCLUDED · {originals.length} SOURCE FILES
                     </h4>
                     <ul className="grid gap-3 sm:grid-cols-2">
                         {asset.files.map((file) => (
                             <li
                                 key={file.id}
-                                className="flex min-w-0 items-center gap-3 rounded-xl bg-[#f7f7f2] p-3"
+                                className="flex min-w-0 items-center gap-3 rounded-xl bg-background p-3"
                             >
-                                <FileArchive className="size-5 shrink-0 text-[#657152]" />
+                                <FileArchive className="size-5 shrink-0 text-brand-link" />
                                 <div className="min-w-0">
                                     <p
                                         className="truncate text-sm font-medium"
@@ -535,7 +531,7 @@ export default function UploadReviewStep({
                 </div>
             </div>
             {missing.length > 0 && (
-                <div className="rounded-xl border border-[#d4dbc9] bg-[#edf0e5] p-4">
+                <div className="rounded-xl border border-border bg-muted p-4">
                     <p className="mb-2 text-sm font-semibold">
                         Before you submit
                     </p>
@@ -559,11 +555,11 @@ export default function UploadReviewStep({
                 </p>
             )}
             {saved && (
-                <p role="status" className="text-sm text-[#555e49]">
+                <p role="status" className="text-sm text-brand-link">
                     Draft saved. You can return to it from My Listings.
                 </p>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e1e5d9] pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
                 <Button
                     variant="ghost"
                     className="h-11 px-3"

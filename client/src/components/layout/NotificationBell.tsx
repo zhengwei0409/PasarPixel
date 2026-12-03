@@ -22,12 +22,12 @@ function formatTime(iso: string): string {
     return new Date(iso).toLocaleDateString();
 }
 
-export default function NotificationBell({ theme }: { theme?: "home" }) {
+export default function NotificationBell() {
     const [open, setOpen] = useState(false);
     const [expandedId, setExpandedId] = useState<Notification["id"] | null>(null);
 
     const { data: unreadCount = 0 } = useUnreadCount();
-    const { data: notifications = [], isLoading } = useNotifications(open);
+    const { data: notifications, isLoading, isError, isFetching, refetch } = useNotifications(open);
     const markAsRead = useMarkAsRead();
     const markAllAsRead = useMarkAllAsRead();
 
@@ -57,7 +57,7 @@ export default function NotificationBell({ theme }: { theme?: "home" }) {
             </Popover.Trigger>
 
             <Popover.Portal>
-                <Popover.Content data-navbar-theme={theme} align="end" sideOffset={12} collisionPadding={16} aria-label="Notifications" className="site-navbar-theme z-50 w-[360px] max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--nav-line)] bg-[var(--nav-surface)] text-[var(--nav-ink)] shadow-[0_12px_40px_-12px_rgba(37,40,35,0.2)] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-150 motion-reduce:animate-none">
+                <Popover.Content align="end" sideOffset={12} collisionPadding={16} aria-label="Notifications" className="site-navbar-theme z-50 w-[360px] max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--nav-line)] bg-[var(--nav-surface)] text-[var(--nav-ink)] shadow-[0_12px_40px_-12px_rgba(37,40,35,0.2)] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-150 motion-reduce:animate-none">
                     <div className="flex items-center justify-between border-b border-[var(--nav-line)] px-4 py-4">
                         <h3 className="text-sm font-medium">Notifications</h3>
                         {unreadCount > 0 && (
@@ -71,12 +71,18 @@ export default function NotificationBell({ theme }: { theme?: "home" }) {
                         )}
                     </div>
 
+                    {(markAsRead.isError || markAllAsRead.isError) && <p role="alert" className="px-4 py-2 text-sm text-destructive">Couldn’t update read status. Try again.</p>}
                     <div className="max-h-[min(400px,60dvh)] overflow-y-auto rounded-b-xl">
                         {isLoading ? (
                             <p className="px-4 py-8 text-center text-sm text-[var(--nav-muted)]">
                                 Loading...
                             </p>
-                        ) : notifications.length === 0 ? (
+                        ) : isError && !notifications ? (
+                            <div role="alert" className="space-y-3 px-4 py-8 text-center text-sm">
+                                <p>Notifications couldn’t load.</p>
+                                <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                            </div>
+                        ) : !notifications?.length ? (
                             <p className="px-4 py-8 text-center text-sm text-[var(--nav-muted)]">
                                 No notifications yet
                             </p>

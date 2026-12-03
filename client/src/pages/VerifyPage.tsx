@@ -25,25 +25,24 @@ export default function VerifyPage() {
     });
 
     return (
-        <main className="relative isolate flex min-h-[calc(100dvh-73px)] flex-col bg-[#f7f7f2] text-[#252823]">
+        <main className="relative isolate flex min-h-[calc(100dvh-73px)] flex-col bg-background text-foreground">
             <FloatingShapes />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_50%_0%,#e3e8d8_0%,transparent_70%)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_50%_0%,var(--muted)_0%,transparent_70%)]" />
 
             <section aria-labelledby="verify-heading" className="relative z-10 mx-auto w-full max-w-[560px] flex-1 px-4 py-14 sm:px-8 sm:py-20">
                 <div className="text-center">
-                    <div className="mx-auto mb-6 flex size-12 items-center justify-center rounded-2xl border border-[#dfe4d6] bg-[#eceee7] text-[#657152]">
+                    <div className="mx-auto mb-6 flex size-12 items-center justify-center rounded-2xl border border-border bg-muted text-brand-link">
                         <ShieldCheck className="size-6" strokeWidth={1.5} aria-hidden="true" />
                     </div>
-                    <p className="mb-4 text-[10px] font-medium tracking-[0.22em] text-[#74796c]">PURCHASE WITH CONFIDENCE</p>
-                    <h1 id="verify-heading" className="text-4xl leading-[1.1] font-semibold tracking-[-0.055em] sm:text-5xl">
-                        Verify your <span className="font-normal text-[#7a8568] italic">licence.</span>
+                    <h1 id="verify-heading" className="text-4xl leading-[1.1] font-semibold tracking-[-0.04em] sm:text-5xl">
+                        Verify your <span className="text-brand-link">licence.</span>
                     </h1>
                 </div>
 
-                <div className="mt-9 rounded-2xl border border-[#dfe4d6] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(37,40,35,0.2)] sm:p-8">
+                <div className="mt-9 rounded-2xl border border-border bg-white p-6 sm:p-8">
                     <form onSubmit={handleSubmit((d) => mutate(d.licenseKey))} className="space-y-5" aria-busy={isPending}>
                         <div className="space-y-2.5">
-                            <Label htmlFor="license-key" className="text-sm font-medium text-[#30392b]">Licence key</Label>
+                            <Label htmlFor="license-key" className="text-sm font-medium text-foreground">Licence key</Label>
                             <Input
                                 {...register("licenseKey", { onChange: () => reset() })}
                                 id="license-key"
@@ -54,16 +53,16 @@ export default function VerifyPage() {
                                 disabled={isPending}
                                 aria-invalid={!!errors.licenseKey}
                                 aria-describedby={errors.licenseKey ? "license-key-error" : "license-key-hint"}
-                                className="h-12 rounded-lg border-[#dfe4d6] bg-[#fafbf7] px-3.5 text-sm text-[#252823] shadow-none placeholder:text-[#85897f] focus-visible:border-[#7a8568] focus-visible:ring-[#7a8568]/20"
+                                className="h-12 rounded-lg border-border bg-background px-3.5 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/20"
                             />
                             {errors.licenseKey ? (
                                 <p id="license-key-error" role="alert" className="text-xs text-red-700">{errors.licenseKey.message}</p>
                             ) : (
-                                <p id="license-key-hint" className="text-xs leading-5 text-[#73776e]">Find this key on your licence certificate.</p>
+                                <p id="license-key-hint" className="text-xs leading-5 text-muted-foreground">Find this key on your licence certificate.</p>
                             )}
                         </div>
 
-                        <Button type="submit" className="h-11 w-full gap-2 rounded-lg bg-[#30392b] text-sm font-medium text-white hover:bg-[#444f3a] focus-visible:border-[#7a8568] focus-visible:ring-[#7a8568]/30 motion-reduce:transition-none" disabled={isPending}>
+                        <Button type="submit" className="h-11 w-full gap-2 rounded-lg bg-primary text-sm font-medium text-white hover:bg-primary-hover focus-visible:border-ring focus-visible:ring-ring/30 motion-reduce:transition-none" disabled={isPending}>
                             {isPending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
                             {isPending ? "Verifying…" : "Verify licence"}
                         </Button>
@@ -75,7 +74,7 @@ export default function VerifyPage() {
                                 <CircleAlert className="mt-0.5 size-4 shrink-0 text-red-700" aria-hidden="true" />
                                 <div className="space-y-1">
                                     <p className="text-sm font-medium text-red-800">Unable to verify</p>
-                                    <p className="text-xs leading-5 text-red-700">Something went wrong. Please try again.</p>
+                                    <p className="text-xs leading-5 text-red-700">The verification service couldn’t respond. Try again in a moment.</p>
                                 </div>
                             </div>
                         )}
@@ -91,12 +90,12 @@ export default function VerifyPage() {
                         )}
 
                         {data && !isPending && !isError && data.valid && (
-                            <div className="mt-6 rounded-xl border border-[#dfe4d6] bg-[#f7f9f2] p-5">
-                                <div className="flex items-start gap-3 border-b border-[#dfe4d6] pb-4">
-                                    <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#657152]" aria-hidden="true" />
+                            <div className="mt-6 rounded-xl border border-border bg-muted p-5">
+                                <div className="flex items-start gap-3 border-b border-border pb-4">
+                                    <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-link" aria-hidden="true" />
                                     <div>
-                                        <p className="text-sm font-semibold text-[#30392b]">Verified licence</p>
-                                        <p className="mt-1 text-xs leading-5 text-[#73776e]">This asset is a genuine PasarPixel purchase.</p>
+                                        <p className="text-sm font-semibold text-foreground">Verified licence</p>
+                                        <p className="mt-1 text-xs leading-5 text-muted-foreground">This asset is a genuine PasarPixel purchase.</p>
                                     </div>
                                 </div>
                                 <dl className="mt-4 space-y-3 text-sm">
@@ -107,12 +106,12 @@ export default function VerifyPage() {
                                         ["Purchased", new Date(data.purchasedAt).toLocaleDateString()],
                                     ].map(([label, value]) => (
                                         <div key={label} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4">
-                                            <dt className="text-[#73776e]">{label}</dt>
-                                            <dd className="text-right font-medium break-words text-[#30392b]">{value}</dd>
+                                            <dt className="text-muted-foreground">{label}</dt>
+                                            <dd className="text-right font-medium break-words text-foreground">{value}</dd>
                                         </div>
                                     ))}
                                 </dl>
-                                {data.purchaseVerified && <div className="mt-4 space-y-2 border-t border-[#dfe4d6] pt-4 text-xs">
+                                {data.purchaseVerified && <div className="mt-4 space-y-2 border-t border-border pt-4 text-xs">
                                     <p>On-chain purchase verified · Solana Devnet</p>
                                     <p>Current platform download access: {data.currentAccess ? "Available" : "Restricted"}</p>
                                     {data.licenseAssetAddress && <a className="block underline" href={`https://explorer.solana.com/address/${data.licenseAssetAddress}?cluster=devnet`} target="_blank" rel="noreferrer">View License NFT</a>}
@@ -123,16 +122,16 @@ export default function VerifyPage() {
                     </div>
                 </div>
 
-                <p className="mt-5 text-center text-xs text-[#73776e]">No account needed. Just your licence key.</p>
+                <p className="mt-5 text-center text-xs text-muted-foreground">No account needed. Just your licence key.</p>
                 <div className="mt-8 text-center">
-                    <Link to="/marketplace" className="inline-flex items-center gap-2 rounded-sm text-xs font-medium text-[#657152] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568]">
+                    <Link to="/marketplace" className="inline-flex items-center gap-2 rounded-sm text-xs font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                         Explore the marketplace <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                 </div>
             </section>
 
-            <footer className="relative z-10 border-t border-[#e7e9e1] px-4 py-6 text-center text-xs text-[#85897f]">
-                PasarPixel <span className="mx-2 text-[#c5cfb5]">/</span> Creative assets. New possibilities.
+            <footer className="relative z-10 border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                PasarPixel <span className="mx-2 text-brand-lavender">/</span> Creative assets. New possibilities.
             </footer>
         </main>
     );

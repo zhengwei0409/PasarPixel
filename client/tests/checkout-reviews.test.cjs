@@ -37,6 +37,9 @@ function renderCheckout({ sellerId = 3, status = 'PUBLISHED', error = null } = {
             if (name === '@/components/ui/button') return {
                 Button: ({ asChild, variant, children, ...props }) => asChild ? children : React.createElement('button', props, children),
             };
+            if (name === '@/components/ui/image-with-fallback') return {
+                ImageWithFallback: ({ src, fallback, ...props }) => src ? React.createElement('img', { src, ...props }) : fallback,
+            };
             if (name === '@/hooks/useOrders') return {
                 useDownloadCertificate: () => mutation, useDownloadOrder: () => mutation,
                 useDownloadOrderItem: () => mutation, useDownloadReceipt: () => mutation,

@@ -1,5 +1,6 @@
 import axios from "axios";
 import apiClient from "../lib/apiClient";
+import { transferStoredFile } from "../lib/storageTransfer";
 import type {
     LicenseVerification,
     Order,
@@ -69,9 +70,10 @@ export async function downloadOrder(id: number, itemId?: number): Promise<void> 
         { params: itemId === undefined ? undefined : { itemId } },
     );
 
-    const res = await apiClient.get<Blob>(data.url, { responseType: "blob" });
+    const downloadUrl = apiClient.getUri({ url: data.url });
+    const archive = await transferStoredFile<Blob>(downloadUrl, { method: "GET", responseType: "blob" });
 
-    const objectUrl = URL.createObjectURL(res.data);
+    const objectUrl = URL.createObjectURL(archive);
     try {
         const a = document.createElement("a");
         a.href = objectUrl;

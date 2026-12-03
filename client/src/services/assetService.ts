@@ -1,5 +1,5 @@
-import axios from "axios";
 import apiClient from "../lib/apiClient";
+import { transferStoredFile } from "../lib/storageTransfer";
 import type {
     Asset,
     AssetStatus,
@@ -58,7 +58,9 @@ export async function uploadToS3(
     file: File,
     onProgress?: (percent: number) => void,
 ): Promise<void> {
-    await axios.put(uploadUrl, file, {
+    await transferStoredFile(uploadUrl, {
+        method: "PUT",
+        data: file,
         headers: { "Content-Type": file.type },
         onUploadProgress: (e) => {
             if (onProgress && e.total) {
@@ -130,8 +132,8 @@ export async function reopenRejected(assetId: number): Promise<Asset> {
     return res.data;
 }
 
-export async function browseAssets(params: BrowseAssetsParams = {}): Promise<BrowseAssetsResponse> {
-    const res = await apiClient.get<BrowseAssetsResponse>("/assets/browse", { params });
+export async function browseAssets(params: BrowseAssetsParams = {}, signal?: AbortSignal): Promise<BrowseAssetsResponse> {
+    const res = await apiClient.get<BrowseAssetsResponse>("/assets/browse", { params, signal });
     return res.data;
 }
 

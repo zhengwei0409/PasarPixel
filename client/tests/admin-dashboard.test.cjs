@@ -11,7 +11,7 @@ const source = ts.transpileModule(readFileSync(join(__dirname, '../src/component
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 
-function renderDashboard(data, { displayCurrency = 'USD', download = {} } = {}) {
+function renderDashboard(data, { displayCurrency = 'USD', download = {}, stats = {}, activity = {} } = {}) {
     const exports = {};
     const icon = () => null;
     const modules = {
@@ -20,18 +20,17 @@ function renderDashboard(data, { displayCurrency = 'USD', download = {} } = {}) 
         'lucide-react': new Proxy({}, { get: () => icon }),
         recharts: new Proxy({}, { get: () => () => null }),
         './ui/button': { Button: ({ asChild, ...props }) => {
-            if (React.Children.toArray(props.children).includes('Export report ')) download.click = props.onClick;
+            if (React.Children.toArray(props.children).includes('Export CSV')) download.click = props.onClick;
             return asChild ? props.children : React.createElement('button', props);
         } },
-        './ui/select': { Select: ({ children }) => React.createElement('div', null, children), SelectContent: ({ children }) => React.createElement('div', null, children), SelectItem: 'div', SelectTrigger: 'button', SelectValue: 'span' },
         './ui/card': { Card: 'section', CardContent: 'div', CardHeader: 'header' },
         './ui/chart': { ChartContainer: 'div', ChartTooltip: 'div', ChartTooltipContent: 'div' },
-        '../hooks/useDashboardStats': { useDashboardStats: () => ({ data, isLoading: false, isError: false }) },
-        '../hooks/useAdminActivity': { useAdminActivity: () => ({ data: { items: [] } }) },
+        '../hooks/useDashboardStats': { useDashboardStats: () => ({ data, isLoading: false, isError: false, ...stats }) },
+        '../hooks/useAdminActivity': { useAdminActivity: () => ({ data: { items: [] }, ...activity }) },
         '../stores/currencyStore': { useCurrencyStore: (selector) => selector({ displayCurrency }) },
-        '../lib/price': { convertFiat: (value, from, to) => from === to ? value : from === 'USD' ? value * 4.7 : value / 4.7, formatPrice: (value) => `$${value}`, formatLamportsSol: (value) => `${value} SOL` },
+        '../lib/price': { convertFiat: (value, from, to) => from === to ? value : from === 'USD' ? value * 4.7 : value / 4.7, formatPrice: (value) => `$${value}`, formatLamportsSol: (value) => value == null ? "—" : `${value} SOL` },
     };
-    runInNewContext(source, { exports, Blob,
+    runInNewContext(source, { exports, Blob, window: { setTimeout: (callback) => callback() },
         URL: { createObjectURL: (blob) => { download.blob = blob; return 'blob:test'; }, revokeObjectURL: () => {} },
         document: { createElement: () => {
             download.anchor = { click: () => { download.clicked = true; } };
@@ -48,7 +47,7 @@ const legacy = { totalUsers: 20, totalAssets: 12, totalRevenue: 100, revenueCurr
 
 test('admin dashboard renders with the older API response instead of crashing', () => {
     const html = renderDashboard(legacy);
-    assert.match(html, /Dashboard/);
+    assert.match(html, /Admin dashboard/);
     assert.match(html, /Seller applications to review/);
     assert.match(html, /Assets awaiting review/);
     assert.match(html, /—/);
@@ -75,8 +74,8 @@ for (const [displayCurrency, total, monthly] of [['USD', '1.48', '0.74'], ['MYR'
 
 test('admin dashboard renders queue counts and charts with the updated API response', () => {
     const html = renderDashboard({ ...legacy, pendingApplications: 2, pendingAssets: 3, pendingReports: 4, monthlyTrends: [{ month: '2026-10', users: 5, revenue: 100 }] });
-    assert.match(html, /Dashboard/);
-    assert.match(html, /aria-label="4 reports awaiting review"/);
+    assert.match(html, /Admin dashboard/);
+    assert.match(html, /aria-label="Reports awaiting review, 4 pending"/);
     assert.match(html, /New users per month/);
     assert.match(html, /Monthly sales \(USD\)/);
 });
@@ -92,4 +91,27 @@ test('admin dashboard renders queue counts and charts with the updated API respo
     assert.match(html, /href="\/admin\/sellers"/);
     assert.match(html, /href="\/admin\/reports"/);
     assert.doesNotMatch(html, /Your profile|href="\/profile"/);
+});
+
+test('AWS stats failure keeps all admin routes available and leaves CSV disabled', () => {
+    const html = renderDashboard(undefined, { stats: { isError: true } });
+    assert.match(html, /Marketplace statistics couldn’t load/);
+    assert.match(html, /aria-label="Retry marketplace statistics"/);
+    for (const path of ['applications', 'assets/pending', 'reports', 'users', 'sellers', 'assets', 'transactions']) {
+        assert.ok(html.includes(`href="/admin/${path}"`));
+    }
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Export CSV<\/button>/);
+});
+
+test('sales gaps remain unavailable and never become zero in the accessible table or CSV', async () => {
+    const download = {};
+    const html = renderDashboard({
+        ...legacy, totalRevenue: null, monthlyTrends: [{ month: '2026-10', users: 5, revenue: null }],
+    }, { download });
+    assert.match(html, /View monthly data/);
+    assert.match(html, /October 2026/);
+    assert.match(html, /No sales figures are available for this period/);
+    assert.match(html, /<td[^>]*>Unavailable<\/td>/);
+    download.click();
+    assert.ok((await download.blob.text()).split('\r\n').includes('2026-10,5,'));
 });

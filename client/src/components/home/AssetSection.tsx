@@ -86,7 +86,7 @@ export default function AssetSection({ title, sort, layout, limit, query }: Asse
                             </div>
                         )) : assets.map((asset) => (
                             <div key={asset.id} className={isScroller ? "flex w-[min(16rem,82%)] shrink-0 snap-start" : "min-w-0"}>
-                                <AssetCard asset={asset} variant={isScroller ? "compact" : "featured"} home />
+                                <AssetCard asset={asset} variant={isScroller ? "compact" : "featured"} catalog />
                             </div>
                         ))}
                     </div>

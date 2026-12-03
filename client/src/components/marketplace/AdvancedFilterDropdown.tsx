@@ -75,45 +75,45 @@ export default function AdvancedFilterDropdown({ category, categoryLabel, search
     return (
         <Popover.Root open={open} onOpenChange={(nextOpen) => { if (nextOpen) setDraft(new URLSearchParams(searchParams)); setOpen(nextOpen); }}>
             <Popover.Trigger asChild>
-                <Button variant="outline" className="h-11 shrink-0 gap-2 rounded-lg border-[#dfe4d6] bg-[#fcfcfa] px-4 text-xs font-normal text-[#555e49] hover:bg-[#eceee7] hover:text-[#555e49] focus-visible:ring-[#7a8568]/20 aria-expanded:bg-[#fcfcfa] aria-expanded:text-[#555e49]">
+                <Button variant="outline" className="h-11 shrink-0 gap-2 rounded-lg border-border bg-background px-4 text-xs font-normal text-brand-link hover:bg-muted hover:text-brand-link focus-visible:ring-ring/20 aria-expanded:bg-background aria-expanded:text-brand-link">
                     <SlidersHorizontal className="size-4" aria-hidden="true" />Filters<ChevronDown className="size-4" aria-hidden="true" />
                 </Button>
             </Popover.Trigger>
             <Popover.Portal>
-                <Popover.Content align="start" sideOffset={10} collisionPadding={16} aria-labelledby={`${id}-title`} className="z-50 flex max-h-[min(640px,var(--radix-popover-content-available-height))] w-[min(600px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl border border-[#dfe4d6] bg-[#fcfcfa] text-[#252823] shadow-lg outline-none">
-                    <header className="flex shrink-0 items-center justify-between border-b border-[#e7e9e1] px-4 py-3">
-                        <div><h2 id={`${id}-title`} className="text-base font-semibold">Filters</h2><p className="mt-1 text-xs text-[#73776e]">{categoryLabel}</p></div>
+                <Popover.Content align="start" sideOffset={10} collisionPadding={16} aria-labelledby={`${id}-title`} className="z-50 flex max-h-[min(640px,var(--radix-popover-content-available-height))] w-[min(600px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-lg outline-none">
+                    <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+                        <div><h2 id={`${id}-title`} className="text-base font-semibold">Filters</h2><p className="mt-1 text-xs text-muted-foreground">{categoryLabel}</p></div>
                         <Popover.Close asChild><Button variant="ghost" size="icon" aria-label="Close filters"><X className="size-4" /></Button></Popover.Close>
                     </header>
                     <Tabs.Root defaultValue={groups[0].key} orientation="vertical" className="flex min-h-0 flex-1 flex-col overflow-y-auto sm:flex-row">
-                        <Tabs.List aria-label="Advanced filter sections" className="flex shrink-0 flex-wrap gap-1 border-b border-[#e7e9e1] p-3 sm:w-40 sm:flex-col sm:justify-start sm:border-r sm:border-b-0 sm:p-3">
-                            {groups.map((group) => <Tabs.Trigger key={group.key} value={group.key} className="rounded-md px-3 py-2 text-left text-xs text-[#73776e] outline-none hover:bg-[#eceee7] focus-visible:ring-2 focus-visible:ring-[#7a8568] data-[state=active]:bg-[#e3e8d8] data-[state=active]:font-medium data-[state=active]:text-[#30392b]">{group.label}</Tabs.Trigger>)}
+                        <Tabs.List aria-label="Advanced filter sections" className="flex shrink-0 flex-wrap gap-1 border-b border-border p-3 sm:w-40 sm:flex-col sm:justify-start sm:border-r sm:border-b-0 sm:p-3">
+                            {groups.map((group) => <Tabs.Trigger key={group.key} value={group.key} className="rounded-md px-3 py-2 text-left text-xs text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-muted data-[state=active]:font-medium data-[state=active]:text-foreground">{group.label}</Tabs.Trigger>)}
                         </Tabs.List>
                         <div className="min-w-0 flex-1 p-4">
-                            {groups.map((group) => <Tabs.Content key={group.key} value={group.key} className="outline-none focus-visible:ring-2 focus-visible:ring-[#7a8568]">
+                            {groups.map((group) => <Tabs.Content key={group.key} value={group.key} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                 <h3 className="mb-3 text-sm font-medium">{group.label}</h3>
                                 {group.type === "multi" && <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
-                                    {group.options!.map((option) => <label key={option.value} className="flex cursor-pointer items-center gap-3 text-sm text-[#555e49]">
-                                        <input type="checkbox" checked={draft.getAll(group.key).includes(option.value)} onChange={() => setValue(group.key, option.value, true)} className="size-5 shrink-0 accent-[#657152] focus-visible:outline-2 focus-visible:outline-[#7a8568]" />{option.label}
+                                    {group.options!.map((option) => <label key={option.value} className="flex cursor-pointer items-center gap-3 text-sm text-brand-link">
+                                        <input type="checkbox" checked={draft.getAll(group.key).includes(option.value)} onChange={() => setValue(group.key, option.value, true)} className="size-5 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-ring" />{option.label}
                                     </label>)}
                                 </div>}
                                 {group.type === "select" && <Select value={draft.get(group.key) ?? "ALL"} onValueChange={(value) => setValue(group.key, value)}>
-                                    <SelectTrigger aria-label={group.label} size="sm" className="w-full max-w-[240px] rounded-md border-[#dfe4d6] bg-white px-2.5 text-xs shadow-none focus-visible:ring-[#7a8568]/20"><SelectValue /></SelectTrigger>
-                                    <SelectContent position="popper" align="start" className="bg-[#fcfcfa] text-[#252823] [&_[data-slot=select-item]]:text-xs"><SelectItem value="ALL">{group.emptyLabel}</SelectItem>{group.options!.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+                                    <SelectTrigger aria-label={group.label} size="sm" className="w-full max-w-[240px] rounded-md border-border bg-white px-2.5 text-xs shadow-none focus-visible:ring-ring/20"><SelectValue /></SelectTrigger>
+                                    <SelectContent position="popper" align="start" className="bg-background text-foreground [&_[data-slot=select-item]]:text-xs"><SelectItem value="ALL">{group.emptyLabel}</SelectItem>{group.options!.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
                                 </Select>}
                                 {group.type === "duration" && <div className="grid grid-cols-2 gap-4">
                                     {[{ key: group.key, label: "Minimum", placeholder: "0" }, { key: group.maxKey!, label: "Maximum", placeholder: "Any" }].map((field) => <div key={field.key}>
-                                        <Label htmlFor={`${id}-${field.key}`} className="mb-2 text-xs text-[#73776e]">{field.label}</Label>
-                                        <Input id={`${id}-${field.key}`} type="number" min="0" step="any" placeholder={field.placeholder} value={draft.get(field.key) ?? ""} onChange={(event) => setValue(field.key, event.target.value)} className="h-10 border-[#dfe4d6] bg-white" />
+                                        <Label htmlFor={`${id}-${field.key}`} className="mb-2 text-xs text-muted-foreground">{field.label}</Label>
+                                        <Input id={`${id}-${field.key}`} type="number" min="0" step="any" placeholder={field.placeholder} value={draft.get(field.key) ?? ""} onChange={(event) => setValue(field.key, event.target.value)} className="h-10 border-border bg-white" />
                                     </div>)}
                                 </div>}
-                                {group.note && <p className="mt-2 text-[11px] text-[#85897f]">{group.note}</p>}
+                                {group.note && <p className="mt-2 text-[11px] text-muted-foreground">{group.note}</p>}
                             </Tabs.Content>)}
                         </div>
                     </Tabs.Root>
-                    <footer className="shrink-0 border-t border-[#e7e9e1] px-4 py-3">
+                    <footer className="shrink-0 border-t border-border px-4 py-3">
                         {invalidDuration && <p role="alert" className="mb-3 text-xs text-destructive">Durations must be non-negative, and maximum must be at least the minimum.</p>}
-                        <Button disabled={invalidDuration} onClick={() => { onApply(draft, groups.flatMap((group) => group.maxKey ? [group.key, group.maxKey] : [group.key])); setOpen(false); }} className="h-8 rounded-md bg-[#657152] px-4 text-xs text-white hover:bg-[#555e49]">Apply filters</Button>
+                        <Button disabled={invalidDuration} onClick={() => { onApply(draft, groups.flatMap((group) => group.maxKey ? [group.key, group.maxKey] : [group.key])); setOpen(false); }} className="h-8 rounded-md bg-primary px-4 text-xs text-white hover:bg-primary">Apply filters</Button>
                     </footer>
                 </Popover.Content>
             </Popover.Portal>

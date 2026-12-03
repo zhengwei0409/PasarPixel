@@ -15,7 +15,6 @@ import './Navbar.css';
 export default function Navbar() {
     const { user, logout } = useAuth();
     const location = useLocation();
-    const homeTheme = location.pathname === '/' ? 'home' : undefined;
     const [menuLocation, setMenuLocation] = useState<string | null>(null);
     const menuTriggerRef = useRef<HTMLButtonElement>(null);
     const menuOpen = menuLocation === location.key;
@@ -38,16 +37,9 @@ export default function Navbar() {
             onOpenChange={(open) => setMenuLocation(open ? location.key : null)}
         >
             <header
-                data-navbar-theme={homeTheme}
-                className={cn(
-                    'site-navbar-theme sticky top-0 z-40 border-b border-[var(--nav-line)] text-[var(--nav-ink)]',
-                    homeTheme ? 'bg-[var(--nav-surface)]' : 'bg-[var(--nav-surface)]/95 backdrop-blur-xl',
-                )}
+                className="site-navbar-theme sticky top-0 z-40 border-b border-[var(--nav-line)] bg-[var(--nav-surface)] text-[var(--nav-ink)]"
             >
-                <div className={cn(
-                    'flex h-18 items-center justify-between gap-4',
-                    homeTheme ? 'home-content' : 'mx-auto max-w-[1296px] px-4 sm:px-8 lg:px-12',
-                )}>
+                <div className="home-content flex h-18 items-center justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-10">
                         <Link to="/" aria-label="PasarPixel home" className="group flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus)]">
                             <svg
@@ -105,8 +97,8 @@ export default function Navbar() {
                                         </NavLink>
                                     </Button>
                                 )}
-                                <NotificationBell theme={homeTheme} />
-                                <AccountMenu theme={homeTheme} email={user.email} isBuyer={!!isBuyer} isSeller={user.roles.includes('SELLER')} logout={logout} />
+                                <NotificationBell />
+                                <AccountMenu email={user.email} isBuyer={!!isBuyer} isSeller={user.roles.includes('SELLER')} logout={logout} />
                             </>
                         ) : (
                             <>
@@ -135,10 +127,7 @@ export default function Navbar() {
                         }
                     }}
                 >
-                    <nav aria-label="Mobile navigation" className={cn(
-                        'space-y-1 py-4',
-                        homeTheme ? 'home-content' : 'mx-auto max-w-[1296px] px-4 sm:px-8',
-                    )}>
+                    <nav aria-label="Mobile navigation" className="home-content space-y-1 py-4">
                         {[...links, ...(isBuyer ? [{ to: '/cart', label: 'Shopping cart' }] : [])].map(({ to, label }) => (
                             <NavLink key={to} to={to} aria-label={to === '/cart' ? cartLabel : undefined} onClick={() => setMenuLocation(null)} className={({ isActive }) => cn(
                                 'nav-control-text flex items-center justify-between rounded-lg px-3 py-3 transition-colors hover:bg-[var(--nav-hover)] focus-visible:outline-2 focus-visible:outline-[var(--nav-focus)] motion-reduce:transition-none',

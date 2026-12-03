@@ -16,28 +16,34 @@ export default function AuthCallback() {
     useEffect(() => {
         if (tempToken) return;
         if (accessToken && refreshToken) {
-            finishLogin({ accessToken, refreshToken });
-        } else {
-            navigate("/login", { replace: true, state: suspended ? { suspended: true } : undefined });
+            try {
+                finishLogin({ accessToken, refreshToken });
+                return;
+            } catch {
+                // Invalid callback tokens should leave the user on a working sign-in page.
+            }
         }
+        navigate("/login", { replace: true, state: suspended ? { suspended: true } : { oauthFailed: true } });
     }, [accessToken, refreshToken, tempToken, suspended, navigate]);
 
     if (tempToken) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <TwoFactorChallenge
-                    key={tempToken}
-                    challenge={{
-                        twoFactorRequired: true,
-                        tempToken,
-                        attemptsRemaining: Number(params.get("attemptsRemaining") ?? 5),
-                        lockedUntil: params.get("lockedUntil"),
-                    }}
-                    onRestart={() => navigate("/login", { replace: true })}
-                />
-            </div>
+            <main className="grid min-h-[calc(100dvh-73px)] place-items-center bg-brand-peach/45 px-4 py-8">
+                <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8">
+                    <TwoFactorChallenge
+                        key={tempToken}
+                        challenge={{
+                            twoFactorRequired: true,
+                            tempToken,
+                            attemptsRemaining: Number(params.get("attemptsRemaining") ?? 5),
+                            lockedUntil: params.get("lockedUntil"),
+                        }}
+                        onRestart={() => navigate("/login", { replace: true })}
+                    />
+                </div>
+            </main>
         );
     }
 
-    return <div>Logging you in...</div>;
+    return <main className="grid min-h-[calc(100dvh-73px)] place-items-center bg-brand-peach/45 p-4"><p role="status" className="rounded-xl border border-border bg-card px-6 py-4 text-muted-foreground">Signing you in…</p></main>;
 }

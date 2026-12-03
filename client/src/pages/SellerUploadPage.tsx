@@ -11,6 +11,8 @@ import UploadReviewStep from "../components/marketplace/UploadReviewStep";
 import UploadDetailsStep from "../components/marketplace/UploadDetailsStep";
 import UploadSpecificationsStep from "../components/marketplace/UploadSpecificationsStep";
 import UploadPricingStep from "../components/marketplace/UploadPricingStep";
+import { Button } from "@/components/ui/button";
+import { StatusPanel } from "@/components/ui/status-panel";
 import { getErrorMessage } from "../lib/errors";
 
 type TabValue = "details" | "specifications" | "pricing" | "submit";
@@ -18,13 +20,16 @@ type TabValue = "details" | "specifications" | "pricing" | "submit";
 export default function SellerUploadPage() {
     const params = useParams<{ assetId?: string }>();
     const navigate = useNavigate();
-    const urlAssetId = params.assetId ? parseInt(params.assetId) : null;
+    const urlAssetId = params.assetId ? Number(params.assetId) : null;
+    const validDraftId = urlAssetId !== null && Number.isSafeInteger(urlAssetId) && urlAssetId > 0;
 
     const {
         data: asset,
         isLoading: assetLoading,
         error: assetError,
-    } = useAsset(urlAssetId);
+        isFetching: draftFetching,
+        refetch: refetchDraft,
+    } = useAsset(validDraftId ? urlAssetId : null);
     const {
         mutate: submit,
         isPending: isSubmitting,
@@ -34,49 +39,42 @@ export default function SellerUploadPage() {
     const [tab, setTab] = useState<TabValue>("details");
     const [draftSaved, setDraftSaved] = useState(false);
 
-    if (urlAssetId && assetLoading) {
-        return <p className="p-8">Loading draft...</p>;
+    if (validDraftId && assetLoading) {
+        return <main className="home-content py-8"><p role="status" className="text-muted-foreground">Loading draft…</p></main>;
     }
 
-    if (urlAssetId && (assetError || !asset)) {
+    if (params.assetId && !asset) {
         return (
-            <div className="p-8 max-w-2xl mx-auto space-y-4">
-                <p className="text-red-500">
-                    {assetError
-                        ? getErrorMessage(assetError)
-                        : "Draft not found."}
-                </p>
-                <Link to="/seller/listings" className="text-blue-600 underline">
-                    Back to My Listings
-                </Link>
-            </div>
+            <main className="home-content py-8">
+                <StatusPanel title={validDraftId ? "Draft unavailable" : "Draft not found"}
+                    description={assetError ? getErrorMessage(assetError, "We couldn’t load this draft.") : "Check My Listings for your current drafts."}
+                    actions={<>
+                        {validDraftId && <Button disabled={draftFetching} onClick={() => void refetchDraft()}>Try again</Button>}
+                        <Button asChild variant="outline"><Link to="/seller/listings">Back to My Listings</Link></Button>
+                    </>}
+                />
+            </main>
         );
     }
 
     if (urlAssetId && asset && asset.status !== "DRAFT") {
         return (
-            <div className="p-8 max-w-2xl mx-auto space-y-4">
-                <p className="text-red-500">
-                    This asset is no longer a draft (current status:{" "}
-                    {asset.status}) and cannot be edited.
-                </p>
-                <Link to="/seller/listings" className="text-blue-600 underline">
-                    Back to My Listings
-                </Link>
-            </div>
+            <main className="home-content py-8">
+                <StatusPanel title="This draft can’t be edited"
+                    description={`Current listing status: ${asset.status.replaceAll("_", " ").toLowerCase()}.`}
+                    actions={<Button asChild variant="outline"><Link to="/seller/listings">Back to My Listings</Link></Button>}
+                />
+            </main>
         );
     }
 
     const hasAsset = !!urlAssetId && !!asset;
 
     return (
-        <div className="seller-upload-theme min-h-screen bg-background px-4 py-8 text-foreground sm:px-8 sm:py-12">
+        <div className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-8 sm:py-12">
             <div className="max-w-[880px] mx-auto space-y-8">
                 <div className="flex items-center justify-between">
                     <div>
-                        <p className="mb-2 text-[10px] font-medium tracking-[0.2em] text-[#74796c]">
-                            YOUR NEXT CREATIVE RELEASE
-                        </p>
                         <h1 className="text-3xl font-semibold tracking-tight">
                             {urlAssetId ? "Edit your asset" : "Upload an asset"}
                         </h1>
@@ -131,15 +129,15 @@ export default function SellerUploadPage() {
                                     aria-valuenow={1}
                                     aria-valuemin={0}
                                     aria-valuemax={3}
-                                    className="h-1.5 overflow-hidden rounded-full bg-[#e7e9e1]"
+                                    className="h-1.5 overflow-hidden rounded-full bg-border"
                                 >
-                                    <div className="h-full w-1/3 rounded-full bg-[#657152]" />
+                                    <div className="h-full w-1/3 rounded-full bg-primary" />
                                 </div>
                             </div>
                             {draftSaved && (
                                 <p
                                     role="status"
-                                    className="mb-6 rounded-xl border border-[#d4dbc9] bg-[#e3e8d8] p-3 text-sm text-[#555e49]"
+                                    className="mb-6 rounded-xl border border-border bg-muted p-3 text-sm text-brand-link"
                                 >
                                     Draft saved. You can return to it from My
                                     Listings.

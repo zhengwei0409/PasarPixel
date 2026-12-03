@@ -38,7 +38,7 @@ const labels = {
     SOUND_EFFECT: "Audio",
 };
 const fieldClass =
-    "h-12 data-[size=default]:h-12 w-full rounded-xl border-[#dfe4d6] bg-white px-4 shadow-none";
+    "h-12 data-[size=default]:h-12 w-full rounded-xl border-border bg-white px-4 shadow-none";
 
 interface Props {
     asset: AssetWithFiles;
@@ -164,7 +164,7 @@ function SpecificationsForm({
             <div className="mb-8 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <p className="mb-2 text-xs font-medium tracking-wider text-[#74796c]">
+                        <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground">
                             STEP 2 OF 3
                         </p>
                         <h2
@@ -184,13 +184,13 @@ function SpecificationsForm({
                     aria-valuenow={2}
                     aria-valuemin={0}
                     aria-valuemax={3}
-                    className="h-1.5 overflow-hidden rounded-full bg-[#e7e9e1]"
+                    className="h-1.5 overflow-hidden rounded-full bg-border"
                 >
-                    <div className="h-full w-2/3 rounded-full bg-[#657152]" />
+                    <div className="h-full w-2/3 rounded-full bg-primary" />
                 </div>
             </div>
             <div className="mb-8 flex flex-wrap items-center gap-3">
-                <span className="rounded-lg border border-[#d4dbc9] bg-[#e3e8d8] px-3 py-1.5 text-sm font-medium text-[#555e49]">
+                <span className="rounded-lg border border-border bg-muted px-3 py-1.5 text-sm font-medium text-brand-link">
                     {labels[asset.category]}
                 </span>
                 <p className="text-sm text-muted-foreground">
@@ -211,7 +211,7 @@ function SpecificationsForm({
                     <div className="space-y-4">
                         <h3 className="flex items-center gap-2 text-base font-semibold">
                             <SlidersHorizontal
-                                className="size-4 text-[#657152]"
+                                className="size-4 text-brand-link"
                                 aria-hidden="true"
                             />
                             File format
@@ -236,13 +236,13 @@ function SpecificationsForm({
                             {options.map((option) => (
                                 <label
                                     key={option.value}
-                                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${format === option.value ? "border-[#9cae87] bg-[#e3e8d8] font-medium text-[#30392b]" : "border-[#dfe4d6] bg-white text-[#73776e] hover:border-[#9cae87]"}`}
+                                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${format === option.value ? "border-brand-lavender bg-muted font-medium text-foreground" : "border-border bg-white text-muted-foreground hover:border-brand-lavender"}`}
                                 >
                                     <input
                                         type="radio"
                                         name="asset-file-format"
                                         value={option.value}
-                                        className="size-4 accent-[#657152]"
+                                        className="size-4 accent-primary"
                                         checked={format === option.value}
                                         onChange={() => {
                                             dirty();
@@ -375,7 +375,7 @@ function SpecificationsForm({
                     <div className="rounded-xl border bg-white p-4">
                         <p className="mb-3 flex items-center gap-2 text-sm font-medium">
                             <FileArchive
-                                className="size-4 text-[#7a8568]"
+                                className="size-4 text-ring"
                                 aria-hidden="true"
                             />
                             Source files from Step 1
@@ -407,7 +407,7 @@ function SpecificationsForm({
                 {saved && (
                     <p
                         role="status"
-                        className="rounded-xl border border-[#d4dbc9] bg-[#e3e8d8] p-3 text-sm text-[#555e49]"
+                        className="rounded-xl border border-border bg-muted p-3 text-sm text-brand-link"
                     >
                         Technical specifications saved to your draft.
                     </p>

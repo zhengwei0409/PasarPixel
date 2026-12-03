@@ -1,5 +1,5 @@
-import axios from "axios";
 import apiClient from "../lib/apiClient";
+import { transferStoredFile } from "../lib/storageTransfer";
 import { getSocialLinkUrls } from "../../../shared/utils/socialLinks";
 import type {
     AvatarUploadUrlPayload,
@@ -42,7 +42,9 @@ export async function getAvatarUploadUrl(
 }
 
 export async function uploadAvatarToS3(uploadUrl: string, file: File): Promise<void> {
-    await axios.put(uploadUrl, file, {
+    await transferStoredFile(uploadUrl, {
+        method: "PUT",
+        data: file,
         headers: { "Content-Type": file.type },
     });
 }

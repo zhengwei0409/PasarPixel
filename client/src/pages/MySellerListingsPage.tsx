@@ -41,9 +41,9 @@ const CATEGORY_ICONS = {
 };
 
 const STATUS_STYLES: Record<AssetStatus, string> = {
-    DRAFT: "border-[#dfe4d6] bg-[#eceee7] text-[#555e49]",
+    DRAFT: "border-border bg-muted text-brand-link",
     PENDING_REVIEW: "border-amber-200 bg-amber-50 text-amber-800",
-    PUBLISHED: "border-[#c5cfb5] bg-[#e3e8d8] text-[#465638]",
+    PUBLISHED: "border-brand-lavender bg-muted text-primary-hover",
     REJECTED: "border-red-200 bg-red-50 text-red-800",
     TAKEN_DOWN: "border-stone-200 bg-stone-100 text-stone-600",
 };
@@ -89,7 +89,7 @@ const ACTION_COPY: Record<
 };
 
 export default function MySellerListingsPage() {
-    const { data: assets, isLoading, error } = useMyAssets();
+    const { data: assets, isLoading, error, isFetching, refetch } = useMyAssets();
     const {
         mutate: deleteAsset,
         isPending: isDeleting,
@@ -154,20 +154,19 @@ export default function MySellerListingsPage() {
     const copy = pending ? ACTION_COPY[pending.kind] : null;
 
     return (
-        <main className="seller-listings-theme min-h-[calc(100dvh-73px)] bg-background text-foreground">
-            <header className="relative overflow-hidden border-b border-border px-4 py-10 sm:px-8 sm:py-14">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,#e3e8d8_0%,transparent_70%)]" />
+        <main className="min-h-[calc(100dvh-73px)] bg-background text-foreground">
+            <header className="relative overflow-hidden border-b border-border bg-brand-peach/65 px-4 py-10 sm:px-8 sm:py-14">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,var(--muted)_0%,transparent_70%)]" />
                 <div className="relative mx-auto flex max-w-[1008px] flex-col justify-between gap-6 sm:flex-row sm:items-center">
                     <div>
-                        <p className="mb-3 text-[10px] font-medium tracking-[0.22em] text-[#74796c]">YOUR CREATIVE STOREFRONT</p>
-                        <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">My Listings</h1>
+                        <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">My Listings</h1>
                     </div>
 
                 </div>
             </header>
 
             <div className="mx-auto max-w-[1072px] space-y-8 px-4 py-8 sm:px-8 sm:py-10">
-                {savedMessage && <p role="status" className="rounded-xl border border-[#c5cfb5] bg-[#e3e8d8] p-4 text-sm text-[#465638]">{savedMessage}</p>}
+                {savedMessage && <p role="status" className="rounded-xl border border-brand-lavender bg-muted p-4 text-sm text-primary-hover">{savedMessage}</p>}
                 {isLoading && (
                     <div role="status" className="space-y-4">
                         <p className="text-sm text-muted-foreground">Loading your listings…</p>
@@ -176,11 +175,14 @@ export default function MySellerListingsPage() {
                         ))}
                     </div>
                 )}
-                {error && (
-                    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{getErrorMessage(error)}</p>
+                {error && !assets && (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 text-sm">
+                        <p>{getErrorMessage(error, "We couldn’t load your listings.")}</p>
+                        <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                    </div>
                 )}
 
-                {assets && !isLoading && !error && (
+                {assets && (
                     <>
                         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                             {[
@@ -191,7 +193,7 @@ export default function MySellerListingsPage() {
                             ].map(({ label, value }) => (
                                 <div key={label} className="rounded-xl border border-border bg-white/80 p-4 sm:p-5">
                                     <dt className="text-xs text-muted-foreground">{label}</dt>
-                                    <dd className="mt-2 text-2xl font-semibold tracking-tight text-[#465638]">{value}</dd>
+                                    <dd className="mt-2 text-2xl font-semibold tracking-tight text-primary-hover">{value}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -202,8 +204,8 @@ export default function MySellerListingsPage() {
                                 <span className="text-xs text-muted-foreground">{assets.length} {assets.length === 1 ? "listing" : "listings"}</span>
                             </div>
                             {assets.length === 0 && (
-                                <div className="rounded-2xl border border-dashed border-[#c5cfb5] bg-white/70 px-6 py-14 text-center">
-                                    <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-secondary text-[#657152]"><Layers aria-hidden="true" className="size-6" /></div>
+                                <div className="rounded-2xl border border-dashed border-brand-lavender bg-white/70 px-6 py-14 text-center">
+                                    <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-secondary text-brand-link"><Layers aria-hidden="true" className="size-6" /></div>
                                     <h3 className="text-lg font-medium">Your next creation belongs here</h3>
                                     <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">You haven't uploaded any assets yet. Start your collection with your first listing.</p>
                                     <Button asChild className="mt-6"><Link to="/seller/upload">Upload your first asset<ArrowUpRight aria-hidden="true" className="size-4" /></Link></Button>
@@ -215,7 +217,7 @@ export default function MySellerListingsPage() {
                                     return (
                                         <article key={asset.id} className="rounded-2xl border border-border bg-white p-5 shadow-[0_8px_24px_-20px_rgba(37,40,35,0.2)] sm:p-6">
                                             <div className="flex items-start gap-4">
-                                                <div aria-hidden="true" className="hidden size-14 shrink-0 items-center justify-center rounded-xl bg-secondary text-[#657152] sm:flex"><CategoryIcon className="size-6" /></div>
+                                                <div aria-hidden="true" className="hidden size-14 shrink-0 items-center justify-center rounded-xl bg-secondary text-brand-link sm:flex"><CategoryIcon className="size-6" /></div>
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                                         <h3 className="min-w-0 break-words text-base font-semibold tracking-tight sm:text-lg">{asset.title}</h3>
@@ -228,7 +230,7 @@ export default function MySellerListingsPage() {
                                                         <span>{asset.listingType === "BLOCKCHAIN" ? "Blockchain (NFT)" : "Traditional"}</span>
                                                         <span className="inline-flex items-center gap-1.5"><FileText aria-hidden="true" className="size-3.5" />{asset._count.files} {asset._count.files === 1 ? "file" : "files"}</span>
                                                         <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="size-3.5" />Created {new Date(asset.createdAt).toLocaleDateString()}</span>
-                                                        {asset.isAiGenerated && <span className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-[#657152]"><Sparkles aria-hidden="true" className="size-3" />AI-generated</span>}
+                                                        {asset.isAiGenerated && <span className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-brand-link"><Sparkles aria-hidden="true" className="size-3" />AI-generated</span>}
                                                     </div>
                                                     {asset.status === "REJECTED" && asset.rejectionReason && (
                                                         <p className="mt-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm leading-6 text-red-800"><span className="font-medium">Rejection reason:</span> {asset.rejectionReason}</p>
@@ -268,7 +270,7 @@ export default function MySellerListingsPage() {
             </div>
 
             <Dialog open={editingAsset !== null} onOpenChange={(open) => { if (!open) closeDescriptionEditor(); }}>
-                <DialogContent className="seller-listings-theme sm:max-w-lg" showCloseButton={!descriptionUpdate.isPending}>
+                <DialogContent className="sm:max-w-lg" showCloseButton={!descriptionUpdate.isPending}>
                     <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); saveDescription(); }}>
                         <DialogHeader>
                             <DialogTitle>Edit description</DialogTitle>
@@ -294,7 +296,7 @@ export default function MySellerListingsPage() {
                     if (!open) closeDialog();
                 }}
             >
-                <DialogContent className="seller-listings-theme">
+                <DialogContent>
                     {copy && (
                         <>
                             <DialogHeader>

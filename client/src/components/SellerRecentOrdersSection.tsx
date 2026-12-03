@@ -8,14 +8,14 @@ import { serializeCsv } from "../lib/csv";
 import type { PaymentStatus } from "../types/order";
 
 const statusStyles: Record<PaymentStatus, string> = {
-    COMPLETED: "bg-[#e3e8d8] text-[#425137]",
+    COMPLETED: "bg-muted text-primary-hover",
     PENDING: "bg-amber-50 text-amber-800",
     FAILED: "bg-red-50 text-red-700",
     REFUNDED: "bg-secondary text-secondary-foreground",
 };
 
 export default function SellerRecentOrdersSection() {
-    const { data, isLoading, isError } = useSellerRecentOrders();
+    const { data, isLoading, isError, isFetching, refetch } = useSellerRecentOrders();
     const displayCurrency = useCurrencyStore((s) => s.displayCurrency);
     const items = data?.items ?? [];
 
@@ -47,7 +47,7 @@ export default function SellerRecentOrdersSection() {
                         <h2 className="text-lg font-semibold tracking-tight">Recent orders</h2>
                         <p className="mt-1 text-xs leading-5 text-muted-foreground">Your latest 10 asset purchases. CSV exports the rows shown.</p>
                     </div>
-                    <Button variant="ghost" onClick={exportCsv} disabled={isLoading || isError || items.length === 0} className="text-xs text-secondary-foreground">
+                    <Button variant="ghost" onClick={exportCsv} disabled={isLoading || items.length === 0} className="text-xs text-secondary-foreground">
                         <Download className="size-3.5" aria-hidden="true" />Export CSV
                     </Button>
                 </div>
@@ -55,11 +55,14 @@ export default function SellerRecentOrdersSection() {
             <CardContent className="px-0">
                 {isLoading ? (
                     <p role="status" className="px-6 py-8 text-sm text-muted-foreground">Loading recent orders…</p>
-                ) : isError ? (
-                    <p role="alert" className="px-6 py-8 text-sm text-red-600">Failed to load recent orders.</p>
+                ) : isError && !data ? (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm">
+                        <p>We couldn’t load recent orders.</p>
+                        <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                    </div>
                 ) : items.length === 0 ? (
                     <div className="flex flex-col items-center px-6 py-8 text-center">
-                        <ShoppingBag className="mb-3 size-7 text-[#7a8568]" aria-hidden="true" />
+                        <ShoppingBag className="mb-3 size-7 text-ring" aria-hidden="true" />
                         <p className="text-sm font-medium">No orders yet</p>
                         <p className="mt-2 text-xs text-muted-foreground">New purchases of your assets will appear here.</p>
                     </div>

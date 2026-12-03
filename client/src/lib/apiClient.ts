@@ -15,14 +15,24 @@ const PUBLIC_PATHS = [
     "/orders/verify", // FR-3.5: public licence verification, no token needed
 ];
 
+function isPublicRequest(config: InternalAxiosRequestConfig) {
+    const url = config.url ?? "";
+    if (PUBLIC_PATHS.some((path) => url.startsWith(path))) return true;
+
+    return config.method === "get" && (
+        /^\/assets\/browse(?:\/|$)/.test(url) ||
+        /^\/assets\/\d+\/reviews$/.test(url) ||
+        /^\/stores\/\d+(?:\/assets)?$/.test(url)
+    );
+}
+
 const apiClient = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+    timeout: 15_000,
 });
 
 apiClient.interceptors.request.use(async (config) => {
-    const url = config.url || "";
-    const isPublic = PUBLIC_PATHS.some((p) => url.startsWith(p));
-    if (isPublic) return config;
+    if (isPublicRequest(config)) return config;
 
     const request = config as AuthRequest;
     const session = getSessionKey();
@@ -43,7 +53,7 @@ apiClient.interceptors.request.use(async (config) => {
 apiClient.interceptors.response.use((response) => response, async (error: unknown) => {
     if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error;
     const config = error.config as AuthRequest;
-    if (PUBLIC_PATHS.some((path) => (config.url || '').startsWith(path))
+    if (isPublicRequest(config)
         || !config.headers.Authorization || config._authSession !== getSessionKey()) throw error;
 
     if (config._authRetry) {

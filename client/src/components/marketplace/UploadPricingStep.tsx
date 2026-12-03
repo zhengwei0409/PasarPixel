@@ -108,7 +108,7 @@ export default function UploadPricingStep({
             <div className="mb-8 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <p className="mb-2 text-xs font-medium tracking-wider text-[#74796c]">
+                        <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground">
                             STEP 3 OF 3
                         </p>
                         <h2
@@ -131,9 +131,9 @@ export default function UploadPricingStep({
                     aria-valuenow={3}
                     aria-valuemin={0}
                     aria-valuemax={3}
-                    className="h-1.5 overflow-hidden rounded-full bg-[#e7e9e1]"
+                    className="h-1.5 overflow-hidden rounded-full bg-border"
                 >
-                    <div className="h-full w-full rounded-full bg-[#657152]" />
+                    <div className="h-full w-full rounded-full bg-primary" />
                 </div>
             </div>
             <form
@@ -173,7 +173,7 @@ export default function UploadPricingStep({
                             ).map((option) => (
                                 <label
                                     key={option.value}
-                                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-5 transition-colors ${listingType === option.value ? "border-[#657152] bg-[#edf0e5]" : "border-[#dfe4d6] bg-white hover:border-[#9aa68a]"}`}
+                                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-5 transition-colors ${listingType === option.value ? "border-brand-link bg-muted" : "border-border bg-white hover:border-brand-lavender"}`}
                                 >
                                     <input
                                         type="radio"
@@ -184,12 +184,12 @@ export default function UploadPricingStep({
                                             dirty();
                                             setListingType(option.value);
                                         }}
-                                        className="mt-1 size-4 shrink-0 accent-[#657152]"
+                                        className="mt-1 size-4 shrink-0 accent-primary"
                                     />
                                     <span className="flex-1">
                                         <span className="flex items-center gap-2 font-semibold">
                                             <option.icon
-                                                className="size-4 text-[#657152]"
+                                                className="size-4 text-brand-link"
                                                 aria-hidden="true"
                                             />
                                             {option.title}
@@ -202,7 +202,7 @@ export default function UploadPricingStep({
                             ))}
                         </div>
                     </fieldset>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#ecefe5] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-5">
                         <div>
                             <Label
                                 htmlFor={traditional ? "pricing-currency" : undefined}
@@ -225,7 +225,7 @@ export default function UploadPricingStep({
                             >
                                 <SelectTrigger
                                     id="pricing-currency"
-                                    className="h-12 data-[size=default]:h-12 min-w-36 gap-4 rounded-xl border-[#dfe4d6] bg-white px-4 font-medium shadow-none"
+                                    className="h-12 data-[size=default]:h-12 min-w-36 gap-4 rounded-xl border-border bg-white px-4 font-medium shadow-none"
                                 >
                                     <SelectValue />
                                 </SelectTrigger>
@@ -239,7 +239,7 @@ export default function UploadPricingStep({
                                 </SelectContent>
                             </Select>
                         ) : (
-                            <span className="flex h-12 min-w-36 items-center rounded-xl border border-[#dfe4d6] bg-white px-4 font-medium">
+                            <span className="flex h-12 min-w-36 items-center rounded-xl border border-border bg-white px-4 font-medium">
                                 SOL
                             </span>
                         )}
@@ -267,10 +267,10 @@ export default function UploadPricingStep({
                         ).map((tier) => (
                             <div
                                 key={tier.field}
-                                className="rounded-2xl border border-[#dfe4d6] bg-white p-6 sm:p-7"
+                                className="rounded-2xl border border-border bg-white p-6 sm:p-7"
                             >
                                 <h3 className="flex items-center gap-3 text-lg font-semibold">
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#edf0e5] text-[#657152]">
+                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-brand-link">
                                         <tier.icon
                                             className="size-5"
                                             aria-hidden="true"
@@ -288,7 +288,7 @@ export default function UploadPricingStep({
                                     PRICE ({traditional ? currency : "SOL"})
                                 </Label>
                                 <div className="relative">
-                                    <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-[#657152]">
+                                    <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-brand-link">
                                         {!traditional
                                             ? "SOL"
                                             : currency === "USD"
@@ -304,7 +304,7 @@ export default function UploadPricingStep({
                                         placeholder="Enter price"
                                         value={traditional ? prices[tier.field] : solPrices[tier.solField]}
                                         aria-describedby="pricing-help"
-                                        className="h-12 rounded-xl border-[#dfe4d6] bg-[#f7f7f2] pl-12 shadow-none"
+                                        className="h-12 rounded-xl border-border bg-background pl-12 shadow-none"
                                         onChange={(event) => {
                                             dirty();
                                             if (traditional) {
@@ -352,13 +352,13 @@ export default function UploadPricingStep({
                 {saved && (
                     <p
                         role="status"
-                        className="flex items-center gap-2 text-sm text-[#555e49]"
+                        className="flex items-center gap-2 text-sm text-brand-link"
                     >
                         <Check className="size-4" aria-hidden="true" />
                         License and pricing saved.
                     </p>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e1e5d9] pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
                     <Button
                         type="button"
                         variant="ghost"

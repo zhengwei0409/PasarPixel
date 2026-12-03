@@ -43,11 +43,11 @@ function cardThumbnailUrl(asset: BrowseAssetItem): string | null {
     return font?.previewUrl ?? null;
 }
 
-function AssetPreview({ asset, src, variant, home, categoryOnly }: {
+function AssetPreview({ asset, src, variant, catalog, categoryOnly }: {
     asset: BrowseAssetItem;
     src: string | null;
     variant: CardVariant;
-    home: boolean;
+    catalog: boolean;
     categoryOnly: boolean;
 }) {
     const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
@@ -59,8 +59,8 @@ function AssetPreview({ asset, src, variant, home, categoryOnly }: {
     return (
         <div className={cn(
             "relative w-full shrink-0 overflow-hidden",
-            !home && "bg-muted text-muted-foreground",
-            home && variant !== "showcase" && palette,
+            !catalog && "bg-muted text-muted-foreground",
+            catalog && variant !== "showcase" && palette,
             variant === "showcase" && "bg-[var(--home-coral)] text-[var(--home-ink)]",
             variant === "default" && "aspect-square",
             variant === "compact" && "aspect-[4/3]",
@@ -69,7 +69,7 @@ function AssetPreview({ asset, src, variant, home, categoryOnly }: {
             {status !== "loaded" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-3 text-center">
                     <CategoryIcon className={variant === "showcase" ? "size-20" : "size-12"} strokeWidth={1.5} aria-hidden="true" />
-                    <span className={cn("font-medium", home ? "text-base" : "text-sm")}>{message}</span>
+                    <span className={cn("font-medium", catalog ? "text-base" : "text-sm")}>{message}</span>
                 </div>
             )}
             {src && status !== "failed" && (
@@ -82,7 +82,7 @@ function AssetPreview({ asset, src, variant, home, categoryOnly }: {
                     className={cn(
                         "absolute inset-0 size-full",
                         variant === "default" ? "object-contain" : "object-cover",
-                        !home && "transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none",
+                        !catalog && "transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none",
                         status !== "loaded" && "opacity-0",
                     )}
                 />
@@ -92,14 +92,14 @@ function AssetPreview({ asset, src, variant, home, categoryOnly }: {
     );
 }
 
-export default function AssetCard({ asset, variant = "default", home = false, useCategoryIcon = false }: {
+export default function AssetCard({ asset, variant = "default", catalog = false, useCategoryIcon = false }: {
     asset: BrowseAssetItem;
     variant?: CardVariant;
-    home?: boolean;
+    catalog?: boolean;
     useCategoryIcon?: boolean;
 }) {
-    const isHomeCard = home || variant === "showcase";
-    const isHomeCompact = isHomeCard && variant === "compact";
+    const usesCatalogStyle = catalog || variant === "showcase";
+    const isCatalogCompact = usesCatalogStyle && variant === "compact";
     const categoryOnly = useCategoryIcon && (asset.category === "FONT" || asset.category === "SOUND_EFFECT");
     const thumbnailUrl = categoryOnly ? null : cardThumbnailUrl(asset);
     const displayCurrency = useCurrencyStore((s) => s.displayCurrency);
@@ -111,11 +111,11 @@ export default function AssetCard({ asset, variant = "default", home = false, us
             to={`/assets/${asset.id}`}
             className={cn(
                 "group block overflow-hidden rounded-lg border bg-card transition-shadow motion-reduce:transition-none",
-                isHomeCard
+                usesCatalogStyle
                     ? "home-focus rounded-2xl border-[var(--home-line)] bg-white text-[var(--home-ink)] hover:border-[var(--home-accent)]"
-                    : "hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a8568]",
-                isHomeCompact && "flex w-full flex-col",
-                !isHomeCard && variant !== "default" && "rounded-xl border-[#e7e9e1] bg-white text-[#252823] hover:border-[#c5cfb5]",
+                    : "hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                isCatalogCompact && "flex w-full flex-col",
+                !usesCatalogStyle && variant !== "default" && "rounded-xl border-border bg-white text-foreground hover:border-brand-lavender",
             )}
         >
             <AssetPreview
@@ -123,26 +123,26 @@ export default function AssetCard({ asset, variant = "default", home = false, us
                 asset={asset}
                 src={thumbnailUrl}
                 variant={variant}
-                home={isHomeCard}
+                catalog={usesCatalogStyle}
                 categoryOnly={categoryOnly}
             />
-            {isHomeCard ? (
+            {usesCatalogStyle ? (
                 <div className={cn(
                     "flex gap-y-2 px-4 py-3.5 sm:px-5",
-                    isHomeCompact ? "flex-1 flex-col" : "flex-wrap items-start justify-between gap-x-4",
+                    isCatalogCompact ? "flex-1 flex-col" : "flex-wrap items-start justify-between gap-x-4",
                 )}>
-                    <div className={cn("min-w-0 space-y-1", !isHomeCompact && "flex-1 basis-28")}>
+                    <div className={cn("min-w-0 space-y-1", !isCatalogCompact && "flex-1 basis-28")}>
                         <h3 className="line-clamp-2 text-lg leading-6 font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">{asset.title}</h3>
                         <p className="line-clamp-2 text-base leading-6 text-[var(--home-muted)] [overflow-wrap:anywhere]">By {shop.name}</p>
                     </div>
                     <div className={cn(
                         "text-base leading-6 text-[var(--home-muted)]",
-                        isHomeCompact ? "mt-auto flex flex-wrap items-baseline gap-x-2" : "space-y-1 text-right",
+                        isCatalogCompact ? "mt-auto flex flex-wrap items-baseline gap-x-2" : "space-y-1 text-right",
                     )}>
                         <p className="font-semibold tabular-nums text-[var(--home-ink)]">{startingPriceLabel(asset, displayCurrency)}</p>
                         {asset.listingType === "BLOCKCHAIN" && <p>Solana</p>}
                     </div>
-                    <div className={cn("flex items-center justify-between gap-3 text-base leading-6 text-[var(--home-muted)]", !isHomeCompact && "basis-full")}>
+                    <div className={cn("flex items-center justify-between gap-3 text-base leading-6 text-[var(--home-muted)]", !isCatalogCompact && "basis-full")}>
                         <span>{CATEGORIES[asset.category].label}</span>
                         {asset.reviewCount > 0 && (
                             <span className="inline-flex items-center gap-1" aria-label={`${asset.averageRating.toFixed(1)} out of 5 stars`}>
@@ -156,18 +156,18 @@ export default function AssetCard({ asset, variant = "default", home = false, us
                 <div className={cn("space-y-2.5", variant === "featured" ? "p-5" : "p-4")}>
                     <div className="flex items-start justify-between gap-3">
                         <h3 className="min-w-0 truncate text-sm font-medium tracking-[-0.02em]">{asset.title}</h3>
-                        <span className="shrink-0 text-xs font-semibold text-[#555e49]">{startingPriceLabel(asset, displayCurrency)}</span>
+                        <span className="shrink-0 text-xs font-semibold text-brand-link">{startingPriceLabel(asset, displayCurrency)}</span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 text-xs text-[#73776e]">
+                    <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                         <span className="min-w-0 truncate">By {shop.name}</span>
                         {asset.reviewCount > 0 && (
                             <span className="flex shrink-0 items-center gap-1" aria-label={`${asset.averageRating.toFixed(1)} out of 5 stars`}>
-                                <Star className="size-3 fill-[#9ca98c] text-[#9ca98c]" aria-hidden="true" />
+                                <Star className="size-3 fill-brand-lavender text-brand-lavender" aria-hidden="true" />
                                 {asset.averageRating.toFixed(1)}
                             </span>
                         )}
                     </div>
-                    {variant === "compact" && <p className="text-[10px] tracking-wide text-[#85897f]">{CATEGORIES[asset.category].label}</p>}
+                    {variant === "compact" && <p className="text-[10px] tracking-wide text-muted-foreground">{CATEGORIES[asset.category].label}</p>}
                 </div>
             ) : (
                 <div className="space-y-1 p-3">
