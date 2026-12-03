@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a built PasarPixel release every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Unit=pasarpixel-deploy.service
+
+[Install]
+WantedBy=timers.target
