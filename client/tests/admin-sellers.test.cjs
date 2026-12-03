@@ -30,7 +30,7 @@ function harness({ active = [seller(1)], removed = [seller(2, 'REVOKED')], loadi
         '../components/ReasonPicker': { __esModule: true, default: (props) => { reason = props; return null; } },
         '../lib/adminReasons': { SELLER_REVOKE_REASONS: ['Prior warnings'] },
         '../lib/errors': { getErrorMessage: (_, fallback) => fallback },
-        '../hooks/useSellerApplication': { useListApplications: (status) => ({ data: status === 'APPROVED' ? active : removed, isLoading: loading, isError: loadError, refetch: () => refreshes.push(status) }), useRevokeSeller: () => revoke, useReinstateSeller: () => reinstate },
+        '../hooks/useSellerApplication': { useListApplications: (status) => ({ data: status === 'APPROVED' ? active : removed, isLoading: loading, isError: loadError === true || loadError === status, refetch: () => refreshes.push(status) }), useRevokeSeller: () => revoke, useReinstateSeller: () => reinstate },
     };
     const exports = {};
     runInNewContext(code, { exports, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
@@ -123,4 +123,19 @@ test('load failures show retry instead of an empty list, and retry refreshes bot
     assert.deepEqual(view.refreshes, ['APPROVED', 'REVOKED']);
     assert.match(harness({ loading: true }).render(), /Loading sellers/);
     assert.match(harness({ active: [], removed: [] }).render(), /No sellers yet/);
+});
+
+
+test('the Active view stays usable when the Removed list fails', () => {
+    const view = harness({ active: [seller(1)], removed: [], loadError: 'REVOKED' });
+    assert.match(view.render(), /Unable to load sellers/);
+
+    view.filter('APPROVED');
+    assert.doesNotMatch(view.render(), /Unable to load sellers/);
+    assert.ok(view.button('Remove access'));
+
+    view.filter('REVOKED');
+    assert.match(view.render(), /Unable to load sellers/);
+    view.button('Try again').onClick();
+    assert.deepEqual(view.refreshes, ['REVOKED']);
 });

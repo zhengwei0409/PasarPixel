@@ -79,7 +79,7 @@ function TransactionDetails({ transaction, close, restoreFocus }: {
                     <dl className="divide-y divide-border text-sm">
                         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 py-3">
                             <dt className="text-muted-foreground">Buyer</dt>
-                            <dd className="min-w-0 break-words font-medium">
+                            <dd className="min-w-0 [overflow-wrap:anywhere] font-medium">
                                 <Link to={`/admin/users/${transaction.account.userId}`} className="rounded-sm underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring">{accountName(transaction)}</Link>
                                 <span className="mt-1 block text-xs font-normal text-muted-foreground">{transaction.account.email && transaction.account.email !== accountName(transaction) && <>{transaction.account.email}<br /></>}User #{transaction.account.userId}</span>
                             </dd>
@@ -98,7 +98,7 @@ function TransactionDetails({ transaction, close, restoreFocus }: {
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
     return <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 py-3">
-        <dt className="text-muted-foreground">{label}</dt><dd className="min-w-0 break-words">{children}</dd>
+        <dt className="text-muted-foreground">{label}</dt><dd className="min-w-0 [overflow-wrap:anywhere]">{children}</dd>
     </div>;
 }
 
@@ -120,6 +120,7 @@ export default function AdminTransactionsPage() {
     const hasFilters = Boolean(search || filters.status || method);
     const rows = data?.items ?? [];
     const pageCount = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+    const outOfRange = data ? page > pageCount : false;
     const firstRow = data && rows.length ? (data.page - 1) * data.pageSize + 1 : 0;
 
     function update(key: string, value: string) {
@@ -139,10 +140,10 @@ export default function AdminTransactionsPage() {
     const th = "px-4 py-3 text-left text-xs font-medium text-muted-foreground sm:px-6";
 
     return (
-        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10">
-            <div className="mx-auto max-w-[1200px] space-y-6">
-                <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Link to="/dashboard" className="inline-flex min-h-8 items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"><ArrowLeft className="size-3.5" aria-hidden="true" />Dashboard</Link>
+        <main className="min-h-[calc(100dvh-73px)] bg-background py-5 text-foreground sm:py-9">
+            <div className="home-content space-y-5 sm:space-y-6">
+                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                    <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"><ArrowLeft className="size-3.5" aria-hidden="true" />Dashboard</Link>
                     <span aria-hidden="true">/</span><span aria-current="page" className="text-foreground">Transactions</span>
                 </nav>
                 <header>
@@ -169,16 +170,16 @@ export default function AdminTransactionsPage() {
                         </div>
                     </div>
                     {transactions.isPending ? <div role="status" className="flex min-h-56 items-center justify-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Loading transactions…</div>
-                        : transactions.isError || !data ? <div role="alert" className="flex min-h-56 flex-col items-center justify-center gap-3 px-6 text-center text-sm"><p>Unable to load transactions.</p><Button variant="outline" onClick={() => void transactions.refetch()}>Try again</Button></div>
+                        : transactions.isError || !data ? <div role="alert" className="flex min-h-56 flex-col items-center justify-center gap-3 px-6 text-center text-sm"><p>Unable to load transactions.</p><Button variant="outline" className="h-11" disabled={transactions.isFetching} onClick={() => void transactions.refetch()}>Try again</Button></div>
                         : rows.length === 0 ? <div className="flex min-h-56 flex-col items-center justify-center px-6 py-8 text-center">
                             <ReceiptText className="mb-3 size-8 text-ring" strokeWidth={1.5} aria-hidden="true" />
-                            <h2 className="text-base font-semibold">{data.total > 0 ? "No transactions on this page" : hasFilters ? "No matching transactions" : "No purchases yet"}</h2>
-                            {data.total > 0 ? <Button className="mt-4" variant="outline" onClick={() => update("page", "")}>Go to first page</Button>
-                                : hasFilters && <Button className="mt-4" variant="outline" onClick={clearFilters}>Clear filters</Button>}
+                            <h2 className="text-base font-semibold">{outOfRange ? "No transactions on this page" : hasFilters ? "No matching transactions" : "No purchases yet"}</h2>
+                            {outOfRange ? <Button className="mt-4 h-11" variant="outline" onClick={() => update("page", "")}>Go to first page</Button>
+                                : hasFilters && <Button className="mt-4 h-11" variant="outline" onClick={clearFilters}>Clear filters</Button>}
                         </div> : (
                             <table className="w-full table-fixed text-sm">
                                 <caption className="sr-only">Marketplace purchases</caption>
-                                <thead className="border-b border-border bg-background/50"><tr>
+                                <thead className="border-b border-border bg-muted/45"><tr>
                                     <th scope="col" className={`${th} w-[58%] md:w-auto`}>Transaction</th>
                                     <th scope="col" className={`${th} hidden md:table-cell md:w-[26%]`}>Buyer</th>
                                     <th scope="col" className={`${th} hidden lg:table-cell lg:w-[14%]`}>Created</th>
@@ -186,25 +187,25 @@ export default function AdminTransactionsPage() {
                                     <th scope="col" className={`${th} hidden md:table-cell md:w-32`}>Status</th>
                                 </tr></thead>
                                 <tbody className="divide-y divide-border">{rows.map((transaction) => (
-                                    <tr key={transaction.id} className="align-top transition-colors hover:bg-background/70 motion-reduce:transition-none">
+                                    <tr key={transaction.id} className="align-top transition-colors hover:bg-muted/25 focus-within:bg-muted/25 motion-reduce:transition-none">
                                         <th scope="row" className="px-4 py-4 text-left font-normal sm:px-6">
                                             <button type="button" aria-haspopup="dialog" onClick={(event) => {
                                                 detailsButton.current = event.currentTarget;
                                                 setSelected(transaction);
-                                            }} className="inline-flex min-h-8 items-center gap-1 rounded-sm text-left font-semibold underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+                                            }} className="inline-flex min-h-11 items-center gap-1 rounded-sm text-left font-semibold underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                                                 {titleOf(transaction)}<ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                                             </button>
                                             <p className="text-xs text-muted-foreground">{METHOD_LABELS[transaction.method]} · {transaction.itemCount} {transaction.itemCount === 1 ? "item" : "items"}</p>
-                                            <p className="mt-1 truncate text-xs text-muted-foreground md:hidden">{accountName(transaction)}</p>
+                                            <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere] md:hidden">{accountName(transaction)}</p>
                                             <p className="mt-1 text-xs text-muted-foreground lg:hidden"><DateLabel value={transaction.createdAt} /></p>
                                         </th>
                                         <td className="hidden px-6 py-5 md:table-cell">
-                                            <p className="truncate font-medium" title={accountName(transaction)}>{accountName(transaction)}</p>
-                                            <p className="mt-1 truncate text-xs text-muted-foreground" title={transaction.account.email ?? undefined}>{transaction.account.email || `User #${transaction.account.userId}`}</p>
+                                            <p className="font-medium [overflow-wrap:anywhere]">{accountName(transaction)}</p>
+                                            <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{transaction.account.email || `User #${transaction.account.userId}`}</p>
                                         </td>
                                         <td className="hidden px-6 py-5 text-xs text-muted-foreground lg:table-cell"><DateLabel value={transaction.createdAt} /></td>
                                         <td className="px-4 py-5 text-right sm:px-6">
-                                            <p className="break-words text-xs font-semibold tabular-nums sm:text-sm">{amountOf(transaction)}</p>
+                                            <p className="[overflow-wrap:anywhere] text-xs font-semibold tabular-nums sm:text-sm">{amountOf(transaction)}</p>
                                             <div className="mt-2 md:hidden"><OrderStatus status={transaction.status} /></div>
                                         </td>
                                         <td className="hidden px-6 py-5 md:table-cell"><OrderStatus status={transaction.status} /></td>

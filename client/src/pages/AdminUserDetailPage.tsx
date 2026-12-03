@@ -29,9 +29,9 @@ function DateText({ value, showTime = false }: { value: string; showTime?: boole
 
 function ProfileField({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
     return (
-        <div className={wide ? "col-span-2 min-w-0" : "min-w-0"}>
+        <div className={wide ? "min-w-0 min-[400px]:col-span-2" : "min-w-0"}>
             <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-            <dd className="mt-1 break-words text-sm leading-6">{children || <span className="text-muted-foreground">Not provided</span>}</dd>
+            <dd className="mt-1 [overflow-wrap:anywhere] text-sm leading-6">{children || <span className="text-muted-foreground">Not provided</span>}</dd>
         </div>
     );
 }
@@ -44,8 +44,8 @@ function ActivityRow({ event }: { event: AdminUserActivity }) {
                 <Icon className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-                <p className="break-words text-sm font-medium leading-6">{event.title}</p>
-                {event.detail && <p className="break-words text-xs leading-5 text-muted-foreground">{event.detail}</p>}
+                <p className="[overflow-wrap:anywhere] text-sm font-medium leading-6">{event.title}</p>
+                {event.detail && <p className="[overflow-wrap:anywhere] text-xs leading-5 text-muted-foreground">{event.detail}</p>}
             </div>
             <p className="col-start-2 text-xs leading-6 text-muted-foreground md:col-start-3"><DateText value={event.occurredAt} showTime /></p>
         </li>
@@ -56,7 +56,7 @@ function ActivityHistory({ userId, firstPage }: { userId: number; firstPage: Adm
     const [requestedPage, setRequestedPage] = useState(1);
     const heading = useRef<HTMLHeadingElement>(null);
     const { data, isPlaceholderData, error, isFetching, refetch } = useUserDetail(userId, requestedPage);
-    const activity = data?.activity;
+    const activity = data?.activity ?? (requestedPage === 1 ? firstPage : undefined);
     const page = activity?.page ?? requestedPage;
     const totalPages = activity?.totalPages ?? firstPage.totalPages;
 
@@ -74,7 +74,7 @@ function ActivityHistory({ userId, firstPage }: { userId: number; firstPage: Adm
             {error ? (
                 <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                     Unable to load this page.
-                    <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                    <Button variant="outline" className="h-11" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
                 </div>
             ) : activity?.recent.length ? (
                 <ol aria-busy={isPlaceholderData} className="mt-2 divide-y divide-border">
@@ -131,8 +131,8 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                     </Avatar>
                     <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium tabular-nums text-secondary-foreground">User #{account.userId}</p>
-                        <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
-                        {name !== account.email && <p className="mt-1 break-words text-sm text-secondary-foreground">{account.email}</p>}
+                        <h1 className="mt-1 [overflow-wrap:anywhere] text-2xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
+                        {name !== account.email && <p className="mt-1 [overflow-wrap:anywhere] text-sm text-secondary-foreground">{account.email}</p>}
                         <p className="mt-2 text-sm text-secondary-foreground">Joined <DateText value={account.createdAt} /></p>
                     </div>
                     {currentUserId !== null && currentUserId !== account.userId && !account.roles.includes("ADMIN") && (
@@ -144,7 +144,7 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                         </Button>
                     )}
                 </div>
-                <div role="status" className={notice ? "mt-4 break-words text-sm text-secondary-foreground" : "sr-only"}>{notice}</div>
+                <div role="status" className={notice ? "mt-4 [overflow-wrap:anywhere] text-sm text-secondary-foreground" : "sr-only"}>{notice}</div>
             </header>
             <AccountSuspensionDialog target={moderationTarget} currentUserId={currentUserId}
                 onClose={() => setModerationOpen(false)} onSuccess={setNotice} restoreFocus={() => moderationButton.current?.focus()} />
@@ -152,7 +152,7 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
             <div className="grid items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <section aria-labelledby="user-profile-heading" className="min-w-0 px-5 py-6 sm:px-8 sm:py-8">
                     <h2 id="user-profile-heading" className="text-lg font-semibold tracking-tight">Profile</h2>
-                    <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">
+                    <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 min-[400px]:grid-cols-2">
                         <ProfileField label="Roles">{account.roles.map((role) => roleLabels[role] ?? role).join(", ") || "No role"}</ProfileField>
                         <ProfileField label="Account status">
                             <AccountStatusBadge status={account.status} />
@@ -169,7 +169,7 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                     </dl>
                     {profile ? (
                         <>
-                            <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border pt-5">
+                            <dl className="mt-6 grid grid-cols-1 gap-x-4 gap-y-5 border-t border-border pt-5 min-[400px]:grid-cols-2">
                                 <ProfileField label="Phone">{profile.phone}</ProfileField>
                                 <ProfileField label="Country / region">{profile.country}</ProfileField>
                                 <ProfileField label="Preferred currency">{profile.preferredCurrency}</ProfileField>
@@ -185,7 +185,7 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                                             <li key={url}>
                                                 <a href={url} target="_blank" rel="noreferrer" title={url} className="flex min-h-11 items-center gap-2.5 rounded-sm text-sm text-primary transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none">
                                                     <SocialLinkIcon icon={platform?.icon} className="size-4 shrink-0" />
-                                                    <span className="min-w-0 flex-1 truncate">{url.replace(/^https?:\/\//, "")}</span>
+                                                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{url.replace(/^https?:\/\//, "")}</span>
                                                     <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
                                                     <span className="sr-only"> (opens in a new tab)</span>
                                                 </a>
@@ -259,9 +259,9 @@ export default function AdminUserDetailPage() {
     }, [userId]);
 
     return (
-        <main className="min-h-[calc(100dvh-72px)] bg-background px-4 py-6 text-foreground sm:px-8 sm:py-9">
-            <div className="mx-auto max-w-[1200px]">
-                <nav aria-label="Breadcrumb" className="mb-4 flex min-h-11 flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        <main className="min-h-[calc(100dvh-73px)] bg-background py-5 text-foreground sm:py-9">
+            <div className="home-content">
+                <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap min-h-11 flex-wrap items-center gap-3 text-sm text-muted-foreground">
                     <Link to="/admin/users" state={state} className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-primary transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none">
                         <ArrowLeft className="size-4" aria-hidden="true" /> Users
                     </Link>

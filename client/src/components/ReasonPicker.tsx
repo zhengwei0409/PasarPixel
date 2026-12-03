@@ -7,6 +7,7 @@ import {
     SelectValue,
 } from "./ui/select";
 import { Textarea } from "./ui/textarea";
+import { cn } from "../lib/utils";
 
 const OTHER = "__other__";
 
@@ -43,10 +44,10 @@ export default function ReasonPicker({
     return (
         <div className="space-y-2">
             <Select value={selected} onValueChange={handleSelect}>
-                <SelectTrigger id={id} aria-describedby={describedBy} className="w-full">
+                <SelectTrigger id={id} aria-describedby={describedBy} aria-label={id ? undefined : "Reason"} className="h-auto min-h-11 w-full whitespace-normal text-left data-[size=default]:h-auto [&_[data-slot=select-value]]:line-clamp-none [&_[data-slot=select-value]]:min-w-0">
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
-                <SelectContent className={contentClassName}>
+                <SelectContent position="popper" align="start" className={cn("max-w-[calc(100vw-3rem)] [&_[data-slot=select-item]]:min-h-11", contentClassName)}>
                     {presets.map((reason) => (
                         <SelectItem key={reason} value={reason}>
                             {reason}
@@ -60,6 +61,7 @@ export default function ReasonPicker({
                 <Textarea
                     aria-label="Custom reason"
                     aria-describedby={describedBy}
+                    className="min-h-24 text-base md:text-sm"
                     rows={3}
                     placeholder="Type the reason"
                     value={customText}
