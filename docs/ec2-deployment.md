@@ -113,9 +113,12 @@ settings include:
 
 - **auth-service:** `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 - **main-api:** the same `JWT_SECRET`, `DOWNLOAD_TOKEN_SECRET`,
-  `AWS_REGION`, S3 credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`),
-  `S3_BUCKET_NAME`, `S3_PRESIGNED_URL_EXPIRES_IN`,
+  `AWS_REGION`, `S3_BUCKET_NAME`, `S3_PRESIGNED_URL_EXPIRES_IN`,
   `DOWNLOAD_TOKEN_EXPIRES_IN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
+  Grant the EC2 instance role `s3:GetObject`, `s3:PutObject`, and
+  `s3:DeleteObject` on objects in the PasarPixel bucket only. Require IMDSv2
+  with a response hop limit of 2 so that the API container can use the role.
+  The AWS SDK also supports environment credentials for local development.
 - **notification-service:** `RESEND_API_KEY`.
 - **blockchain-service:** requires its server `.env` with explicit `MINT_ENABLED` and `PURCHASE_ENABLED` flags. Set both to `true` for the complete Devnet demo. Configure the same random `INTERNAL_SERVICE_TOKEN` (at least 32 characters) in auth-service, main-api and blockchain-service when purchases are enabled. Securely copy the existing dedicated Devnet sponsor key to `services/blockchain-service/.secrets/devnet-sponsor.json`; do not generate a replacement for the existing purchase program. Compose mounts only this file read-only at `/run/secrets/devnet-sponsor.json` and sets `PLATFORM_WALLET_FILE` to that container path. Deployment/program/buffer/test-owner keys do not belong on the application server. Compose also supplies the isolated schema, internal URLs and public HTTPS metadata URL. The Devnet RPC endpoint is configurable and checked against the full genesis hash.
 
