@@ -110,6 +110,7 @@ aws('iam', 'put-role-policy', '--role-name', deploy_role, '--policy-name', 'Depl
         ],
     }))
 print('Set these GitHub repository Actions VARIABLES (not secrets):')
+print(f'AWS_REGION={args.region}')
 print(f'EC2_INSTANCE_ID={args.instance_id}')
 print(f'AWS_DEPLOY_ROLE_ARN=arn:aws:iam::{account}:role/{deploy_role}')
 print('No AWS access key or SSH private key is required in GitHub.')

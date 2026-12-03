@@ -57,14 +57,14 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_MODE != 'pull'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       id-token: write
       contents: read
     env:
-      AWS_REGION: ap-southeast-1
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-southeast-1' }}
       INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
       DEPLOY_SHA: ${{ github.sha }}
     steps:

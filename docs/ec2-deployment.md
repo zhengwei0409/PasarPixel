@@ -5,6 +5,9 @@ the commit SHA and pushes them to GHCR. The deploy job assumes an AWS role using
 OIDC and runs the deployment through SSM. No inbound SSH from GitHub runners is
 needed. The existing SSH rule can remain restricted to your IP.
 
+On accounts without IAM OIDC, use the pull deployment described below. GitHub
+Actions still builds and publishes the same images.
+
 ## 1. Publish the deployment files
 
 Review and commit these changes, then push to `main`. Images can build before AWS
@@ -20,10 +23,13 @@ make its GHCR packages public. Do not put secrets into Docker images.
 
 ## 2. Enable SSM and GitHub OIDC
 
-On your Mac, with AWS CLI authenticated, review then run:
+On your Mac, with AWS CLI authenticated, set the Region and instance ID from
+the EC2 console, then run:
 
 ```bash
-python3 infra/ec2/setup-aws.py --instance-id i-0c0c2c3720b5d911b
+AWS_REGION=ap-southeast-2
+EC2_INSTANCE_ID=i-REPLACE_WITH_YOUR_INSTANCE_ID
+python3 infra/ec2/setup-aws.py --region "$AWS_REGION" --instance-id "$EC2_INSTANCE_ID"
 ```
 
 This creates an SSM instance role/profile, associates it with the existing EC2,
@@ -32,8 +38,9 @@ The deployment role can send shell commands only to the specified instance.
 That is root command access on this instance: protect `main` and only merge
 trusted code. Do not run production deployments for pull requests.
 
-Add the two printed values under repository **Settings → Secrets and variables
-→ Actions → Variables**: `EC2_INSTANCE_ID` and `AWS_DEPLOY_ROLE_ARN`.
+Add the printed values under repository **Settings → Secrets and variables
+→ Actions → Variables**: `AWS_REGION`, `EC2_INSTANCE_ID`, and `AWS_DEPLOY_ROLE_ARN`.
+Existing repositories without `AWS_REGION` default to `ap-southeast-1`.
 
 On EC2, check the SSM agent:
 
@@ -53,13 +60,31 @@ Verify from your Mac (allow a few minutes for registration):
 
 ```bash
 aws ssm describe-instance-information \
-  --filters Key=InstanceIds,Values=i-0c0c2c3720b5d911b \
+  --region "$AWS_REGION" \
+  --filters "Key=InstanceIds,Values=$EC2_INSTANCE_ID" \
   --query 'InstanceInformationList[].{ID:InstanceId,Status:PingStatus}' \
   --output table --no-cli-pager
 ```
 
 It must show `Online`. SSM requires outbound HTTPS connectivity. The instance
 does not need a new inbound rule.
+
+### Pull deployments from EC2
+
+Set `EC2_DEPLOY_MODE=pull` in GitHub Actions Variables to skip the OIDC deploy
+job. Once the server is configured, install the pull service from the EC2 checkout:
+
+```bash
+sudo install -m 0755 infra/ec2/pull-deploy.sh /usr/local/sbin/pasarpixel-pull-deploy
+sudo install -m 0644 infra/ec2/pasarpixel-deploy.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now pasarpixel-deploy.timer
+sudo systemctl start pasarpixel-deploy.service
+```
+
+Every five minutes EC2 checks GitHub for a successful build of the current
+`main` commit, then pulls and verifies that release. Check deployments with
+`sudo journalctl -u pasarpixel-deploy.service`.
 
 ## 3. Configure the server
 
