@@ -13,8 +13,7 @@
 }
 
 .market-control,
-.market-view,
-.market-pagination button {
+.market-view {
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -31,21 +30,19 @@
     border: 1px solid var(--home-line);
 }
 
-.market-view, .market-pagination button {
+.market-view {
     width: 2.375rem;
     aspect-ratio: 1;
     color: var(--home-muted);
 }
 
 .market-control:hover,
-.market-view:hover,
-.market-pagination button:enabled:hover {
+.market-view:hover {
     background: var(--muted);
     color: var(--home-accent-text);
 }
 
-.market-view[aria-pressed="true"],
-.market-pagination button[aria-current] {
+.market-view[aria-pressed="true"] {
     background: var(--primary);
     color: white;
 }
@@ -55,17 +52,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem .875rem;
 }
-
-.market-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: .25rem;
-    margin-block-start: 2.5rem;
-}
-
-.market-pagination button:disabled { cursor: default; opacity: .4; }
 
 .market-message {
     padding: 3rem 1rem;
@@ -85,7 +71,6 @@
 @media (width < 40rem) {
     .market-control { padding-inline: .75rem; gap: .375rem; }
     .market-categories { margin-inline: -1rem; }
-    .market-pagination button { width: 2rem; }
 }
 
 @media (width < 23rem) {

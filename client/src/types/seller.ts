@@ -36,6 +36,16 @@ export interface SellerRecentOrder {
     commissionLamports?: string | null;
 }
 
+export interface SellerOrderFilters {
+    page: number;
+    search?: string;
+    status?: PaymentStatus;
+}
+
 export interface SellerRecentOrdersResponse {
+    // Counts are for distinct orders. Each product keeps its own row.
+    page: number;
+    pageSize: number;
+    total: number;
     items: SellerRecentOrder[];
 }

@@ -1,4 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useAuth } from "./useAuth";
+import type { SellerOrderFilters } from "../types/seller";
 import {
     getSellerDashboard,
     getSellerRecentOrders,
@@ -11,9 +13,12 @@ export function useSellerDashboard() {
     });
 }
 
-export function useSellerRecentOrders() {
+export function useSellerRecentOrders(filters: SellerOrderFilters, enabled: boolean) {
+    const { user } = useAuth();
     return useQuery({
-        queryKey: ["seller", "recent-orders"],
-        queryFn: getSellerRecentOrders,
+        queryKey: ["seller", user?.sub, "recent-orders", filters],
+        queryFn: ({ signal }) => getSellerRecentOrders(filters, signal),
+        enabled: enabled && !!user,
+        placeholderData: keepPreviousData,
     });
 }

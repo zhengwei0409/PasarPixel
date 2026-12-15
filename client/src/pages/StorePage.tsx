@@ -1,109 +1,126 @@
+import { useState } from "react";
 import { isAxiosError } from "axios";
-import { ImageWithFallback } from "@/components/ui/image-with-fallback";
-import FloatingShapes from "@/components/home/FloatingShapes";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Layers } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Layers, Shapes } from "lucide-react";
 import { useStore, useStoreAssets } from "@/hooks/useStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import AssetCard from "@/components/marketplace/AssetCard";
+import { CollectionFilters, CollectionSearch, NoMatches, ViewSwitch } from "@/components/marketplace/CollectionControls";
+import { CATEGORIES } from "@/lib/catalogCategories";
+import type { AssetCategory, BrowseAssetItem } from "@/types/asset";
+import "./MarketplacePage.css";
 
 export default function StorePage() {
     const { sellerId: sellerIdParam } = useParams<{ sellerId: string }>();
-    const sellerId = sellerIdParam ? Number(sellerIdParam) : NaN;
+    const sellerId = Number(sellerIdParam);
     const validId = Number.isSafeInteger(sellerId) && sellerId > 0;
     const { data: store, isLoading, error, refetch, isFetching } = useStore(validId ? sellerId : null);
-    const { data: assetsData, isLoading: assetsLoading, isError: assetsError, refetch: refetchAssets } = useStoreAssets(validId ? sellerId : null);
+    const assets = useStoreAssets(validId ? sellerId : null);
     const notFound = isAxiosError(error) && error.response?.status === 404;
-    const items = assetsData?.items ?? [];
-    const initial = store?.storeName.charAt(0).toUpperCase() || "S";
+    const items = assets.data?.items ?? [];
 
     return (
-        <main className="relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground">
-            <FloatingShapes />
-            <header className="relative z-10 overflow-hidden border-b border-border bg-brand-peach/65 px-4 pt-6 pb-10 sm:px-8 sm:pt-8 sm:pb-12">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,var(--muted)_0%,transparent_70%)]" />
-                <div className="relative mx-auto max-w-[1008px]">
-                    <Link to="/marketplace" className="mb-6 inline-flex items-center gap-2 rounded-sm text-xs font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                        <ArrowLeft aria-hidden="true" className="size-3.5" />Back to marketplace
+        <main className="min-h-[calc(100dvh-73px)]">
+            <header className="catalog-hero">
+                <div className="catalog-content pt-5 pb-8 sm:pt-7 sm:pb-10">
+                    <Link to="/marketplace" className="home-focus mb-5 inline-flex items-center gap-2 text-sm font-medium hover:underline">
+                        <ArrowLeft size={16} />Back to marketplace
                     </Link>
                     {!validId ? (
                         <p role="alert" className="py-8 text-sm text-muted-foreground">Invalid store.</p>
                     ) : isLoading ? (
-                        <div role="status" className="space-y-6">
+                        <div role="status" className="h-32 rounded-2xl bg-white/50 motion-safe:animate-pulse">
                             <p className="sr-only">Loading store…</p>
-                            <div aria-hidden="true" className="h-40 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none sm:h-56" />
-                            <div aria-hidden="true" className="h-20 w-2/3 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
                         </div>
                     ) : !store ? (
-                        <div role="alert" className="rounded-xl border border-border bg-white px-6 py-12 text-center">
+                        <div role="alert" className="glass-surface rounded-2xl border px-6 py-12 text-center">
                             <h1 className="text-xl font-semibold tracking-tight">{notFound ? "Store not found" : "Store unavailable"}</h1>
                             <p className="mt-2 text-sm text-muted-foreground">{notFound ? "This storefront is no longer available." : "We couldn’t load this store. Try again in a moment."}</p>
-                            {!notFound && <Button variant="outline" className="mt-4 h-11" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>}
+                            {!notFound && <Button variant="outline" className="mt-4 h-11 rounded-full" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>}
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-2xl border border-border bg-background">
-                            <div className="h-40 overflow-hidden bg-muted sm:h-56 lg:h-64">
-                                <ImageWithFallback src={store.bannerUrl} alt={`${store.storeName} banner`} className="h-full w-full object-cover"
-                                    fallback={<div aria-hidden="true" className="size-full bg-brand-lavender/45" />}
-                                />
-                            </div>
-                            <div className="relative -mt-16 px-5 pb-6 sm:-mt-20 sm:px-8 sm:pb-8">
-                                <Avatar className="size-32 border-[6px] border-background bg-background sm:size-40">
-                                    {store.logoUrl && <AvatarImage src={store.logoUrl} alt={store.storeName} />}
-                                    <AvatarFallback className="bg-secondary text-4xl font-medium text-brand-link">{initial}</AvatarFallback>
+                        <>
+                            <ImageWithFallback src={store.bannerUrl} alt={`${store.storeName} banner`}
+                                className="store-banner h-36 w-full rounded-2xl object-cover sm:h-48 lg:h-56" fallback={null} />
+                            <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-6">
+                                <Avatar className="size-20 border-4 border-white bg-white shadow-md sm:size-28 lg:size-32 [.store-banner+div_&]:-mt-10 [.store-banner+div_&]:ml-4 sm:[.store-banner+div_&]:-mt-12 sm:[.store-banner+div_&]:ml-6">
+                                    {store.logoUrl && <AvatarImage src={store.logoUrl} alt="" />}
+                                    <AvatarFallback className="bg-muted text-4xl font-bold text-brand-link">{store.storeName.charAt(0).toUpperCase() || "S"}</AvatarFallback>
                                 </Avatar>
-                                <div className="mt-5 min-w-0">
-                                    <h1 className="break-words text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">{store.storeName}</h1>
-                                    {store.description && <p className="mt-3 max-w-2xl whitespace-pre-line break-words text-sm leading-7 text-muted-foreground">{store.description}</p>}
+                                <div className="min-w-0 flex-1 self-center [overflow-wrap:anywhere] max-sm:w-full sm:[.store-banner+div_&]:pt-5">
+                                    <h1 className="text-4xl font-bold tracking-[-0.04em] lg:text-5xl">{store.storeName}</h1>
+                                    {store.description && <p className="mt-3 max-w-3xl text-base leading-7 whitespace-pre-line text-muted-foreground">{store.description}</p>}
                                 </div>
                             </div>
-                        </div>
+                        </>
                     )}
                 </div>
             </header>
-
             {validId && store && (
-                <section aria-labelledby="store-assets-heading" className="relative z-10 mx-auto max-w-[1104px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
-                    <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
-                        <div>
-                            <h2 id="store-assets-heading" className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">Creative assets</h2>
-                            <p className="mt-2 text-sm text-muted-foreground">Discover something for your next project.</p>
+                <section aria-label="Store assets">
+                    {assets.isLoading ? (
+                        <div role="status" className="catalog-content market-grid py-8">
+                            <p className="sr-only">Loading store assets…</p>
+                            {[0, 1, 2, 3].map((index) => <div key={index} className="aspect-[10/7] rounded-2xl bg-muted motion-safe:animate-pulse" />)}
                         </div>
-                        {!assetsLoading && !assetsError && <span className="text-xs text-muted-foreground">{items.length} {items.length === 1 ? "asset" : "assets"}</span>}
-                    </div>
-
-                    {assetsError ? (
-                        <div role="alert" className="rounded-xl border border-border bg-white p-8 text-center">
-                            <p className="text-sm text-muted-foreground">We couldn’t load these assets. Please try again.</p>
-                            <Button type="button" variant="outline" onClick={() => { void refetchAssets(); }} className="mt-4">Try again</Button>
+                    ) : assets.isError && !assets.data ? (
+                        <div className="catalog-content py-8">
+                            <div role="alert" className="market-message">
+                                <p>We couldn’t load these assets. Please try again.</p>
+                                <Button disabled={assets.isFetching} onClick={() => void assets.refetch()}>Try again</Button>
+                            </div>
                         </div>
-                    ) : !assetsLoading && items.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-brand-lavender bg-white/70 px-6 py-14 text-center">
-                            <Layers aria-hidden="true" className="mx-auto mb-4 size-8 stroke-1 text-ring" />
-                            <h3 className="text-lg font-medium tracking-tight">New creations are on their way</h3>
-                            <p className="mt-2 text-sm leading-6 text-muted-foreground">This store has no listings yet. Check back soon.</p>
-                            <Link to="/marketplace" className="mt-6 inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">Explore the marketplace<ArrowUpRight aria-hidden="true" className="size-3.5" /></Link>
+                    ) : !items.length ? (
+                        <div className="catalog-content py-8">
+                            <div className="market-message">
+                                <Layers className="mx-auto mb-4 size-8 text-primary" aria-hidden="true" />
+                                <h2>New creations are on their way</h2>
+                                <p className="mt-2 text-sm">This store has no listings yet. Check back soon.</p>
+                                <Link to="/marketplace" className="home-focus mt-6 inline-flex items-center gap-2 font-medium text-brand-link hover:underline">Explore the marketplace<ArrowUpRight size={16} /></Link>
+                            </div>
                         </div>
-                    ) : (
-                        <div aria-busy={assetsLoading} className="grid gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5">
-                            {assetsLoading ? (
-                                <>
-                                    <p role="status" className="sr-only">Loading store assets…</p>
-                                    {[0, 1, 2, 3].map((index) => (
-                                        <div key={index} aria-hidden="true" className="overflow-hidden rounded-xl border border-border bg-white">
-                                            <div className="aspect-[4/3] animate-pulse bg-muted motion-reduce:animate-none" />
-                                            <div className="space-y-3 p-4"><div className="h-3 w-3/4 rounded bg-muted" /><div className="h-2 w-1/2 rounded bg-muted" /></div>
-                                        </div>
-                                    ))}
-                                </>
-                            ) : items.map((asset) => (
-                                <div key={asset.id} className="min-w-0"><AssetCard asset={asset} variant="compact" catalog useCategoryIcon /></div>
-                            ))}
-                        </div>
-                    )}
+                    ) : <StoreCollection key={sellerId} items={items} />}
                 </section>
             )}
         </main>
+    );
+}
+
+function StoreCollection({ items }: { items: BrowseAssetItem[] }) {
+    const [query, setQuery] = useState("");
+    const [category, setCategory] = useState<AssetCategory | "ALL">("ALL");
+    const [list, setList] = useState(false);
+    const categories = CATEGORIES.filter(({ value }) => items.some((item) => item.category === value));
+    const selected = categories.some(({ value }) => value === category) ? category : "ALL";
+    const term = query.trim().toLowerCase();
+    const matches = items.filter((item) => (selected === "ALL" || item.category === selected) && item.title.toLowerCase().includes(term));
+
+    return (
+        <>
+            {categories.length > 1 && (
+                <CollectionFilters<AssetCategory | "ALL"> label="Asset categories" selected={selected} onSelect={setCategory}
+                    options={[{ value: "ALL", label: "All assets", icon: Shapes }, ...categories]} />
+            )}
+            <div className="catalog-content pt-5 pb-14 sm:pt-7">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+                        Assets <span role="status" className="ml-1 text-base font-medium text-muted-foreground">({matches.length})</span>
+                    </h2>
+                    <div className="order-last w-full sm:order-none sm:ml-auto sm:max-w-sm sm:flex-1">
+                        <CollectionSearch label="Search this store" value={query} onChange={setQuery} />
+                    </div>
+                    <ViewSwitch list={list} onChange={setList} />
+                </div>
+                {!matches.length ? (
+                    <NoMatches onClear={() => { setQuery(""); setCategory("ALL"); }} />
+                ) : (
+                    <div className={list ? "grid min-w-0 gap-3" : "market-grid"}>
+                        {matches.map((asset) => <AssetCard key={asset.id} asset={asset} variant={list ? "list" : "marketplace"} />)}
+                    </div>
+                )}
+            </div>
+        </>
     );
 }

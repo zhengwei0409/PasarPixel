@@ -1,3 +1,4 @@
+import type { PaymentStatus, Prisma } from "@prisma/client";
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { convert } from "../lib/currency";
@@ -84,41 +85,75 @@ export async function getDashboard(req: Request, res: Response) {
     });
 }
 
-// GET /seller/orders — latest asset purchases belonging to this seller only.
+const ORDER_PAGE_SIZE = 10;
+const paymentStatuses: PaymentStatus[] = ["COMPLETED", "PENDING", "FAILED", "REFUNDED"];
+
+// GET /seller/orders — page by checkout so an order never spans pages.
 export async function getRecentOrders(req: Request, res: Response) {
-    const items = await prisma.orderItem.findMany({
-        where: { asset: { sellerId: req.user!.userId } },
-        orderBy: [{ order: { createdAt: "desc" } }, { id: "desc" }],
-        take: 10,
-        select: {
-            id: true,
-            orderId: true,
-            licenseType: true,
-            price: true,
-            priceLamports: true,
-            commissionLamports: true,
-            asset: { select: { title: true } },
-            order: { select: {
-                createdAt: true,
-                currency: true,
-                paymentStatus: true,
-                paymentMethod: true,
+    const { page: pageParam = "1", search = "", status } = req.query;
+    const requestedPage = Number(pageParam);
+    const paymentStatus = paymentStatuses.find((value) => value === status);
+    if (typeof pageParam !== "string" || !/^\d+$/.test(pageParam) || requestedPage < 1 || requestedPage > 1_000_000
+        || typeof search !== "string" || search.length > 200
+        || (status !== undefined && !paymentStatus)) {
+        res.status(400).json({ error: "Invalid seller order filters" });
+        return;
+    }
+
+    // Apply the same scope to the count, parent orders and returned lines.
+    // Other sellers' products in a shared checkout must never match or appear.
+    const lines: Prisma.OrderItemWhereInput = { asset: { sellerId: req.user!.userId } };
+    const term = search.trim();
+    if (term) {
+        const text = { contains: term.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" } as const;
+        const orderId = Number(term.match(/^(?:order\s*)?#?(\d+)$/i)?.[1]);
+        lines.OR = [
+            { asset: { title: text } },
+            { order: { buyer: { name: text } } },
+            ...(orderId > 0 && orderId <= 2_147_483_647 ? [{ orderId }] : []),
+        ];
+    }
+    const where: Prisma.OrderWhereInput = {
+        orderItems: { some: lines },
+        ...(paymentStatus && { paymentStatus }),
+    };
+    const { orders, page, total } = await prisma.$transaction(async (tx) => {
+        const total = await tx.order.count({ where });
+        const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / ORDER_PAGE_SIZE)));
+        const orders = await tx.order.findMany({
+            where,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            skip: (page - 1) * ORDER_PAGE_SIZE,
+            take: ORDER_PAGE_SIZE,
+            select: {
+                id: true, createdAt: true, currency: true, paymentStatus: true, paymentMethod: true,
                 buyer: { select: { name: true } },
-            } },
-        },
-    });
-    res.json({ items: items.map((item) => ({
+                orderItems: {
+                    where: lines,
+                    orderBy: { id: "desc" },
+                    select: {
+                        id: true, licenseType: true, price: true, priceLamports: true, commissionLamports: true,
+                        asset: { select: { title: true } },
+                    },
+                },
+            },
+        });
+        return { orders, page, total };
+    }, { isolationLevel: "RepeatableRead" });
+
+    const items = orders.flatMap((order) => order.orderItems.map((item) => ({
         id: item.id,
-        orderId: item.orderId,
+        orderId: order.id,
         product: item.asset.title,
-        buyerName: item.order.buyer.name,
+        buyerName: order.buyer.name,
         licenseType: item.licenseType,
         amount: String(item.price),
         priceLamports: item.priceLamports,
         commissionLamports: item.commissionLamports,
-        paymentMethod: item.order.paymentMethod,
-        currency: item.order.currency,
-        paymentStatus: item.order.paymentStatus,
-        createdAt: item.order.createdAt,
-    })) });
+        paymentMethod: order.paymentMethod,
+        currency: order.currency,
+        paymentStatus: order.paymentStatus,
+        createdAt: order.createdAt,
+    })));
+    res.set("Cache-Control", "no-store").json({ items, page, pageSize: ORDER_PAGE_SIZE, total });
 }

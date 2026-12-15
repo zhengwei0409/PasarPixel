@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, List, Search, Shapes, X } from "lucide-react";
+import { ArrowRight, Search, Shapes, X } from "lucide-react";
 import { useQueries } from "@tanstack/react-query";
 import { browseAssetOptions } from "@/hooks/useAsset";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { CATEGORIES } from "@/lib/catalogCategories";
 import { categoryParams, groupsFor, readFilters } from "@/lib/marketplaceFilters";
 import FilterDrawer from "@/components/marketplace/FilterDrawer";
+import Pagination from "@/components/ui/Pagination";
+import { ViewSwitch } from "@/components/marketplace/CollectionControls";
 import CatalogSearch from "@/components/marketplace/CatalogSearch";
 import AssetCard from "@/components/marketplace/AssetCard";
 import AudioAssetRow from "@/components/marketplace/AudioAssetRow";
@@ -153,10 +155,7 @@ export default function MarketplacePage() {
                             </SelectContent>
                         </Select>
                     </div>
-                    <div role="group" aria-label="Display results" className="flex rounded-full border bg-white p-0.5">
-                        <button type="button" className="market-view home-focus" aria-label="Grid view" aria-pressed={!list} onClick={() => change("view", "")}><LayoutGrid size={18} /></button>
-                        <button type="button" className="market-view home-focus" aria-label="List view" aria-pressed={list} onClick={() => change("view", "list")}><List size={19} /></button>
-                    </div>
+                    <ViewSwitch list={list} onChange={(next) => change("view", next ? "list" : "")} />
                 </div>
                 {active.length > 0 && (
                     <div role="group" aria-label="Active filters" className="mb-6 flex flex-wrap items-center gap-2">
@@ -234,24 +233,5 @@ export default function MarketplacePage() {
                 )}
             </section>
         </main>
-    );
-}
-
-function Pagination({ title, total, page, pageSize, setPage }: {
-    title: string; total: number; page: number; pageSize: number; setPage: (number: number) => void;
-}) {
-    const totalPages = Math.ceil(total / pageSize);
-    if (totalPages <= 1 && page === 1) return null;
-    const pageNumbers = Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
-        .filter((number) => number >= 1 && number <= totalPages).sort((a, b) => a - b);
-    return (
-        <nav aria-label={`${title} pagination`} className="market-pagination">
-            <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(Math.min(page - 1, totalPages))}><ChevronLeft size={18} /></button>
-            {pageNumbers.map((number, index) => <span key={number} className="flex items-center gap-1">
-                {index > 0 && number - pageNumbers[index - 1] > 1 && <span aria-hidden="true">…</span>}
-                <button type="button" aria-label={`Page ${number}`} aria-current={number === page ? "page" : undefined} onClick={() => setPage(number)}>{number}</button>
-            </span>)}
-            <button type="button" aria-label="Next page" disabled={page >= totalPages} onClick={() => setPage(page + 1)}><ChevronRight size={18} /></button>
-        </nav>
     );
 }

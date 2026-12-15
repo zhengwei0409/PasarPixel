@@ -1,6 +1,7 @@
 import apiClient from "../lib/apiClient";
 import type {
     SellerDashboard,
+    SellerOrderFilters,
     SellerRecentOrdersResponse,
     SellerStripeStatus,
 } from "../types/seller";
@@ -20,7 +21,7 @@ export async function startSellerStripeOnboarding(): Promise<string> {
     return data.url;
 }
 
-export async function getSellerRecentOrders(): Promise<SellerRecentOrdersResponse> {
-    const res = await apiClient.get<SellerRecentOrdersResponse>("/seller/orders");
+export async function getSellerRecentOrders(params: SellerOrderFilters, signal?: AbortSignal): Promise<SellerRecentOrdersResponse> {
+    const res = await apiClient.get<SellerRecentOrdersResponse>("/seller/orders", { params, signal });
     return res.data;
 }
