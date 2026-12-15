@@ -1,4 +1,6 @@
 .site-navbar-theme {
+    --glass-opacity: 74%;
+    --glass-blur: 20px;
     --nav-control-size: var(--text-base);
     --nav-control-leading: var(--text-base--line-height);
     --nav-surface: var(--home-canvas);
@@ -14,6 +16,16 @@
     --nav-tint: var(--home-tint);
     --nav-switcher: var(--home-lavender);
     --nav-unread: color-mix(in srgb, var(--home-tint) 60%, var(--home-canvas));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-navbar-theme {
+        transition: background-color .2s, box-shadow .2s, border-color .2s;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-navbar-theme.glass-surface { background-color: var(--nav-surface); }
 }
 
 .nav-control-text {

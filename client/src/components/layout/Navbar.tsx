@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { Link, NavLink, useLocation, useMatch } from 'react-router-dom';
 import { Collapsible } from 'radix-ui';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,9 +12,21 @@ import CurrencySwitcher from './CurrencySwitcher';
 import logo from '@/assets/pasarpixel-logo.jpeg';
 import './Navbar.css';
 
+function subscribeToScroll(onScroll: () => void) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+}
+
+const isScrolled = () => window.scrollY > 0;
+
 export default function Navbar() {
+    const scrolled = useSyncExternalStore(subscribeToScroll, isScrolled);
     const { user, logout } = useAuth();
     const location = useLocation();
+    const isMarketplace = useMatch('/marketplace');
+    const sellerDashboard = location.pathname === '/dashboard' && user?.roles.includes('SELLER') && !user.roles.includes('ADMIN');
+    const catalogLayout = location.pathname === '/' || !!isMarketplace || !!sellerDashboard;
+    const contentClass = catalogLayout ? 'catalog-content' : 'home-content';
     const [menuLocation, setMenuLocation] = useState<string | null>(null);
     const menuTriggerRef = useRef<HTMLButtonElement>(null);
     const menuOpen = menuLocation === location.key;
@@ -37,9 +49,12 @@ export default function Navbar() {
             onOpenChange={(open) => setMenuLocation(open ? location.key : null)}
         >
             <header
-                className="site-navbar-theme sticky top-0 z-40 border-b border-[var(--nav-line)] bg-[var(--nav-surface)] text-[var(--nav-ink)]"
+                className={cn(
+                    'site-navbar-theme sticky top-0 z-40 border-b text-[var(--nav-ink)]',
+                    scrolled ? 'glass-surface' : 'border-[var(--nav-line)] bg-[var(--nav-surface)]',
+                )}
             >
-                <div className="home-content flex h-18 items-center justify-between gap-4">
+                <div className={cn(contentClass, 'flex h-18 items-center justify-between gap-4')}>
                     <div className="flex min-w-0 items-center gap-10">
                         <Link to="/" aria-label="PasarPixel home" className="group flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus)]">
                             <svg
@@ -81,7 +96,7 @@ export default function Navbar() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-                        <div className="hidden sm:block"><CurrencySwitcher /></div>
+                        <div className="hidden sm:block"><CurrencySwitcher compact={catalogLayout} /></div>
                         <div aria-hidden="true" className="mx-1 hidden h-5 w-px bg-[var(--nav-line)] sm:block" />
                         {user ? (
                             <>
@@ -127,7 +142,7 @@ export default function Navbar() {
                         }
                     }}
                 >
-                    <nav aria-label="Mobile navigation" className="home-content space-y-1 py-4">
+                    <nav aria-label="Mobile navigation" className={cn(contentClass, 'space-y-1 py-4')}>
                         {[...links, ...(isBuyer ? [{ to: '/cart', label: 'Shopping cart' }] : [])].map(({ to, label }) => (
                             <NavLink key={to} to={to} aria-label={to === '/cart' ? cartLabel : undefined} onClick={() => setMenuLocation(null)} className={({ isActive }) => cn(
                                 'nav-control-text flex items-center justify-between rounded-lg px-3 py-3 transition-colors hover:bg-[var(--nav-hover)] focus-visible:outline-2 focus-visible:outline-[var(--nav-focus)] motion-reduce:transition-none',

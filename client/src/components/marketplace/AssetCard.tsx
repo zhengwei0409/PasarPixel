@@ -7,6 +7,7 @@ import { AiBadge } from "@/components/marketplace/AiBadge";
 import StarRating from "@/components/marketplace/StarRating";
 import type { BrowseAssetItem, Currency } from "@/types/asset";
 import { formatPrice, formatSol } from "@/lib/price";
+import { cardThumbnailUrl } from "@/lib/assetThumbnail";
 import { shopDisplay } from "@/lib/store";
 import { useCurrencyStore } from "@/stores/currencyStore";
 
@@ -19,7 +20,7 @@ const CATEGORIES = {
     ANIMATION: { label: "Animation", icon: Layers, palette: "bg-[var(--home-coral)] text-[var(--home-ink)]" },
 } satisfies Record<BrowseAssetItem["category"], { label: string; icon: typeof Box; palette: string }>;
 
-type CardVariant = "default" | "featured" | "compact" | "showcase";
+type CardVariant = "default" | "featured" | "compact" | "marketplace" | "list" | "home";
 
 function startingPriceLabel(asset: BrowseAssetItem, displayCurrency: Currency): string {
     if (asset.listingType === "BLOCKCHAIN") {
@@ -34,15 +35,6 @@ function startingPriceLabel(asset: BrowseAssetItem, displayCurrency: Currency): 
     return `from ${formatPrice(min, asset.currency, displayCurrency)}`;
 }
 
-// Use a static file or thumbnail. Playable media belongs on the listing.
-function cardThumbnailUrl(asset: BrowseAssetItem): string | null {
-    const image = asset.files.find((file) => file.fileType.startsWith("image/"));
-    if (image) return image.previewUrl || image.fileUrl || null;
-
-    const font = asset.files.find((file) => file.fileType.startsWith("font/") && file.previewUrl);
-    return font?.previewUrl ?? null;
-}
-
 function AssetPreview({ asset, src, variant, catalog, categoryOnly }: {
     asset: BrowseAssetItem;
     src: string | null;
@@ -52,42 +44,45 @@ function AssetPreview({ asset, src, variant, catalog, categoryOnly }: {
 }) {
     const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
     const { icon: CategoryIcon, label, palette } = CATEGORIES[asset.category];
+    const market = variant === "marketplace" || variant === "list";
     let message = "Loading preview…";
-    if (categoryOnly || !src) message = categoryOnly ? label : "No image preview";
+    if (categoryOnly || !src) message = categoryOnly || variant === "home" || market ? label : "No image preview";
     else if (status === "failed") message = "Preview unavailable";
 
     return (
         <div className={cn(
             "relative w-full shrink-0 overflow-hidden",
             !catalog && "bg-muted text-muted-foreground",
-            catalog && variant !== "showcase" && palette,
-            variant === "showcase" && "bg-[var(--home-coral)] text-[var(--home-ink)]",
+            catalog && palette,
+            (variant === "home" || market) && "aspect-[10/7] rounded-xl sm:rounded-2xl",
+            market && status !== "loaded" && "bg-linear-to-br from-brand-peach via-muted to-brand-lavender/70 text-brand-link",
+            variant === "list" && "w-24 sm:w-44",
             variant === "default" && "aspect-square",
             variant === "compact" && "aspect-[4/3]",
-            (variant === "featured" || variant === "showcase") && "aspect-[16/9]",
+            variant === "featured" && "aspect-[16/9]",
         )}>
             {status !== "loaded" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-3 text-center">
-                    <CategoryIcon className={variant === "showcase" ? "size-20" : "size-12"} strokeWidth={1.5} aria-hidden="true" />
-                    <span className={cn("font-medium", catalog ? "text-base" : "text-sm")}>{message}</span>
+                    <CategoryIcon className={market ? "size-7 sm:size-10" : "size-12"} strokeWidth={1.5} aria-hidden="true" />
+                    <span className={cn("font-medium", catalog && !market ? "text-base" : "text-sm", variant === "list" && "sr-only")}>{message}</span>
                 </div>
             )}
             {src && status !== "failed" && (
                 <img
                     src={src}
                     alt=""
-                    loading={variant === "showcase" ? "eager" : "lazy"}
+                    loading="lazy"
                     onLoad={() => setStatus("loaded")}
                     onError={() => setStatus("failed")}
                     className={cn(
                         "absolute inset-0 size-full",
                         variant === "default" ? "object-contain" : "object-cover",
-                        !catalog && "transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none",
+                        (!catalog || variant === "home" || market) && "motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105",
                         status !== "loaded" && "opacity-0",
                     )}
                 />
             )}
-            {asset.isAiGenerated && <AiBadge className="absolute start-2 top-2" />}
+            {asset.isAiGenerated && variant !== "list" && <AiBadge className="absolute start-2 top-2" />}
         </div>
     );
 }
@@ -98,8 +93,9 @@ export default function AssetCard({ asset, variant = "default", catalog = false,
     catalog?: boolean;
     useCategoryIcon?: boolean;
 }) {
-    const usesCatalogStyle = catalog || variant === "showcase";
-    const isCatalogCompact = usesCatalogStyle && variant === "compact";
+    const isMarketplace = variant === "marketplace" || variant === "list";
+    const usesCatalogStyle = catalog || variant === "home" || isMarketplace;
+    const isCatalogCompact = catalog && variant === "compact";
     const categoryOnly = useCategoryIcon && (asset.category === "FONT" || asset.category === "SOUND_EFFECT");
     const thumbnailUrl = categoryOnly ? null : cardThumbnailUrl(asset);
     const displayCurrency = useCurrencyStore((s) => s.displayCurrency);
@@ -115,6 +111,8 @@ export default function AssetCard({ asset, variant = "default", catalog = false,
                     ? "home-focus rounded-2xl border-[var(--home-line)] bg-white text-[var(--home-ink)] hover:border-[var(--home-accent)]"
                     : "hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                 isCatalogCompact && "flex w-full flex-col",
+                (variant === "home" || isMarketplace) && "w-full border-0 bg-transparent motion-safe:transition-transform motion-safe:hover:-translate-y-1",
+                variant === "list" && "flex items-center gap-3 p-2 hover:bg-white sm:gap-6 sm:p-3",
                 !usesCatalogStyle && variant !== "default" && "rounded-xl border-border bg-white text-foreground hover:border-brand-lavender",
             )}
         >
@@ -126,23 +124,40 @@ export default function AssetCard({ asset, variant = "default", catalog = false,
                 catalog={usesCatalogStyle}
                 categoryOnly={categoryOnly}
             />
-            {usesCatalogStyle ? (
+            {variant === "home" || isMarketplace ? (
+                <div className="@container min-w-0 flex-1">
+                    <div className={cn("grid grid-cols-[minmax(0,1fr)] items-baseline gap-x-2 px-1 @min-[16rem]:grid-cols-[minmax(0,1fr)_auto]", variant !== "list" && "mt-2")}>
+                        <h3 className="truncate font-bold tracking-tight @min-[16rem]:text-lg">{asset.title}</h3>
+                        <p className="row-start-3 text-sm font-bold tabular-nums @min-[16rem]:col-start-2 @min-[16rem]:row-start-1 @min-[16rem]:text-base">{startingPriceLabel(asset, displayCurrency)}</p>
+                        <div className="col-span-full mt-0.5 flex min-w-0 items-center justify-between gap-2 text-sm text-muted-foreground @min-[16rem]:text-base">
+                            <p className="truncate">by {shop.name}</p>
+                            {isMarketplace && asset.reviewCount > 0 && (
+                                <span className="inline-flex shrink-0 items-center gap-1 text-sm" aria-label={`${asset.averageRating.toFixed(1)} out of 5 stars`}>
+                                    <Star className="size-3.5 fill-primary text-primary" aria-hidden="true" />
+                                    {asset.averageRating.toFixed(1)}
+                                </span>
+                            )}
+                        </div>
+                        {variant === "list" && asset.isAiGenerated && <AiBadge className="col-span-full mt-1 justify-self-start" />}
+                    </div>
+                </div>
+            ) : usesCatalogStyle ? (
                 <div className={cn(
-                    "flex gap-y-2 px-4 py-3.5 sm:px-5",
+                    "flex gap-y-2 px-4 py-3.5 text-base leading-6 sm:px-5",
                     isCatalogCompact ? "flex-1 flex-col" : "flex-wrap items-start justify-between gap-x-4",
                 )}>
                     <div className={cn("min-w-0 space-y-1", !isCatalogCompact && "flex-1 basis-28")}>
                         <h3 className="line-clamp-2 text-lg leading-6 font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">{asset.title}</h3>
-                        <p className="line-clamp-2 text-base leading-6 text-[var(--home-muted)] [overflow-wrap:anywhere]">By {shop.name}</p>
+                        <p className="line-clamp-2 text-[var(--home-muted)] [overflow-wrap:anywhere]">By {shop.name}</p>
                     </div>
                     <div className={cn(
-                        "text-base leading-6 text-[var(--home-muted)]",
+                        "text-[var(--home-muted)]",
                         isCatalogCompact ? "mt-auto flex flex-wrap items-baseline gap-x-2" : "space-y-1 text-right",
                     )}>
                         <p className="font-semibold tabular-nums text-[var(--home-ink)]">{startingPriceLabel(asset, displayCurrency)}</p>
                         {asset.listingType === "BLOCKCHAIN" && <p>Solana</p>}
                     </div>
-                    <div className={cn("flex items-center justify-between gap-3 text-base leading-6 text-[var(--home-muted)]", !isCatalogCompact && "basis-full")}>
+                    <div className={cn("flex items-center justify-between gap-3 text-[var(--home-muted)]", !isCatalogCompact && "basis-full")}>
                         <span>{CATEGORIES[asset.category].label}</span>
                         {asset.reviewCount > 0 && (
                             <span className="inline-flex items-center gap-1" aria-label={`${asset.averageRating.toFixed(1)} out of 5 stars`}>

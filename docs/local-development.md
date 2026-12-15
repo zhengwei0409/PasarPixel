@@ -68,6 +68,27 @@ docker compose -f infra/docker/docker-compose.yml logs -f auth-service
 
 Database migrations run when services start. The local development setup also seeds auth-service and main-api; it does not import data from EC2 or another developer's machine.
 
+### Marketplace returns 502 after removing withdrawals
+
+If main-api logs report `P3009` for `20261113000400_remove_withdrawals`, check whether the old withdrawal tables contain records. That migration intentionally refuses to delete existing withdrawal data, which prevents the API from starting.
+
+For this specific failed migration, preserve both retired tables and their enum in the `withdrawal_archive` schema using the recovery script below. It keeps their records, indexes, and relationships. The transaction rolls back if any step fails. Run these commands in order, and stop if any command fails:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml stop main-api
+docker compose -f infra/docker/docker-compose.yml exec -T postgres psql -U pasarpixel -d pasarpixel -v ON_ERROR_STOP=1 < services/main-api/prisma/recovery/archive-withdrawals.sql
+```
+
+After the archive transaction succeeds, the retired objects are absent from `public`, as the migration intended. Mark that migration applied, then start the API to apply any remaining migrations:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml run --rm --no-deps --entrypoint pnpm main-api exec prisma migrate resolve --applied 20261113000400_remove_withdrawals
+docker compose -f infra/docker/docker-compose.yml up -d main-api
+docker compose -f infra/docker/docker-compose.yml logs --tail=50 main-api
+```
+
+Run this recovery once for an affected database. Archived records remain available in `withdrawal_archive.withdrawal_requests` and `withdrawal_archive.withdrawal_transfer_attempts`.
+
 ## Run checks outside Docker
 
 Install Node.js 24 and pnpm 10.33.3 if you want to run scripts directly on your computer:

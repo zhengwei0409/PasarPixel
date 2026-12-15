@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LoaderCircle, ShoppingCart, Type } from "lucide-react";
+import { AiBadge } from "@/components/marketplace/AiBadge";
 import { useAddToCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
 import { savePendingCartItem } from "@/lib/cartIntent";
@@ -51,21 +52,22 @@ export default function FontAssetRow({ asset }: { asset: BrowseAssetItem }) {
     };
 
     return (
-        <article className="relative isolate col-span-full min-w-0 border-b border-border bg-white px-4 py-5 transition-colors hover:bg-background motion-reduce:transition-none sm:px-5 sm:py-6">
+        <article className="relative isolate min-w-0 rounded-2xl bg-white/75 px-4 py-5 transition-colors hover:bg-white motion-reduce:transition-none sm:px-5 sm:py-6">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
-                    <h3 className="min-w-0 truncate text-sm font-semibold text-foreground">
+                    <h3 className="min-w-0 truncate text-base font-bold tracking-tight text-foreground">
                         <Link to={`/assets/${asset.id}`} className={`after:absolute after:inset-0 after:content-[''] hover:underline ${FOCUS}`}>{asset.title}</Link>
                     </h3>
                     <span className="hidden text-brand-lavender sm:block" aria-hidden="true">/</span>
                     <Link to={`/stores/${asset.seller.userId}`} className={`relative z-10 min-w-0 truncate text-xs text-muted-foreground hover:underline ${FOCUS}`}>By {shop.name}</Link>
-                    <span className="text-xs font-medium text-brand-link">{priceLabel}</span>
+                    <span className="text-sm font-semibold text-foreground">{priceLabel}</span>
+                    {asset.isAiGenerated && <AiBadge />}
                 </div>
-                <button type="button" onClick={handleAddToCart} disabled={cartDisabled} aria-label={isBlockchain ? `View purchase options for ${asset.title}` : `Add ${asset.title} to cart (${licenseType.toLowerCase()} licence)`} title={isBlockchain ? "View purchase options" : `Add to cart · ${licenseType.toLowerCase()} licence`} className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted disabled:opacity-40 ${FOCUS}`}>
+                <button type="button" onClick={handleAddToCart} disabled={cartDisabled} aria-label={isBlockchain ? `View purchase options for ${asset.title}` : `Add ${asset.title} to cart (${licenseType.toLowerCase()} licence)`} title={isBlockchain ? "View purchase options" : `Add to cart · ${licenseType.toLowerCase()} licence`} className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-brand-link hover:bg-brand-lavender/60 disabled:opacity-40 ${FOCUS}`}>
                     {addToCart.isPending ? <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ShoppingCart className="size-5" aria-hidden="true" />}
                 </button>
             </div>
-            <div className="mt-3 overflow-hidden rounded-sm bg-white">
+            <div className="mt-3 overflow-hidden rounded-xl bg-white">
                 {previewUrl && failedPreviewUrl !== previewUrl ? (
                     // Match the sentence line at y=250 in the generated 1200×600
                     // specimen (fontPreview.ts), showing it without the other lines.
@@ -73,7 +75,7 @@ export default function FontAssetRow({ asset }: { asset: BrowseAssetItem }) {
                         <image href={previewUrl} width="1200" height="600" onError={() => setFailedPreviewUrl(previewUrl)} />
                     </svg>
                 ) : (
-                    <div className="flex min-h-20 items-center gap-3 text-sm text-muted-foreground sm:min-h-24">
+                    <div className="flex min-h-20 items-center justify-center gap-3 bg-linear-to-r from-brand-peach/40 to-muted text-sm text-brand-link sm:min-h-24">
                         <Type className="size-6 shrink-0" aria-hidden="true" />
                         <span>Font preview unavailable</span>
                     </div>

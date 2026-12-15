@@ -1,0 +1,103 @@
+.market-categories {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .375rem;
+    margin-inline: -.5rem;
+    padding: .75rem .5rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--home-line) transparent;
+}
+
+.market-control,
+.market-view,
+.market-pagination button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 99rem;
+    cursor: pointer;
+}
+
+.market-control {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    gap: .5rem;
+    font-size: .875rem;
+    font-weight: 600;
+    border: 1px solid var(--home-line);
+}
+
+.market-view, .market-pagination button {
+    width: 2.375rem;
+    aspect-ratio: 1;
+    color: var(--home-muted);
+}
+
+.market-control:hover,
+.market-view:hover,
+.market-pagination button:enabled:hover {
+    background: var(--muted);
+    color: var(--home-accent-text);
+}
+
+.market-view[aria-pressed="true"],
+.market-pagination button[aria-current] {
+    background: var(--primary);
+    color: white;
+}
+
+.market-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem .875rem;
+}
+
+.market-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin-block-start: 2.5rem;
+}
+
+.market-pagination button:disabled { cursor: default; opacity: .4; }
+
+.market-message {
+    padding: 3rem 1rem;
+    border: 1px dashed var(--home-line);
+    border-radius: 1rem;
+    text-align: center;
+}
+
+.market-message h2 { font-size: 1.25rem; font-weight: 650; }
+.market-message p { color: var(--muted-foreground); }
+.market-message button { margin-top: 1.25rem; height: 2.75rem; border-radius: 99rem; padding-inline: 1.5rem; }
+
+@media (width >= 56rem) {
+    .market-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.25rem; }
+}
+
+@media (width < 40rem) {
+    .market-control { padding-inline: .75rem; gap: .375rem; }
+    .market-categories { margin-inline: -1rem; }
+    .market-pagination button { width: 2rem; }
+}
+
+@media (width < 23rem) {
+    .market-control { padding-inline: .5rem; }
+    .market-view { width: 2rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .filter-drawer[data-state="open"] { animation: market-drawer .2s ease-out; }
+    .filter-drawer[data-state="closed"] { animation: market-drawer .15s ease-in reverse; }
+}
+
+@keyframes market-drawer {
+    from { transform: translateX(100%); }
+}

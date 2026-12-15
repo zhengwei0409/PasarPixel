@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LoaderCircle, Pause, Play, ShoppingCart } from "lucide-react";
 import { useAudioPreview } from "@/hooks/useAudioPreview";
+import { AiBadge } from "@/components/marketplace/AiBadge";
 import { useAddToCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
 import { savePendingCartItem } from "@/lib/cartIntent";
@@ -63,7 +64,7 @@ export default function AudioAssetRow({ asset }: { asset: BrowseAssetItem }) {
     };
 
     return (
-        <article className="relative isolate col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-border bg-white px-4 py-6 transition-colors hover:bg-background sm:gap-x-5 sm:px-5 lg:grid-cols-[auto_minmax(120px,180px)_minmax(0,1fr)_auto]">
+        <article className="relative isolate min-w-0 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-2xl bg-white/75 px-4 py-5 transition-colors hover:bg-white motion-reduce:transition-none sm:gap-x-5 sm:px-5 @min-[48rem]:grid-cols-[auto_minmax(120px,180px)_minmax(0,1fr)_auto]">
             <audio
                 hidden
                 ref={audioRef}
@@ -77,15 +78,16 @@ export default function AudioAssetRow({ asset }: { asset: BrowseAssetItem }) {
                 onDurationChange={(event) => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
                 onError={onPlaybackError}
             />
-            <button type="button" onClick={() => void togglePlayback()} disabled={!src} aria-label={`${playing ? "Pause" : "Play"} ${asset.title}`} className={`relative z-10 flex size-12 items-center justify-center rounded-full border border-border text-foreground hover:bg-muted disabled:opacity-40 ${FOCUS}`}>
+            <button type="button" onClick={() => void togglePlayback()} disabled={!src} aria-label={`${playing ? "Pause" : "Play"} ${asset.title}`} className={`relative z-10 flex size-12 items-center justify-center rounded-full bg-muted text-brand-link hover:bg-brand-lavender/60 disabled:opacity-40 ${FOCUS}`}>
                 {playing ? <Pause className="size-5 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 size-5 fill-current" aria-hidden="true" />}
             </button>
             <div className="min-w-0">
-                <Link to={`/assets/${asset.id}`} className={`block truncate after:absolute after:inset-0 after:content-[''] text-sm font-semibold text-foreground hover:underline ${FOCUS}`}>{asset.title}</Link>
+                <Link to={`/assets/${asset.id}`} className={`block truncate after:absolute after:inset-0 after:content-[''] text-base font-bold tracking-tight text-foreground hover:underline ${FOCUS}`}>{asset.title}</Link>
                 <Link to={`/stores/${asset.seller.userId}`} className={`relative z-10 mt-1 block truncate text-xs text-muted-foreground hover:underline ${FOCUS}`}>By {shop.name}</Link>
-                <p className="mt-1 text-xs text-brand-link">{priceLabel}</p>
+                <p className="mt-1 text-sm font-semibold text-foreground">{priceLabel}</p>
+                {asset.isAiGenerated && <AiBadge className="mt-1" />}
             </div>
-            <div className="col-span-full row-start-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1">
+            <div className="col-span-full row-start-2 min-w-0 @min-[48rem]:col-span-1 @min-[48rem]:col-start-3 @min-[48rem]:row-start-1">
                 <div className="relative z-10 h-14 rounded-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ring">
                     <svg viewBox="0 0 1000 60" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
                         <defs><clipPath id={clipId}><rect width={progress * 1000} height="60" /></clipPath></defs>
@@ -95,13 +97,13 @@ export default function AudioAssetRow({ asset }: { asset: BrowseAssetItem }) {
                     </svg>
                     <input type="range" min="0" max={duration || 1} step="0.01" value={Math.min(currentTime, duration || 1)} onChange={(event) => seek(Number(event.target.value))} disabled={!src || duration <= 0} aria-label={`Seek ${asset.title}`} aria-valuetext={`${timestamp(currentTime)} of ${timestamp(duration)}`} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default" />
                 </div>
-                <div className="flex justify-between gap-3 text-[10px] text-muted-foreground">
+                <div className="flex justify-between gap-3 text-xs text-muted-foreground">
                     <span role="status">{playbackError ?? (!src ? "Preview unavailable" : waveform.isPending ? "Loading waveform…" : waveform.isError ? "Waveform unavailable · preview can still play" : "Audio preview")}</span>
                     {src && <span className="shrink-0 tabular-nums">{timestamp(currentTime)} / {timestamp(duration)}</span>}
                 </div>
             </div>
-            <div className="col-start-3 row-start-1 flex flex-col items-end gap-1 lg:col-start-4">
-                <button type="button" onClick={handleAddToCart} disabled={cartDisabled} aria-label={isBlockchain ? `View purchase options for ${asset.title}` : `Add ${asset.title} to cart (${licenseType.toLowerCase()} licence)`} title={isBlockchain ? "View purchase options" : `Add to cart · ${licenseType.toLowerCase()} licence`} className={`relative z-10 flex size-10 items-center justify-center rounded-full text-foreground hover:bg-muted disabled:opacity-40 ${FOCUS}`}>
+            <div className="col-start-3 row-start-1 flex flex-col items-end gap-1 @min-[48rem]:col-start-4">
+                <button type="button" onClick={handleAddToCart} disabled={cartDisabled} aria-label={isBlockchain ? `View purchase options for ${asset.title}` : `Add ${asset.title} to cart (${licenseType.toLowerCase()} licence)`} title={isBlockchain ? "View purchase options" : `Add to cart · ${licenseType.toLowerCase()} licence`} className={`relative z-10 flex size-10 items-center justify-center rounded-full text-brand-link hover:bg-muted disabled:opacity-40 ${FOCUS}`}>
                     {addToCart.isPending ? <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ShoppingCart className="size-5" aria-hidden="true" />}
                 </button>
             </div>
