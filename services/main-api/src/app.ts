@@ -1,3 +1,4 @@
+import { previewUrls } from "./middleware/previewUrls";
 import express from 'express';
 import { authenticate, requireRole } from './middleware/auth.middleware';
 import profileRoutes from './routes/profile.routes';
@@ -32,15 +33,15 @@ app.get("/health", (req, res) => {
 
 app.use("/profile", profileRoutes);
 app.use("/seller-applications", sellerApplicationRoutes);
-app.use("/assets", assetRoutes);
-app.use("/cart", cartRoutes);
+app.use("/assets", previewUrls, assetRoutes);
+app.use("/cart", previewUrls, cartRoutes);
 app.use("/exchange-rate", exchangeRateRoutes);
 app.use("/checkout", checkoutRoutes);
-app.use("/orders", ordersRoutes);
+app.use("/orders", previewUrls, ordersRoutes);
 app.use("/seller", sellerRoutes);
 app.use("/logs", logRoutes);
 app.use("/users", userRoutes);
-app.use("/stores", storeRoutes);
+app.use("/stores", previewUrls, storeRoutes);
 app.use("/admin", dashboardRoutes);
 app.use("/reports", reportRoutes);
 

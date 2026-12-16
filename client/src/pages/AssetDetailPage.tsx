@@ -144,8 +144,8 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
     (videoFile?.purpose === "PREVIEW" ? videoFile.fileUrl : null);
   const audioFile = asset.files.find((f) => f.fileType.startsWith("audio/"));
   // Reused source GLBs have a public preview copy; originals stay private.
-  const glbFile = asset.files.find(f => f.purpose === "PREVIEW" && /\.glb$/i.test(f.fileUrl))
-    ?? asset.files.find(f => /\.glb$/i.test(f.fileUrl) && !!f.previewUrl);
+  const glbFile = asset.files.find(f => f.purpose === "PREVIEW" && /\.glb(?:\?|$)/i.test(f.fileUrl))
+    ?? asset.files.find(f => /\.glb(?:\?|$)/i.test(f.fileUrl) && !!f.previewUrl);
   const glbPreviewSrc = glbFile?.purpose === "PREVIEW" ? glbFile.fileUrl : glbFile?.previewUrl;
   const fontFile = asset.files.find(
     (f) =>

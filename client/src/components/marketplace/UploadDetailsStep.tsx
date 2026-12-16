@@ -485,7 +485,7 @@ export default function UploadDetailsStep({
                                         />
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate text-sm font-medium">
-                                                {file.fileUrl.split("/").pop()}
+                                                {file.fileUrl.split("?")[0].split("/").pop()}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
                                                 {(file.fileSize / 1024 / 1024).toFixed(

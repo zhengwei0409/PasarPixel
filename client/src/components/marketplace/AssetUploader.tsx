@@ -141,7 +141,7 @@ function formatSize(bytes: number): string {
 }
 
 function fileNameOf(f: AssetFile): string {
-    return f.fileUrl.split("/").pop() ?? "file";
+    return f.fileUrl.split("?")[0].split("/").pop() ?? "file";
 }
 
 // Decide which slot each already-uploaded file belongs to.

@@ -354,7 +354,7 @@ function SpecificationsForm({
                             <ul className="space-y-1.5 text-sm text-muted-foreground">
                                 {originals.map((file) => (
                                     <li key={file.id} className="truncate">
-                                        {file.fileUrl.split("/").pop()}
+                                        {file.fileUrl.split("?")[0].split("/").pop()}
                                     </li>
                                 ))}
                             </ul>
