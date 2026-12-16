@@ -210,6 +210,13 @@ export async function createCheckoutSession(req: Request, res: Response) {
     try {
         session = await stripe.checkout.sessions.create({
             mode: "payment",
+            // Match the storefront on hosted Checkout without replacing the seller's name or logo.
+            branding_settings: {
+                background_color: "#fffaf5",
+                button_color: "#8028f5",
+                border_style: "pill",
+                font_family: "inter",
+            },
             line_items: lineItems,
             success_url: `${clientUrl}/checkout/success?orderId=${order.id}`,
             cancel_url: `${clientUrl}/cart`,

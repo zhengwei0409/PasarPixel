@@ -83,23 +83,23 @@ export default function TwoFactorSection() {
     return (
         <section
             aria-labelledby="security-heading"
-            className="rounded-xl border border-border bg-white p-6 shadow-[0_2px_4px_-3px_rgba(37,40,35,0.15)] sm:p-9"
+            className="rounded-3xl border bg-white p-5 shadow-xs sm:p-8"
         >
-            <div className="flex items-start gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-brand-link">
-                    <ShieldCheck className="size-5" aria-hidden="true" />
+            <div className="flex items-start gap-3 sm:gap-4">
+                <div className="grid size-11 shrink-0 place-items-center rounded-2xl sm:size-13 bg-muted text-brand-link">
+                    <ShieldCheck className="size-6" aria-hidden="true" />
                 </div>
                 <div>
-                    <p className="mb-2 text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+                    <p className="mb-1 text-xs font-semibold tracking-widest text-brand-link uppercase">
                         Security
                     </p>
                     <h2
                         id="security-heading"
-                        className="text-xl font-semibold tracking-[-0.03em]"
+                        className="text-xl font-bold tracking-tight sm:text-2xl"
                     >
                         Two-factor authentication
                     </h2>
-                    <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+                    <p className="mt-2 max-w-2xl leading-6 text-muted-foreground">
                         Add an extra layer of protection with a code from your
                         authenticator app when you sign in.
                     </p>
@@ -128,7 +128,7 @@ export default function TwoFactorSection() {
                     </p>
                     <Button
                         variant="outline"
-                        className="h-10 bg-white px-4"
+                        className="h-11 rounded-full bg-white px-5"
                         onClick={() => void refetch()}
                     >
                         Try again
@@ -138,9 +138,9 @@ export default function TwoFactorSection() {
 
             {/* ENABLED: offer to disable */}
             {!isLoading && !isError && status?.enabled && stage === "idle" && (
-                <div className="mt-8 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-6 flex flex-col gap-5 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-brand-link">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-800">
                             <Check className="size-3.5" aria-hidden="true" />{" "}
                             2FA is enabled
                         </span>
@@ -151,7 +151,7 @@ export default function TwoFactorSection() {
                     </div>
                     <Button
                         variant="outline"
-                        className="h-11 self-start bg-white px-5 sm:self-center"
+                        className="h-12 rounded-full text-base font-semibold self-start bg-white px-5 sm:self-center"
                         onClick={() => {
                             disable.reset();
                             setConfirmDisable(true);
@@ -168,9 +168,9 @@ export default function TwoFactorSection() {
                 status &&
                 !status.enabled &&
                 stage === "idle" && (
-                    <div className="mt-8 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-6 flex flex-col gap-5 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm font-semibold text-brand-link">
                                 <span
                                     className="size-1.5 rounded-full bg-muted-foreground"
                                     aria-hidden="true"
@@ -183,7 +183,7 @@ export default function TwoFactorSection() {
                             </p>
                         </div>
                         <Button
-                            className="h-11 self-start px-5 hover:bg-primary-hover sm:self-center"
+                            className="h-12 rounded-full text-base font-semibold self-start px-5 hover:bg-primary-hover sm:self-center"
                             onClick={handleStartSetup}
                             disabled={setup.isPending}
                         >
@@ -212,7 +212,7 @@ export default function TwoFactorSection() {
                     <div className="space-y-2.5">
                         <Label
                             htmlFor="two-factor-code"
-                            className="text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase"
+                            className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase"
                         >
                             Authenticator code
                         </Label>
@@ -228,10 +228,10 @@ export default function TwoFactorSection() {
                                     setCode(e.target.value.replace(/\D/g, ""))
                                 }
                                 placeholder="123456"
-                                className="h-11 w-40 rounded-lg bg-background px-3 font-mono tracking-[0.2em] shadow-none focus-visible:ring-ring/20"
+                                className="h-12 w-40 rounded-xl bg-background px-3 font-mono tracking-[0.2em] shadow-none focus-visible:ring-ring/20"
                             />
                             <Button
-                                className="h-11 px-5 hover:bg-primary-hover"
+                                className="h-11 rounded-full px-5 hover:bg-primary-hover"
                                 onClick={handleVerify}
                                 disabled={
                                     !/^\d{6}$/.test(code) || enable.isPending
@@ -241,7 +241,7 @@ export default function TwoFactorSection() {
                             </Button>
                             <Button
                                 variant="ghost"
-                                className="h-11 px-4"
+                                className="h-11 rounded-full px-4"
                                 onClick={resetFlow}
                                 disabled={enable.isPending}
                             >

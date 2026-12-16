@@ -26,8 +26,12 @@ export default function Navbar() {
     const isMarketplace = useMatch('/marketplace');
     const sellerDashboard = location.pathname === '/dashboard' && user?.roles.includes('SELLER') && !user.roles.includes('ADMIN');
     const isStore = useMatch('/stores/:sellerId');
-    const catalogLayout = ['/', '/seller/listings', '/seller/store'].includes(location.pathname)
-        || !!isMarketplace || !!isStore || !!sellerDashboard;
+    const isAsset = useMatch('/assets/:id');
+    const isOrder = useMatch('/orders/:id?');
+    const catalogLayout = [
+        '/', '/seller/listings', '/seller/store', '/login', '/register', '/forgot-password',
+        '/cart', '/verify', '/checkout/success', '/seller-application', '/settings',
+    ].includes(location.pathname) || !!isMarketplace || !!isStore || !!isAsset || !!isOrder || !!sellerDashboard;
     const contentClass = catalogLayout ? 'catalog-content' : 'home-content';
     const [menuLocation, setMenuLocation] = useState<string | null>(null);
     const menuTriggerRef = useRef<HTMLButtonElement>(null);

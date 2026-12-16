@@ -1,26 +1,19 @@
 import { isAxiosError } from "axios";
-import { ImageWithFallback } from "@/components/ui/image-with-fallback";
-import FloatingShapes from "@/components/home/FloatingShapes";
+import OrderThumbnail from "@/components/orders/OrderThumbnail";
+import AccountHeader from "@/components/layout/AccountHeader";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Download, FileCheck2, Package, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Download, FileCheck2, Package, ShieldCheck } from "lucide-react";
 import { useOrder, useDownloadOrder, useDownloadCertificate } from "@/hooks/useOrders";
 import { Button } from "@/components/ui/button";
 import OrderStatus from "@/components/orders/OrderStatus";
 import { formatPrice, formatLamportsSol } from "@/lib/price";
-import type { OrderItem } from "@/types/order";
 
-const pageClass = "relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground";
-const linkClass = "inline-flex items-center gap-2 rounded-sm text-xs text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+const historyLink = { to: "/orders", label: "Purchase history" };
 
 function formatDateTime(iso: string): string {
     return new Date(iso).toLocaleString(undefined, {
         year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
     });
-}
-
-function thumbnailOf(item: OrderItem): string | null {
-    const file = item.asset.files.find((f) => f.fileType.startsWith("image/"));
-    return file ? (file.previewUrl ?? file.fileUrl) : null;
 }
 
 export default function OrderDetailPage() {
@@ -32,17 +25,11 @@ export default function OrderDetailPage() {
 
     if (isLoading) {
         return (
-            <main className={pageClass} aria-busy="true" aria-label="Loading order details">
-                <FloatingShapes />
-                <div className="relative z-10">
-                    <div className="mx-auto max-w-[1104px] px-5 py-14 sm:px-8 lg:px-12">
-                        <div className="h-4 w-32 animate-pulse rounded bg-muted motion-reduce:animate-none" />
-                        <div className="mt-9 h-10 w-56 animate-pulse rounded bg-muted motion-reduce:animate-none" />
-                        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-                            <div className="space-y-4">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />)}</div>
-                            <div className="h-72 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
-                        </div>
-                    </div>
+            <main aria-busy="true" aria-label="Loading order details">
+                <AccountHeader title="Order details" back={historyLink} />
+                <div className="catalog-content grid gap-6 py-6 sm:py-8 motion-safe:animate-pulse lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    <div className="h-80 rounded-3xl bg-muted/50" />
+                    <div className="h-72 rounded-3xl bg-muted/50" />
                 </div>
             </main>
         );
@@ -51,14 +38,14 @@ export default function OrderDetailPage() {
     if (!order) {
         const notFound = !Number.isSafeInteger(orderId) || orderId < 1 || (isAxiosError(error) && error.response?.status === 404);
         return (
-            <main className={`${pageClass} px-5 py-24 text-center`}>
-                <FloatingShapes />
-                <div className="relative z-10">
-                    <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full bg-secondary text-ring"><Package className="size-5" aria-hidden="true" /></div>
-                    <h1 className="text-2xl font-semibold tracking-tight">{notFound ? "Order not found" : "Order unavailable"}</h1>
-                    <p role="alert" className="mt-3 text-sm text-muted-foreground">{notFound ? "Return to your purchase history to find an order." : "We couldn’t load this order. Try again in a moment."}</p>
-                    {!notFound && <Button className="me-2 mt-6 h-10 px-5" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>}
-                    <Button asChild variant="outline" className="mt-6 h-10 gap-2 bg-white px-5"><Link to="/orders"><ArrowLeft className="size-4" aria-hidden="true" /> Purchase history</Link></Button>
+            <main>
+                <AccountHeader title={notFound ? "Order not found" : "Order unavailable"} back={historyLink} />
+                <div className="catalog-content py-6 sm:py-8">
+                    <div className="rounded-3xl border bg-white px-5 py-16 text-center">
+                        <Package className="mx-auto size-8 text-brand-link" aria-hidden="true" />
+                        <p role="alert" className="mt-3 text-muted-foreground">{notFound ? "Return to your purchase history to find an order." : "We couldn’t load this order. Try again in a moment."}</p>
+                        {!notFound && <Button className="mt-6 h-12 rounded-full px-6 text-base hover:bg-primary-hover" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>}
+                    </div>
                 </div>
             </main>
         );
@@ -68,80 +55,79 @@ export default function OrderDetailPage() {
     const itemCount = order.orderItems.length;
 
     return (
-        <main className={pageClass}>
-            <FloatingShapes />
-            <div className="relative z-10">
-                <div className="mx-auto max-w-[1104px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-                    <Link to="/orders" className={linkClass}><ArrowLeft className="size-3.5" aria-hidden="true" /> Purchase history</Link>
-                    <header className="mt-9 mb-10">
-                        <div className="flex flex-wrap items-center gap-4"><h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Order #{order.id}<span className="text-ring">.</span></h1><OrderStatus status={order.paymentStatus} /></div>
-                        <p className="mt-3 text-sm text-muted-foreground">Placed on {formatDateTime(order.createdAt)}</p>
-                    </header>
-
-                    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-                        <section aria-labelledby="order-assets-heading" className="min-w-0">
-                            <div className="mb-4 flex items-center justify-between gap-3"><h2 id="order-assets-heading" className="text-sm font-medium">Your assets</h2><span className="text-xs text-muted-foreground">{itemCount} {itemCount === 1 ? "asset" : "assets"}</span></div>
-                            <ul className="divide-y divide-border overflow-hidden rounded-xl border bg-white">
-                                {order.orderItems.map((item) => {
-                                    const thumbnail = thumbnailOf(item);
-                                    const preparingCertificate = certificate.isPending && certificate.variables?.itemId === item.id;
-                                    return (
-                                        <li key={item.id} className="p-5 sm:p-6">
-                                            <div className="flex gap-4">
-                                                <Link to={`/assets/${item.asset.id}`} aria-label={`View ${item.asset.title}`} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-ring focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:size-24">
-                                                    <ImageWithFallback src={thumbnail} alt={item.asset.title} loading="lazy" className="size-full object-cover" fallback={<Package className="size-6" aria-hidden="true" />} />
-                                                </Link>
-                                                <div className="min-w-0 flex-1">
-                                                    <Link to={`/assets/${item.asset.id}`} className="rounded-sm text-sm font-medium break-words hover:text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">{item.asset.title}</Link>
-                                                    <p className="mt-1 text-xs text-muted-foreground">by {item.asset.seller.name}</p>
-                                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                                                        <span className="rounded-md bg-secondary px-2 py-1 text-[11px] text-brand-link">{item.licenseType === "PERSONAL" ? "Personal" : "Commercial"} license</span>
-                                                        <p className="text-sm font-semibold">{order.paymentMethod === "SOL" ? formatLamportsSol(item.priceLamports) : formatPrice(item.price, order.currency)}</p>
-                                                    </div>
+        <main className="min-h-[calc(100dvh-73px)]">
+            <AccountHeader
+                title={`Order #${order.id}`}
+                badge={<OrderStatus status={order.paymentStatus} className="text-sm" />}
+                description={`Placed on ${formatDateTime(order.createdAt)}`}
+                back={historyLink}
+            />
+            <div className="catalog-content py-6 sm:py-8">
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    <section aria-labelledby="order-assets-heading" className="min-w-0">
+                        <div className="mb-4 flex items-center justify-between gap-3">
+                            <h2 id="order-assets-heading" className="text-2xl font-bold tracking-tight">Your assets</h2>
+                            <span className="text-muted-foreground">{itemCount} {itemCount === 1 ? "asset" : "assets"}</span>
+                        </div>
+                        <ul className="space-y-4">
+                            {order.orderItems.map((item) => {
+                                const preparingCertificate = certificate.isPending && certificate.variables?.itemId === item.id;
+                                return (
+                                    <li key={item.id} className="rounded-3xl border bg-white p-4 shadow-xs sm:p-6">
+                                        <div className="flex gap-4">
+                                            <Link to={`/assets/${item.asset.id}`} aria-label={`View ${item.asset.title}`} className="home-focus size-20 shrink-0 rounded-2xl sm:size-32">
+                                                <OrderThumbnail item={item} />
+                                            </Link>
+                                            <div className="min-w-0 flex-1">
+                                                <Link to={`/assets/${item.asset.id}`} className="rounded-sm text-lg font-bold tracking-tight [overflow-wrap:anywhere] sm:text-xl hover:text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">{item.asset.title}</Link>
+                                                <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">by {item.asset.seller.name}</p>
+                                                <div className="mt-3 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                                                    <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-brand-link">{item.licenseType === "PERSONAL" ? "Personal" : "Commercial"} license</span>
+                                                    <p className="text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">{order.paymentMethod === "SOL" ? formatLamportsSol(item.priceLamports) : formatPrice(item.price, order.currency)}</p>
                                                 </div>
                                             </div>
-                                            {item.licenseAssetAddress && <div className="mt-3 space-y-2 text-xs">
-                                                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                                                    <a href={`https://explorer.solana.com/address/${item.licenseAssetAddress}?cluster=devnet`} target="_blank" rel="noreferrer" className="whitespace-nowrap underline">View License NFT</a>
-                                                    <a href={`https://explorer.solana.com/address/${item.masterAssetAddress}?cluster=devnet`} target="_blank" rel="noreferrer" className="whitespace-nowrap underline">View linked Master NFT</a>
-                                                </div>
-                                                {item.accessRevokedAt && <p role="alert" className="text-red-700">Download access revoked. The NFT remains as a purchase record.</p>}
-                                            </div>}
-                                            <div className="mt-5 rounded-lg bg-background px-3.5 py-3">
-                                                <p className="text-[10px] font-medium tracking-[0.12em] text-muted-foreground">LICENSE KEY</p>
-                                                <p className="mt-1.5 font-mono text-[11px] leading-5 break-all text-brand-link">{item.licenseKey}</p>
+                                        </div>
+                                        {item.licenseAssetAddress && <div className="mt-4 space-y-2 text-sm text-brand-link">
+                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                                <a href={`https://explorer.solana.com/address/${item.licenseAssetAddress}?cluster=devnet`} target="_blank" rel="noreferrer" className="whitespace-nowrap underline">View License NFT</a>
+                                                <a href={`https://explorer.solana.com/address/${item.masterAssetAddress}?cluster=devnet`} target="_blank" rel="noreferrer" className="whitespace-nowrap underline">View linked Master NFT</a>
                                             </div>
-                                            {completed && (
-                                                <Button variant="outline" className="mt-3 h-9 gap-2 px-3 text-xs" onClick={() => certificate.mutate({ orderId, itemId: item.id, licenseKey: item.licenseKey })} disabled={certificate.isPending}>
-                                                    <FileCheck2 className="size-3.5" aria-hidden="true" /> {preparingCertificate ? "Preparing…" : "License certificate (PDF)"}
-                                                </Button>
-                                            )}
-                                            {certificate.isError && certificate.variables?.itemId === item.id && <p role="alert" className="mt-2 text-xs text-destructive">Certificate download failed. Please try again.</p>}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </section>
+                                            {item.accessRevokedAt && <p role="alert" className="text-red-700">Download access revoked. The NFT remains as a purchase record.</p>}
+                                        </div>}
+                                        <div className="mt-5 rounded-2xl bg-muted/45 px-3.5 py-3">
+                                            <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground">LICENSE KEY</p>
+                                            <p className="mt-1.5 font-mono text-sm leading-5 break-all text-brand-link">{item.licenseKey}</p>
+                                        </div>
+                                        {completed && (
+                                            <Button variant="outline" className="mt-4 min-h-11 h-auto gap-2 rounded-full bg-white px-4 py-2 font-semibold whitespace-normal text-brand-link" onClick={() => certificate.mutate({ orderId, itemId: item.id, licenseKey: item.licenseKey })} disabled={certificate.isPending}>
+                                                <FileCheck2 className="size-3.5" aria-hidden="true" /> {preparingCertificate ? "Preparing…" : "License certificate (PDF)"}
+                                            </Button>
+                                        )}
+                                        {certificate.isError && certificate.variables?.itemId === item.id && <p role="alert" className="mt-2 text-sm text-destructive">Certificate download failed. Please try again.</p>}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
 
-                        <aside aria-labelledby="order-summary-heading" className="rounded-xl border bg-white p-6 lg:sticky lg:top-24">
-                            <h2 id="order-summary-heading" className="text-sm font-medium">Order summary</h2>
-                            <dl className="mt-6 space-y-4 text-xs">
-                                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Order number</dt><dd>#{order.id}</dd></div>
-                                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Assets</dt><dd>{itemCount}</dd></div>
-                                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Currency</dt><dd>{order.paymentMethod === "SOL" ? "SOL · Devnet" : order.currency}</dd></div>
-                                <div className="flex items-baseline justify-between gap-3 border-t pt-5"><dt className="text-sm text-muted-foreground">Total</dt><dd className="text-2xl font-semibold tracking-tight">{order.paymentMethod === "SOL" ? formatLamportsSol(order.totalLamports) : formatPrice(order.totalAmount, order.currency)}</dd></div>
-                            </dl>
-                            {completed ? (
-                                <>
-                                    <Button className="mt-6 h-11 w-full gap-2 text-xs hover:bg-primary-hover" onClick={() => download.mutate(orderId)} disabled={download.isPending}><Download className="size-4" aria-hidden="true" />{download.isPending ? "Preparing download…" : "Download all assets (.zip)"}</Button>
-                                    {download.isError && <p role="alert" className="mt-3 text-xs text-destructive">Download failed. Please try again.</p>}
-                                    <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground"><ShieldCheck className="size-3.5 text-ring" aria-hidden="true" /> License certificates available per asset</p>
-                                </>
-                            ) : <p className="mt-6 rounded-lg bg-secondary p-3 text-xs leading-5 text-muted-foreground">Downloads are available for completed orders.</p>}
-                        </aside>
-                    </div>
-                    <div className="mt-10 border-t pt-6"><Link to="/marketplace" className={linkClass}>Find something for your next project <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link></div>
+                    <aside aria-labelledby="order-summary-heading" className="min-w-0 rounded-3xl border bg-white p-5 shadow-xs sm:p-6 lg:sticky lg:top-24">
+                        <h2 id="order-summary-heading" className="text-2xl font-bold tracking-tight">Order summary</h2>
+                        <dl className="mt-6 space-y-4">
+                            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Order number</dt><dd>#{order.id}</dd></div>
+                            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Assets</dt><dd>{itemCount}</dd></div>
+                            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Currency</dt><dd>{order.paymentMethod === "SOL" ? "SOL · Devnet" : order.currency}</dd></div>
+                            <div className="flex flex-wrap items-baseline justify-between gap-3 border-t pt-5"><dt className="text-lg font-semibold">Total</dt><dd className="text-2xl font-bold tracking-tight text-brand-link [overflow-wrap:anywhere]">{order.paymentMethod === "SOL" ? formatLamportsSol(order.totalLamports) : formatPrice(order.totalAmount, order.currency)}</dd></div>
+                        </dl>
+                        {completed ? (
+                            <>
+                                <Button className="mt-6 min-h-12 h-auto w-full gap-2 rounded-full py-3 text-base font-semibold whitespace-normal hover:bg-primary-hover" onClick={() => download.mutate(orderId)} disabled={download.isPending}><Download className="size-4" aria-hidden="true" />{download.isPending ? "Preparing download…" : "Download all assets (.zip)"}</Button>
+                                {download.isError && <p role="alert" className="mt-3 text-sm text-destructive">Download failed. Please try again.</p>}
+                                <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-muted-foreground"><ShieldCheck className="size-3.5 text-ring" aria-hidden="true" /> License certificates available per asset</p>
+                            </>
+                        ) : <p className="mt-6 rounded-2xl bg-secondary p-3 text-sm leading-5 text-muted-foreground">Downloads are available for completed orders.</p>}
+                    </aside>
                 </div>
+                <div className="mt-10 border-t pt-6"><Link to="/marketplace" className="home-focus inline-flex items-center gap-2 rounded-sm font-semibold text-brand-link hover:underline">Find something for your next project <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link></div>
             </div>
         </main>
     );

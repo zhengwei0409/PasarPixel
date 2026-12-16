@@ -5,7 +5,8 @@ import { z } from "zod";
 import AuthLayout from "../components/auth/AuthLayout";
 import GoogleAuthButton from "../components/auth/GoogleAuthButton";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import AuthInput from "../components/auth/AuthInput";
+import artwork from "../assets/skater.webp";
 import { Label } from "../components/ui/label";
 import { useRegister } from "../hooks/useRegister";
 import { useGoogleSignIn } from "../hooks/useGoogleSignIn";
@@ -35,10 +36,10 @@ export default function RegisterPage() {
             title="Create an account"
             welcome="Your next idea"
             accent="starts here."
-            description="Join a community of creators. Discover inspiring digital assets and bring your next idea to life."
+            artwork={artwork}
         >
             <header className="mb-5 space-y-1.5 sm:mb-6">
-                <h1 className="text-2xl leading-tight sm:text-[30px] font-semibold tracking-[-0.04em]">Create an account</h1>
+                <h1>Create an account</h1>
                 <p className="text-sm leading-relaxed text-muted-foreground">Start creating with PasarPixel.</p>
             </header>
 
@@ -47,10 +48,10 @@ export default function RegisterPage() {
             {google.isError && <p role="alert" className="mt-3 text-sm text-destructive">Google sign-in couldn’t start. Try again or create an account with email.</p>}
             <p role="status" className="sr-only">{google.isPending ? "Connecting to Google…" : isPending ? "Creating account…" : ""}</p>
 
-            <div className="my-5 flex items-center gap-3 text-sm text-muted-foreground">
-                <div className="h-px flex-1 bg-muted" />
+            <div className="auth-divider my-5 flex items-center gap-3 text-sm text-muted-foreground">
+                <div className="h-px flex-1 bg-border" />
                 <span>or sign up with email</span>
-                <div className="h-px flex-1 bg-muted" />
+                <div className="h-px flex-1 bg-border" />
             </div>
 
             <form
@@ -62,7 +63,7 @@ export default function RegisterPage() {
             >
                 <div className="space-y-2">
                     <Label htmlFor="register-email" className="text-sm font-medium text-foreground">Email address</Label>
-                    <Input
+                    <AuthInput
                         {...register("email")}
                         id="register-email"
                         type="email"
@@ -72,14 +73,13 @@ export default function RegisterPage() {
                         disabled={isPending}
                         aria-invalid={!!errors.email}
                         aria-describedby={errors.email ? "register-email-error" : undefined}
-                        className="h-12 border-control bg-background px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                     />
                     {errors.email && <p id="register-email-error" role="alert" className="text-sm text-destructive">{errors.email.message}</p>}
                 </div>
 
                 <div className="mt-4 space-y-2">
                     <Label htmlFor="register-password" className="text-sm font-medium text-foreground">Password</Label>
-                    <Input
+                    <AuthInput
                         {...register("password", { deps: "confirmPassword" })}
                         id="register-password"
                         type="password"
@@ -89,7 +89,6 @@ export default function RegisterPage() {
                         disabled={isPending}
                         aria-invalid={!!errors.password}
                         aria-describedby={errors.password ? "register-password-error" : "register-password-hint"}
-                        className="h-12 border-control bg-background px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                     />
                     {errors.password ? (
                         <p id="register-password-error" role="alert" className="text-sm text-destructive">{errors.password.message}</p>
@@ -100,7 +99,7 @@ export default function RegisterPage() {
 
                 <div className="mt-4 space-y-2">
                     <Label htmlFor="register-confirm-password" className="text-sm font-medium text-foreground">Confirm password</Label>
-                    <Input
+                    <AuthInput
                         {...register("confirmPassword")}
                         id="register-confirm-password"
                         type="password"
@@ -109,7 +108,6 @@ export default function RegisterPage() {
                         disabled={isPending}
                         aria-invalid={!!errors.confirmPassword}
                         aria-describedby={errors.confirmPassword ? "register-confirm-password-error" : undefined}
-                        className="h-12 border-control bg-background px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
                     />
                     {errors.confirmPassword && <p id="register-confirm-password-error" role="alert" className="text-sm text-destructive">{errors.confirmPassword.message}</p>}
                 </div>
@@ -121,9 +119,9 @@ export default function RegisterPage() {
                 </Button>
             </form>
 
-            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 border-t border-muted pt-2 text-center text-sm text-muted-foreground">
+            <p className="auth-footer mt-5 flex flex-wrap items-center justify-center gap-x-2 border-t border-border pt-2 text-center text-sm text-muted-foreground">
                 <span>Already have an account?</span>
-                <Link to="/login" className="home-focus inline-flex min-h-11 items-center rounded-sm font-medium text-brand-link underline underline-offset-4">
+                <Link to="/login" className="home-focus inline-flex min-h-11 items-center rounded-sm font-semibold text-brand-link underline-offset-4 hover:underline">
                     Sign in
                 </Link>
             </p>

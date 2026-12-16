@@ -3,6 +3,8 @@ import { useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Download,
+  FileText,
   Flag,
   ShoppingCart,
   Share2,
@@ -31,10 +33,13 @@ import { StatusPanel } from "@/components/ui/status-panel";
 import ModelViewer from "@/components/marketplace/ModelViewer";
 import StarRating from "@/components/marketplace/StarRating";
 import type { AssetCategory } from "@/types/asset";
+import type { LicenseType } from "@/types/cart";
 import { formatPrice } from "@/lib/price";
+import LicenseOptions from "@/components/marketplace/LicenseOptions";
 import SolPurchasePanel from "@/components/marketplace/SolPurchasePanel";
 import { shopDisplay } from "@/lib/store";
 import { useCurrencyStore } from "@/stores/currencyStore";
+import "./MarketplacePage.css";
 
 const CATEGORY_LABELS: Record<AssetCategory, string> = {
   THREE_D_MODEL: "3D Model",
@@ -44,8 +49,6 @@ const CATEGORY_LABELS: Record<AssetCategory, string> = {
   FONT: "Font",
   ANIMATION: "Animation",
 };
-
-type LicenseTier = "PERSONAL" | "COMMERCIAL";
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -81,7 +84,7 @@ function AssetDetailPageContent() {
 
   if (!validId) {
     return (
-      <StatusPanel title="Asset not found" description="We couldn’t find an asset at this address." className="home-content mt-8"
+      <StatusPanel title="Asset not found" description="We couldn’t find an asset at this address." className="catalog-content mt-8"
         actions={<Button asChild variant="outline"><Link to="/marketplace">Back to marketplace</Link></Button>}
       />
     );
@@ -89,9 +92,9 @@ function AssetDetailPageContent() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-[1064px] px-6 py-8">
+      <div className="catalog-content py-8">
         <div className="grid gap-8 md:grid-cols-2">
-          <div className="aspect-square w-full animate-pulse rounded-lg bg-muted" />
+          <div className="aspect-[4/3] w-full motion-safe:animate-pulse rounded-3xl bg-muted" />
           <div className="space-y-4">
             <div className="h-8 w-3/4 animate-pulse rounded bg-muted" />
             <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
@@ -109,7 +112,7 @@ function AssetDetailPageContent() {
       <StatusPanel
         title={notFound ? "Asset not found" : "This asset couldn’t load"}
         description={notFound ? "This listing may have been removed." : "Try loading the listing again in a moment."}
-        className="home-content mt-8"
+        className="catalog-content mt-8"
         alert={!notFound}
         actions={<>
           {!notFound && <Button disabled={isFetching} onClick={() => void refetch()}>Try again</Button>}
@@ -152,9 +155,8 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
   );
   const isBlockchain = asset.listingType === "BLOCKCHAIN";
   const hasPersonal = asset.pricePersonal !== null;
-  const hasCommercial = asset.priceCommercial !== null;
 
-  const [tier, setTier] = useState<LicenseTier>(
+  const [tier, setTier] = useState<LicenseType>(
     hasPersonal ? "PERSONAL" : "COMMERCIAL",
   );
   const displayCurrency = useCurrencyStore((s) => s.displayCurrency);
@@ -168,7 +170,7 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
   const isGuest = !user;
   const canAddToCart = !isAdmin; // guests and buyers can; admins cannot
   const addToCart = useAddToCart();
-  const [cartMessage, setCartMessage] = useState<string | null>(null);
+  const [cartMessage, setCartMessage] = useState<{ text: string; inCart: boolean } | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
 
   const [shareMessage, setShareMessage] = useState<string | null>(null);
@@ -203,13 +205,14 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
     addToCart.mutate(
       { assetId: asset.id, licenseType: tier },
       {
-        onSuccess: () => setCartMessage("Added to cart"),
+        onSuccess: () => setCartMessage({ text: "Added to cart", inCart: true }),
         onError: (err) => {
           const status = (err as { response?: { status?: number } }).response
             ?.status;
-          setCartMessage(
-            status === 409 ? "Already in your cart" : "Could not add to cart",
-          );
+          setCartMessage({
+            text: status === 409 ? "Already in your cart" : "Could not add to cart",
+            inCart: status === 409,
+          });
         },
       },
     );
@@ -219,247 +222,147 @@ function AssetDetailContent({ asset }: { asset: AssetData }) {
     tier === "PERSONAL" ? asset.pricePersonal : asset.priceCommercial;
 
   return (
-    <div className="mx-auto max-w-[1064px] px-4 py-8 sm:px-8 lg:py-12">
-      <Link
-        to="/marketplace"
-        className="mb-6 inline-flex items-center gap-2 text-xs text-muted-foreground transition hover:text-foreground"
-      >
-        <ArrowLeft size={14} /> Back to marketplace
-      </Link>
-      <div className="grid min-w-0 items-start gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className="min-w-0">
-          <div className="mx-auto aspect-square w-full max-w-[440px] overflow-hidden rounded-2xl border border-border bg-muted shadow-[0_2px_8px_rgba(37,40,35,0.04)] lg:mx-0">
-            {asset.category === "THREE_D_MODEL" ? (
-              glbPreviewSrc ? (
-                <ModelViewer key={glbPreviewSrc} src={glbPreviewSrc} alt={asset.title} poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl} />
-              ) : (
-                <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-cover" fallback={<PreviewUnavailable />} />
-              )
-            ) : videoPreviewSrc ? (
-              <MediaPreview key={videoPreviewSrc} kind="video" src={videoPreviewSrc} alt={asset.title} poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl} />
-            ) : fontFile?.previewUrl ? (
-              <ImageWithFallback src={fontFile.previewUrl} alt={asset.title} className="size-full bg-card object-contain" fallback={<PreviewUnavailable />} />
-            ) : audioFile?.previewUrl ? (
-              <MediaPreview key={audioFile.previewUrl} kind="audio" src={audioFile.previewUrl} alt={asset.title} />
-            ) : (
-              <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-cover" fallback={<PreviewUnavailable />} />
-            )}
-          </div>
-
-          <div className="mt-8 grid grid-cols-3 gap-4 border-b pb-7">
-            {[
-              { label: "Category", value: CATEGORY_LABELS[asset.category] },
-              { label: "Files", value: String(asset.files.length) },
-              { label: "Delivery", value: "Digital download" },
-            ].map(({ label, value }) => (
-              <div key={label}>
-                <p className="mb-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                  {label}
-                </p>
-                <p className="text-sm font-semibold">{value}</p>
-              </div>
-            ))}
-          </div>
-          <div className="py-8">
-            <h2 className="mb-3 text-xl font-semibold">About this asset</h2>
-            <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
-              {asset.description ||
-                "The seller has not added a description yet."}
-            </p>
-          </div>
-        </div>
-
-        <aside className="min-w-0 space-y-6">
-          <div>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-primary">
-              {CATEGORY_LABELS[asset.category]}
-            </span>
-            <h1 className="mt-4 break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              {asset.title}
-            </h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              {asset.reviewCount > 0 ? (
-                <>
-                  <StarRating value={asset.averageRating} />
-                  <span>
-                    {asset.averageRating.toFixed(1)} · {asset.reviewCount}{" "}
-                    reviews
-                  </span>
-                </>
-              ) : (
-                <span>No reviews yet</span>
+    <>
+      <section className="catalog-hero" aria-labelledby="asset-title">
+        <div className="catalog-content pt-4 pb-7 sm:pt-6 sm:pb-10">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <Link to="/marketplace" className="home-focus inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline max-[23rem]:capitalize">
+              <ArrowLeft size={16} /><span><span className="max-[23rem]:sr-only">Back to </span>marketplace</span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" className="glass-surface home-focus size-11 rounded-full sm:w-auto sm:px-4" onClick={handleShare}>
+                <Share2 /><span className="max-sm:sr-only">Share</span>
+              </Button>
+              {!isAdmin && (
+                <Button variant="outline" className="glass-surface home-focus size-11 rounded-full sm:w-auto sm:px-4" onClick={handleReportClick}>
+                  <Flag /><span className="max-sm:sr-only">Report asset</span>
+                </Button>
               )}
-              {asset.isAiGenerated && <AiBadge />}
             </div>
+            {shareMessage && <p role="status" className="w-full text-right text-sm">{shareMessage}</p>}
           </div>
-
-          {isBlockchain ? (
-            <SolPurchasePanel assetId={asset.id} sellerId={asset.sellerId} assetTitle={asset.title} />
-          ) : (
-            <div
-              className="space-y-3"
-              role="group"
-              aria-label="Choose a license"
-            >
-              {(["PERSONAL", "COMMERCIAL"] as const).map((license) => {
-                const available =
-                  license === "PERSONAL" ? hasPersonal : hasCommercial;
-                return (
-                  <button
-                    key={license}
-                    type="button"
-                    aria-pressed={tier === license}
-                    disabled={!available}
-                    onClick={() => setTier(license)}
-                    className={`flex w-full items-start justify-between gap-4 rounded-xl border-2 p-5 text-left transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${tier === license ? "border-primary bg-primary/5" : "border-border bg-white hover:border-brand-lavender"}`}
-                  >
-                    <div>
-                      <p className="text-sm font-semibold">
-                        {license === "PERSONAL"
-                          ? "Personal license"
-                          : "Commercial license"}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                        {license === "PERSONAL"
-                          ? "For personal projects"
-                          : "For commercial projects"}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-lg font-semibold">
-                      {available
-                        ? formatPrice(
-                            license === "PERSONAL"
-                              ? asset.pricePersonal
-                              : asset.priceCommercial,
-                            asset.currency,
-                            displayCurrency,
-                          )
-                        : "Unavailable"}
+          <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(24rem,1fr)] lg:gap-8 xl:gap-12">
+            <div className="mx-auto aspect-[4/3] max-h-[65vh] w-full min-w-0 overflow-hidden rounded-3xl border border-white/80 bg-white/35 shadow-lg shadow-purple-950/5 max-lg:max-w-2xl [&_video]:object-contain">
+              {asset.category === "THREE_D_MODEL" ? (
+                glbPreviewSrc ? (
+                  <ModelViewer key={glbPreviewSrc} src={glbPreviewSrc} alt={asset.title} poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl} />
+                ) : (
+                  <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-contain" fallback={<PreviewUnavailable />} />
+                )
+              ) : videoPreviewSrc ? (
+                <MediaPreview key={videoPreviewSrc} kind="video" src={videoPreviewSrc} alt={asset.title} poster={thumbnail?.previewUrl ?? thumbnail?.fileUrl} />
+              ) : fontFile?.previewUrl ? (
+                <ImageWithFallback src={fontFile.previewUrl} alt={asset.title} className="size-full bg-card object-contain" fallback={<PreviewUnavailable />} />
+              ) : audioFile?.previewUrl ? (
+                <MediaPreview key={audioFile.previewUrl} kind="audio" src={audioFile.previewUrl} alt={asset.title} />
+              ) : (
+                <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-contain" fallback={<PreviewUnavailable />} />
+              )}
+            </div>
+            <aside className="glass-surface min-w-0 space-y-5 rounded-3xl border p-4 [--glass-opacity:78%] sm:p-7 max-[23rem]:space-y-4 max-[23rem]:p-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-brand-link">{CATEGORY_LABELS[asset.category]}</span>
+                  {asset.isAiGenerated && <AiBadge />}
+                  {asset.reviewCount > 0 ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <StarRating value={asset.averageRating} />
+                      <a href="#reviews" className="home-focus hover:underline">
+                        {asset.averageRating.toFixed(1)} ({asset.reviewCount} {asset.reviewCount === 1 ? "review" : "reviews"})
+                      </a>
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {!isBlockchain && canAddToCart && (
-            <div className="space-y-2">
-              <Button
-                className="h-10 w-full text-sm hover:bg-primary-hover"
-                disabled={fiatPrice === null || addToCart.isPending}
-                onClick={handleAddToCart}
-              >
-                <ShoppingCart size={16} />{" "}
-                {addToCart.isPending ? "Adding…" : "Add to cart"}
-              </Button>
-              {cartMessage && (
-                <p
-                  role="status"
-                  className="text-center text-xs text-muted-foreground"
-                >
-                  {cartMessage}
-                </p>
-              )}
-            </div>
-          )}
-          <div className={`grid gap-3 ${isAdmin ? "grid-cols-1" : "grid-cols-2"}`}>
-            <Button
-              variant="secondary"
-              className="h-10 text-sm"
-              onClick={handleShare}
-            >
-              <Share2 size={14} /> Share
-            </Button>
-            {!isAdmin && (
-              <Button
-                variant="secondary"
-                className="h-10 text-sm"
-                onClick={handleReportClick}
-              >
-                <Flag size={14} /> Report asset
-              </Button>
-            )}
-          </div>
-          {shareMessage && (
-            <p role="status" className="text-xs text-muted-foreground">
-              {shareMessage}
-            </p>
-          )}
-          <Link
-            to={`/stores/${asset.seller.userId}`}
-            className="flex items-center gap-3 rounded-xl border border-border bg-white p-4 transition hover:border-brand-lavender"
-          >
-            <Avatar size="lg">
-              {shop.logoUrl && (
-                <AvatarImage src={shop.logoUrl} alt={shop.name} />
-              )}
-              <AvatarFallback>{shop.initial}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{shop.name}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-                Creator store
-              </p>
-            </div>
-            <span className="flex items-center gap-1 text-xs">
-              Portfolio <ArrowUpRight size={14} />
-            </span>
-          </Link>
-          {!isAdmin && (
-            <ReportDialog
-              assetId={asset.id}
-              open={reportOpen}
-              onOpenChange={setReportOpen}
-            />
-          )}
-        </aside>
-      </div>
-
-      <div className="mt-10">
-        <h2 className="mb-3 text-sm font-medium">
-          Files included ({asset.files.length})
-        </h2>
-        {asset.files.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No files attached.</p>
-        ) : (
-          <ul className="divide-y rounded-lg border">
-            {asset.files.map((file) => (
-              <li
-                key={file.id}
-                className="flex items-center justify-between gap-4 px-4 py-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
-                    {extractFileName(file.fileUrl)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {file.fileType}
-                  </p>
+                  ) : <span>No reviews yet</span>}
                 </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatFileSize(file.fileSize)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-2 text-xs text-muted-foreground">
-          Files are available for download after purchase.
-        </p>
-      </div>
+                <h1 id="asset-title" className="mt-3 text-3xl leading-tight font-bold tracking-[-0.04em] [overflow-wrap:anywhere] sm:text-4xl xl:text-[2.625rem]">
+                  {asset.title}
+                </h1>
+                <Link to={`/stores/${asset.seller.userId}`} className="home-focus mt-3 inline-flex max-w-full items-center gap-2 rounded-full text-sm font-medium text-brand-link hover:underline">
+                  <Avatar>
+                    {shop.logoUrl && <AvatarImage src={shop.logoUrl} alt="" />}
+                    <AvatarFallback className="bg-white text-brand-link">{shop.initial}</AvatarFallback>
+                  </Avatar>
+                  <span className="truncate">{shop.name}</span>
+                  <ArrowUpRight className="size-4 shrink-0" />
+                </Link>
+              </div>
 
-      <ReviewsSection asset={asset} />
-
-      {relatedItems.length > 0 && (
-        <div className="mt-10">
-          <h2 className="mb-3 text-sm font-medium">Related assets</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-            {relatedItems.map((item) => (
-              <AssetCard key={item.id} asset={item} />
-            ))}
+              {isBlockchain ? (
+                <SolPurchasePanel asset={asset} />
+              ) : (
+                <LicenseOptions
+                  label="Choose a license"
+                  prices={{
+                    PERSONAL: asset.pricePersonal === null ? null : formatPrice(asset.pricePersonal, asset.currency, displayCurrency),
+                    COMMERCIAL: asset.priceCommercial === null ? null : formatPrice(asset.priceCommercial, asset.currency, displayCurrency),
+                  }}
+                  value={tier}
+                  onChange={(license) => { setTier(license); setCartMessage(null); }}
+                />
+              )}
+              {!isBlockchain && canAddToCart && (
+                <div className="space-y-3">
+                  <Button className="h-12 w-full rounded-full text-base font-semibold hover:bg-primary-hover" disabled={fiatPrice === null || addToCart.isPending} onClick={handleAddToCart}>
+                    <ShoppingCart />{addToCart.isPending ? "Adding…" : "Add to cart"}
+                  </Button>
+                  {cartMessage && (
+                    <p role="status" className="text-center text-sm">
+                      {cartMessage.text}
+                      {cartMessage.inCart && <Link className="home-focus ml-2 font-semibold text-brand-link hover:underline" to="/cart">View cart</Link>}
+                    </p>
+                  )}
+                </div>
+              )}
+              <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Download size={16} /> Digital download
+              </p>
+              {!isAdmin && <ReportDialog assetId={asset.id} open={reportOpen} onOpenChange={setReportOpen} />}
+            </aside>
           </div>
         </div>
-      )}
-    </div>
+      </section>
+
+      <div className="catalog-content space-y-10 py-8 sm:py-10">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(24rem,1fr)] lg:gap-8 xl:gap-12">
+          <section>
+            <h2 className="mb-3 text-2xl font-bold tracking-tight">About this asset</h2>
+            <p className="leading-7 whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+              {asset.description || "The seller has not added a description yet."}
+            </p>
+          </section>
+          <section className="min-w-0 rounded-[1.25rem] border border-border/60 bg-white p-5 shadow-xs sm:p-6">
+            <h2 className="text-xl font-bold tracking-tight">Files included ({asset.files.length})</h2>
+            {asset.files.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">No files attached.</p>
+            ) : (
+              <>
+                <ul className="mt-2 divide-y">
+                  {asset.files.map((file) => (
+                    <li key={file.id} className="flex items-center gap-3 py-3">
+                      <FileText className="size-5 shrink-0 text-primary" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium" title={extractFileName(file.fileUrl)}>{extractFileName(file.fileUrl)}</p>
+                        <p className="truncate text-xs text-muted-foreground">{file.fileType}</p>
+                      </div>
+                      <span className="shrink-0 text-xs text-muted-foreground">{formatFileSize(file.fileSize)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-muted-foreground">Files are available for download after purchase.</p>
+              </>
+            )}
+          </section>
+        </div>
+        <ReviewsSection asset={asset} />
+        {relatedItems.length > 0 && (
+          <section>
+            <h2 className="mb-5 text-2xl font-bold tracking-tight">Related assets</h2>
+            <div className="market-grid">
+              {relatedItems.map((item) => <AssetCard key={item.id} asset={item} variant="marketplace" />)}
+            </div>
+          </section>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -489,8 +392,8 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <div className="mt-12 border-t pt-8">
-      <h2 className="mb-5 text-xl font-semibold">
+    <div id="reviews" className="scroll-mt-24 border-t pt-8 [overflow-wrap:anywhere]">
+      <h2 className="mb-4 text-2xl font-bold tracking-tight">
         Ratings &amp; reviews ({asset.reviewCount})
       </h2>
 
@@ -524,7 +427,7 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
           {reviews.map((review) => (
             <li
               key={review.id}
-              className="flex gap-3 rounded-xl border border-border bg-white p-5"
+              className="flex min-w-0 gap-3 rounded-2xl border border-border/60 bg-white p-5 shadow-xs"
             >
               <Avatar size="sm">
                 {review.user.avatarUrl && (
@@ -634,7 +537,7 @@ function ReviewForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 space-y-3 rounded-lg border p-4"
+      className="mb-6 space-y-4 rounded-2xl border border-border/60 bg-white p-5"
     >
       <p className="text-sm font-medium">
         {isEditing ? "Edit your review" : "Write a review"}
@@ -647,7 +550,7 @@ function ReviewForm({
         rows={3}
         className="w-full resize-none rounded-md border bg-background px-3 py-2 text-sm"
       />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 [&>button]:h-11 [&>button]:rounded-full [&>button]:px-4">
         <Button type="submit" disabled={submit.isPending}>
           {submit.isPending
             ? "Saving…"

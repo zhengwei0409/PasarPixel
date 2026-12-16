@@ -12,22 +12,22 @@ export default function WalletSection() {
     const connectionLabel = matches ? "Linked wallet connected" : mismatch ? "Phantom connected · Different wallet selected" : wallet ? "Linked wallet not connected"
         : connectedAddress ? "Wallet detected · Not linked" : "Phantom not connected";
     return (
-        <section aria-labelledby="wallet-heading" className="rounded-xl border border-border bg-white p-6 shadow-[0_2px_4px_-3px_rgba(37,40,35,0.15)] sm:p-9">
-            <div className="flex items-start gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-brand-link">
-                    <Wallet className="size-5" aria-hidden="true" />
+        <section aria-labelledby="wallet-heading" className="rounded-3xl border bg-white p-5 shadow-xs sm:p-8">
+            <div className="flex items-start gap-3 sm:gap-4">
+                <div className="grid size-11 shrink-0 place-items-center rounded-2xl sm:size-13 bg-muted text-brand-link">
+                    <Wallet className="size-6" aria-hidden="true" />
                 </div>
                 <div>
-                    <p className="mb-2 text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Solana Devnet</p>
-                    <h2 id="wallet-heading" className="text-xl font-semibold tracking-[-0.03em]">Phantom wallet</h2>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{wallet ? "Manage your linked wallet and its connection to Phantom." : "Connect Phantom, then verify ownership to link a wallet to your account. No payment is requested."}</p>
+                    <p className="mb-1 text-xs font-semibold tracking-widest text-brand-link uppercase">Solana Devnet</p>
+                    <h2 id="wallet-heading" className="text-xl font-bold tracking-tight sm:text-2xl">Phantom wallet</h2>
+                    <p className="mt-2 leading-6 text-muted-foreground">{wallet ? "Manage your linked wallet and its connection to Phantom." : "Connect Phantom, then verify ownership to link a wallet to your account. No payment is requested."}</p>
                 </div>
             </div>
-            <div className="mt-8 space-y-4 border-t border-border pt-6">
+            <div className="mt-6 space-y-4 border-t pt-5">
                 {status.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading your wallet…</p> : status.isError ? (
                     <div role="alert" className="space-y-3">
                         <p className="text-sm text-red-700">{getErrorMessage(status.error, "Unable to load your wallet.")}</p>
-                        <Button variant="outline" onClick={() => void status.refetch()}>Try again</Button>
+                        <Button variant="outline" className="h-11 rounded-full px-5" onClick={() => void status.refetch()}>Try again</Button>
                     </div>
                 ) : (
                     <>
@@ -38,7 +38,7 @@ export default function WalletSection() {
                             </div>
                         ) : <p className="text-sm text-muted-foreground">No wallet is linked to your account yet.</p>}
                         <div role="status" aria-live="polite" className="space-y-2">
-                            <p className={`flex items-center gap-2 text-sm font-medium ${mismatch ? "text-amber-800" : matches ? "text-brand-link" : "text-muted-foreground"}`}>
+                            <p className={`inline-flex items-center gap-2 rounded-2xl px-3 py-1.5 text-sm font-semibold ${mismatch ? "bg-amber-100 text-amber-900" : matches ? "bg-emerald-50 text-emerald-800" : "bg-muted text-brand-link"}`}>
                                 {matches && <Check className="size-4" aria-hidden="true" />}
                                 {connectionLabel}
                             </p>
@@ -64,10 +64,10 @@ export default function WalletSection() {
                                 <div className="mt-3 space-y-2">
                                     <p>This wallet is connected to this site, but it is not your account’s linked wallet.</p>
                                     <p className="break-all rounded-lg bg-background px-4 py-3 font-mono text-sm">{connectedAddress}</p>
-                                    <Button variant="outline" disabled={busy} onClick={() => { connect.reset(); bind.reset(); disconnect.mutate(); }}>
+                                    <Button variant="outline" className="min-h-11 h-auto rounded-full px-4 py-2 whitespace-normal" disabled={busy} onClick={() => { connect.reset(); bind.reset(); disconnect.mutate(); }}>
                                         {disconnect.isPending ? "Disconnecting…" : "Disconnect this detected wallet"}
                                     </Button>
-                                    <p className="text-xs leading-5">This only disconnects the detected wallet from this site. Your linked wallet stays saved.</p>
+                                    <p className="text-sm leading-6">This only disconnects the detected wallet from this site. Your linked wallet stays saved.</p>
                                 </div>
                             </details>
                         )}
@@ -78,13 +78,13 @@ export default function WalletSection() {
                             </div>
                         )}
                         {!mismatch && <div className="flex flex-wrap items-center gap-3">
-                            {!connectedAddress && <Button disabled={busy} onClick={() => { bind.reset(); disconnect.reset(); connect.mutate(); }} className="h-11 bg-primary px-5 text-white hover:bg-primary-hover">
+                            {!connectedAddress && <Button disabled={busy} onClick={() => { bind.reset(); disconnect.reset(); connect.mutate(); }} className="min-h-12 h-auto rounded-full px-6 py-2 text-base font-semibold whitespace-normal hover:bg-primary-hover">
                                 {connect.isPending ? "Connecting…" : "Connect Phantom"}
                             </Button>}
-                            {connectedAddress && !wallet && <Button disabled={busy} onClick={() => { connect.reset(); disconnect.reset(); bind.mutate(); }} className="h-11 bg-primary px-5 text-white hover:bg-primary-hover">
+                            {connectedAddress && !wallet && <Button disabled={busy} onClick={() => { connect.reset(); disconnect.reset(); bind.mutate(); }} className="min-h-12 h-auto rounded-full px-6 py-2 text-base font-semibold whitespace-normal hover:bg-primary-hover">
                                 {bind.isPending ? "Approve in Phantom…" : "Verify & link wallet"}
                             </Button>}
-                            {connectedAddress && <Button variant="outline" disabled={busy} onClick={() => { connect.reset(); bind.reset(); disconnect.mutate(); }} className="h-11">
+                            {connectedAddress && <Button variant="outline" disabled={busy} onClick={() => { connect.reset(); bind.reset(); disconnect.mutate(); }} className="h-12 rounded-full px-5 text-base font-semibold">
                                 {disconnect.isPending ? "Disconnecting…" : "Disconnect Phantom"}
                             </Button>}
                             {!connectedAddress && <a href="https://phantom.com/" target="_blank" rel="noreferrer" className="text-sm font-medium text-brand-link underline underline-offset-4">Get Phantom</a>}
@@ -94,7 +94,7 @@ export default function WalletSection() {
                                 <summary className="w-fit cursor-pointer font-medium text-foreground">Change linked wallet</summary>
                                 <div className="mt-3 space-y-3">
                                     <p>Switch to another wallet in Phantom, then verify it here to replace your linked wallet.</p>
-                                    {mismatch && <Button variant="outline" disabled={busy} onClick={() => { connect.reset(); disconnect.reset(); bind.mutate(); }}>
+                                    {mismatch && <Button variant="outline" className="min-h-11 h-auto rounded-full px-4 py-2 whitespace-normal" disabled={busy} onClick={() => { connect.reset(); disconnect.reset(); bind.mutate(); }}>
                                         {bind.isPending ? "Approve in Phantom…" : "Verify & change linked wallet"}
                                     </Button>}
                                 </div>
@@ -102,7 +102,7 @@ export default function WalletSection() {
                         ) : (
                             <p className="text-sm text-muted-foreground">{status.data?.lockedReason === "NFT_OWNERSHIP" ? "Your linked wallet cannot be changed because this account owns NFTs." : "Your linked wallet cannot be changed while transactions are pending."}</p>
                         ))}
-                        {!mismatch && <p className="text-xs leading-5 text-muted-foreground">{wallet ? "Your linked wallet stays saved when Phantom is not connected." : "Connecting Phantom does not link a wallet. Linking requires your approval with a message signature."}</p>}
+                        {!mismatch && <p className="text-sm leading-6 text-muted-foreground">{wallet ? "Your linked wallet stays saved when Phantom is not connected." : "Connecting Phantom does not link a wallet. Linking requires your approval with a message signature."}</p>}
                     </>
                 )}
                 {bind.isError && <p role="alert" className="text-sm text-red-700">{getErrorMessage(bind.error, bind.error.message || "Unable to verify your wallet. Please try again.")}</p>}

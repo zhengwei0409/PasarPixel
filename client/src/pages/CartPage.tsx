@@ -1,9 +1,8 @@
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
-import FloatingShapes from "@/components/home/FloatingShapes";
 import { isAxiosError } from "axios";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Box, CreditCard, Download, Info, LockKeyhole, Music, ShieldCheck, ShoppingBag, Trash2, Type } from "lucide-react";
+import { ArrowLeft, Box, ChevronDown, Download, LockKeyhole, Music, ShieldCheck, ShoppingBag, Trash2, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart, useUpdateCartItemLicense, useRemoveFromCart } from "@/hooks/useCart";
 import { useCheckout } from "@/hooks/useCheckout";
@@ -21,7 +20,6 @@ const CATEGORY_LABELS: Record<AssetCategory, string> = {
     ANIMATION: "Animation",
 };
 
-const pageClass = "relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground";
 const focusClass = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 function itemPrice(item: CartItemWithAsset): string | null {
@@ -74,72 +72,54 @@ export default function CartPage() {
         });
     }
 
-    if (isLoading) {
-        return (
-            <main className={pageClass} aria-busy="true" aria-label="Loading your shopping cart">
-                <FloatingShapes />
-                <div className="relative z-10">
-                    <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:py-16">
-                        <div className="h-9 w-64 animate-pulse rounded bg-muted motion-reduce:animate-none" />
-                        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-                            <div className="space-y-6">
-                                {[0, 1, 2].map((i) => (
-                                    <div key={i} className="h-44 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
-                                ))}
-                            </div>
-                            <div className="h-96 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
-                        </div>
-                    </div>
-                </div>
-            </main>
-        );
-    }
-
-    if (error) {
-        return (
-            <main className={`${pageClass} px-5 py-24 text-center`}>
-                <FloatingShapes />
-                <div className="relative z-10">
-                    <h1 className="text-2xl font-semibold tracking-tight">Couldn’t load your cart</h1>
-                    <p role="alert" className="mt-3 text-sm text-muted-foreground">Please try again to see your saved assets.</p>
-                    <Button onClick={() => void refetch()} className="mt-6 h-11 bg-primary px-6 text-white hover:bg-primary-hover">Try again</Button>
-                </div>
-            </main>
-        );
-    }
-
-    if (items.length === 0) {
-        return (
-            <main className={`${pageClass} px-5 py-24 text-center sm:py-32`}>
-                <FloatingShapes />
-                <div className="relative z-10">
-                    <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-muted text-brand-link">
-                        <ShoppingBag className="size-8" aria-hidden="true" />
-                    </div>
-                    <h1 className="text-3xl font-semibold tracking-[-0.04em]">Your cart is empty</h1>
-                    <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">Discover creative assets and find the perfect finishing touch for your next project.</p>
-                    <Button asChild className="mt-7 h-11 bg-primary px-6 text-white hover:bg-primary-hover">
-                        <Link to="/marketplace">Explore the marketplace</Link>
-                    </Button>
-                </div>
-            </main>
-        );
-    }
-
     const subtotal = selectedItems.reduce((sum, item) => sum + itemPriceIn(item, currency), 0);
     const totalLabel = formatPrice(subtotal, currency, currency, { zeroAsFree: false });
 
     return (
-        <main className={pageClass}>
-            <FloatingShapes />
-            <div className="relative z-10">
-                <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 sm:py-14 lg:py-16">
-                    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12 xl:gap-16">
+        <main className="min-h-[calc(100dvh-73px)]">
+            <header className="catalog-hero">
+                <div className="catalog-content flex flex-wrap items-center justify-between gap-4 py-7 md:py-10">
+                    <h1 id="cart-heading" className="flex items-baseline gap-3 text-4xl font-bold tracking-[-0.04em] lg:text-5xl">
+                        Shopping cart
+                        {!isLoading && !error && <span className="text-xl tracking-tight text-brand-link sm:text-2xl">({items.length})</span>}
+                    </h1>
+                    {!!items.length && (
+                        <Button asChild variant="outline" className="glass-surface h-12 rounded-full px-5 font-semibold">
+                            <Link to="/marketplace"><ArrowLeft />Continue shopping</Link>
+                        </Button>
+                    )}
+                </div>
+            </header>
+            <div className="catalog-content py-6 sm:py-8">
+                {isLoading ? (
+                    <div role="status" className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                        <span className="sr-only">Loading your shopping cart…</span>
+                        <div className="space-y-4">
+                            {[0, 1, 2].map((i) => <div key={i} className="h-40 rounded-2xl bg-muted motion-safe:animate-pulse" />)}
+                        </div>
+                        <div className="h-96 rounded-2xl bg-muted motion-safe:animate-pulse" />
+                    </div>
+                ) : error ? (
+                    <div className="rounded-3xl border bg-white px-5 py-16 text-center">
+                        <h2 className="text-2xl font-bold tracking-tight">Couldn’t load your cart</h2>
+                        <p role="alert" className="mt-3 text-sm text-muted-foreground">Please try again to see your saved assets.</p>
+                        <Button onClick={() => void refetch()} className="mt-6 h-11 rounded-full px-6">Try again</Button>
+                    </div>
+                ) : !items.length ? (
+                    <div className="rounded-3xl border border-dashed border-brand-lavender bg-white px-5 py-16 text-center sm:py-24">
+                        <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-muted text-brand-link">
+                            <ShoppingBag className="size-7" aria-hidden="true" />
+                        </div>
+                        <h2 className="text-3xl font-bold tracking-tight">Your cart is empty</h2>
+                        <p className="mt-3 text-muted-foreground">Add an asset from the marketplace to get started.</p>
+                        <Button asChild className="mt-6 h-12 rounded-full px-6 font-semibold hover:bg-primary-hover">
+                            <Link to="/marketplace">Explore the marketplace</Link>
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(21rem,32%)] lg:gap-8">
                         <section aria-labelledby="cart-heading" className="min-w-0">
-                            <h1 id="cart-heading" className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">
-                                Your Shopping Cart <span className="whitespace-nowrap">({items.length} {items.length === 1 ? "Item" : "Items"})</span>
-                            </h1>
-                            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+                            <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-muted-foreground">
                                 <label className="inline-flex cursor-pointer items-center gap-2 py-2">
                                     <input
                                         type="checkbox"
@@ -147,7 +127,7 @@ export default function CartPage() {
                                         ref={(input) => { if (input) input.indeterminate = selectedItems.length > 0 && !allSelected; }}
                                         disabled={cartBusy}
                                         onChange={(event) => setExcludedItemIds(event.target.checked ? new Set() : new Set(items.map((item) => item.id)))}
-                                        className={`size-4 cursor-pointer rounded accent-primary disabled:cursor-wait ${focusClass}`}
+                                        className={`size-[18px] cursor-pointer rounded accent-primary disabled:cursor-wait ${focusClass}`}
                                     />
                                     Select all
                                 </label>
@@ -164,8 +144,8 @@ export default function CartPage() {
                                     return (
                                         <li
                                             key={item.id}
-                                            className={`grid grid-cols-[16px_64px_minmax(0,1fr)] items-center gap-3 rounded-xl border bg-white p-3 shadow-[0_4px_16px_-8px_rgba(37,40,35,0.12)] transition-colors motion-reduce:transition-none sm:grid-cols-[16px_128px_minmax(0,1fr)] sm:gap-5 sm:p-5 ${
-                                                excludedItemIds.has(item.id) ? "border-border" : "border-brand-lavender"
+                                            className={`grid grid-cols-[auto_4.25rem_minmax(0,1fr)] items-center gap-3 rounded-[1.25rem] border bg-white p-3 shadow-xs sm:grid-cols-[auto_8rem_minmax(0,1fr)] sm:gap-x-5 sm:p-5 xl:grid-cols-[auto_10rem_minmax(0,1fr)] ${
+                                                excludedItemIds.has(item.id) ? "border-border/60" : "border-brand-lavender"
                                             }`}
                                         >
                                             <input
@@ -174,46 +154,41 @@ export default function CartPage() {
                                                 checked={!excludedItemIds.has(item.id)}
                                                 disabled={cartBusy}
                                                 onChange={() => toggleItem(item.id)}
-                                                className={`size-4 cursor-pointer rounded accent-primary disabled:cursor-wait ${focusClass}`}
+                                                className={`size-[18px] cursor-pointer rounded accent-primary disabled:cursor-wait sm:row-span-2 ${focusClass}`}
                                             />
-                                            <Link to={`/assets/${asset.id}`} className={`aspect-square overflow-hidden rounded-lg bg-muted ${focusClass}`} aria-label={`View ${asset.title}`}>
-                                                {CategoryIcon ? (
-                                                    <div className="flex h-full items-center justify-center text-brand-link">
-                                                        <CategoryIcon className="size-8 sm:size-12" aria-hidden="true" />
-                                                    </div>
-                                                ) : (
+                                            <Link to={`/assets/${asset.id}`} className={`grid aspect-square place-items-center overflow-hidden rounded-xl bg-linear-to-br from-brand-peach via-muted to-brand-lavender/70 text-brand-link sm:row-span-2 sm:aspect-[5/4] sm:rounded-2xl ${focusClass}`} aria-label={`View ${asset.title}`}>
+                                                {CategoryIcon ? <CategoryIcon className="size-7 sm:size-10" aria-hidden="true" /> : (
                                                     <ImageWithFallback src={thumbnail?.previewUrl ?? thumbnail?.fileUrl} alt={asset.title} className="size-full object-cover" loading="lazy"
-                                                        fallback={<div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
-                                                            <Box className="size-7" aria-hidden="true" />
-                                                            <span className="text-xs">No preview</span>
-                                                        </div>}
-                                                    />
+                                                        fallback={<Box className="size-7" aria-hidden="true" />} />
                                                 )}
                                             </Link>
-                                            <div className="min-w-0">
-                                                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                                                    <h2 className="min-w-0 text-sm leading-6 font-semibold sm:text-base">
+                                            <div className="flex min-w-0 flex-col items-start justify-between gap-x-3 gap-y-1 [overflow-wrap:anywhere] sm:flex-row sm:flex-wrap">
+                                                <div className="min-w-0">
+                                                    <h2 className="text-base font-bold tracking-tight sm:text-xl">
                                                         <Link to={`/assets/${asset.id}`} className={`rounded-sm hover:text-brand-link ${focusClass}`}>{asset.title}</Link>
                                                     </h2>
-                                                    <p className="shrink-0 text-base font-semibold tabular-nums">{formatPrice(itemPrice(item), asset.currency, currency)}</p>
+                                                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{CATEGORY_LABELS[asset.category]}</p>
                                                 </div>
-                                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+                                                <p className="font-bold tabular-nums sm:text-lg">{formatPrice(itemPrice(item), asset.currency, currency)}</p>
+                                            </div>
+                                            <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-2 sm:col-span-1">
+                                                <div className="relative min-w-0">
                                                     <select
                                                         aria-label={`License for ${asset.title}`}
                                                         value={item.licenseType}
                                                         disabled={cartBusy}
                                                         onChange={(event) => updateLicense.mutate({ cartItemId: item.id, licenseType: event.target.value as LicenseType })}
-                                                        className="max-w-full cursor-pointer rounded-md border border-border bg-muted px-2 py-1.5 text-[11px] text-brand-link focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60"
+                                                        className="home-focus h-11 max-w-full cursor-pointer appearance-none rounded-full border border-border bg-background pr-8 pl-3 text-sm font-medium disabled:cursor-wait"
                                                     >
-                                                        <option value="PERSONAL" disabled={asset.pricePersonal === null}>Personal License</option>
-                                                        <option value="COMMERCIAL" disabled={asset.priceCommercial === null}>Commercial License</option>
+                                                        <option value="PERSONAL" disabled={asset.pricePersonal === null}>Personal license</option>
+                                                        <option value="COMMERCIAL" disabled={asset.priceCommercial === null}>Commercial license</option>
                                                     </select>
-                                                    <span className="hidden size-1 rounded-full bg-muted-foreground sm:block" aria-hidden="true" />
-                                                    <span>{CATEGORY_LABELS[asset.category]}</span>
+                                                    <ChevronDown className="pointer-events-none absolute top-3.5 right-3 size-4 text-primary" aria-hidden="true" />
                                                 </div>
-                                                <button type="button" onClick={() => removeItem.mutate(item.id)} disabled={cartBusy} className={`mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-sm py-1 text-xs text-muted-foreground transition-colors hover:text-destructive disabled:cursor-wait disabled:opacity-50 motion-reduce:transition-none ${focusClass}`}>
-                                                    <Trash2 className="size-3.5" aria-hidden="true" />
-                                                    {removeItem.isPending && removeItem.variables === item.id ? "Removing…" : "Remove"}
+                                                <button type="button" onClick={() => removeItem.mutate(item.id)} disabled={cartBusy}
+                                                    className="home-focus ml-auto inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-sm text-muted-foreground hover:text-destructive disabled:cursor-wait disabled:opacity-50">
+                                                    <Trash2 size={16} aria-hidden="true" />
+                                                    <span className="max-[26rem]:sr-only">{removeItem.isPending && removeItem.variables === item.id ? "Removing…" : "Remove"}</span>
                                                     <span className="sr-only"> {asset.title}</span>
                                                 </button>
                                             </div>
@@ -224,15 +199,12 @@ export default function CartPage() {
                             {(updateLicense.isError || removeItem.isError) && (
                                 <p role="alert" className="mt-3 text-sm text-destructive">Could not {updateLicense.isError ? "update the license" : "remove the item"}. Please try again.</p>
                             )}
-                            <Link to="/marketplace" className={`mt-6 inline-flex items-center gap-2 rounded-sm py-2 text-sm font-medium text-brand-link hover:text-foreground ${focusClass}`}>
-                                <ArrowLeft className="size-4" aria-hidden="true" /> Continue Shopping
-                            </Link>
                         </section>
 
-                        <aside aria-labelledby="summary-heading" className="lg:sticky lg:top-8">
-                            <div className="rounded-xl border border-border bg-white p-6 shadow-[0_16px_48px_-24px_rgba(37,40,35,0.15)] sm:p-7">
-                                <h2 id="summary-heading" className="text-xl font-semibold tracking-[-0.035em]">Order Summary</h2>
-                                <dl className="mt-7 space-y-4 text-sm">
+                        <aside aria-labelledby="summary-heading" className="min-w-0 rounded-3xl border border-border/60 bg-linear-to-br from-muted via-white to-brand-peach/40 p-2 shadow-sm lg:sticky lg:top-24">
+                            <div className="glass-surface rounded-[1.125rem] border p-4 [--glass-opacity:65%] sm:p-6">
+                                <h2 id="summary-heading" className="text-2xl font-bold tracking-tight">Order summary</h2>
+                                <dl className="mt-6 space-y-4 text-sm [overflow-wrap:anywhere]">
                                     <div className="flex items-center justify-between gap-3">
                                         <dt className="text-muted-foreground">Subtotal <span className="text-xs">({selectedItems.length} {selectedItems.length === 1 ? "item" : "items"})</span></dt>
                                         <dd className="font-medium tabular-nums">{totalLabel}</dd>
@@ -241,33 +213,29 @@ export default function CartPage() {
                                         <dt className="text-muted-foreground">Delivery</dt>
                                         <dd className="text-xs font-medium text-brand-link">Digital download</dd>
                                     </div>
-                                    <div className="flex items-center justify-between gap-3 border-t border-border pt-5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
                                         <dt className="font-semibold">Total <span className="text-xs font-normal text-muted-foreground">({currency})</span></dt>
                                         <dd className="text-2xl font-semibold tracking-tight tabular-nums" aria-live="polite">{totalLabel}</dd>
                                     </div>
                                 </dl>
                                 {sellerGroups.size > 1 && <p className="mt-4 text-xs leading-5 text-muted-foreground">Each seller is paid separately. Other items stay in your cart.</p>}
-                                <div className="mt-6 space-y-2">
+                                <div className="mt-6 space-y-4">
                                     {Array.from(sellerGroups, ([sellerId, sellerItems]) => {
                                         const firstItem = sellerItems[0];
                                         const extraItems = sellerItems.length - 1;
                                         const groupLabel = extraItems > 0 ? `${firstItem.asset.title} + ${extraItems} more` : firstItem.asset.title;
-                                        const redirecting = checkout.isPending && checkout.variables?.cartItemIds[0] === sellerItems[0].id;
+                                        const groupTotal = sellerItems.reduce((sum, item) => sum + itemPriceIn(item, currency), 0);
+                                        const redirecting = checkout.isPending && checkout.variables?.cartItemIds[0] === firstItem.id;
                                         return (
-                                            <div key={sellerId} className="space-y-1.5">
+                                            <div key={sellerId} className="space-y-2">
                                                 {sellerGroups.size > 1 && (
-                                                    <div id={`checkout-group-${sellerId}`} className="flex items-baseline justify-between gap-2 text-xs">
-                                                        <span className="min-w-0 break-words text-muted-foreground">{groupLabel}</span>
-                                                        <span className="shrink-0 font-medium tabular-nums">
-                                                            {formatPrice(sellerItems.reduce((sum, item) => sum + itemPriceIn(item, currency), 0), currency, currency, { zeroAsFree: false })}
-                                                        </span>
-                                                    </div>
+                                                    <p id={`checkout-group-${sellerId}`} className="text-sm font-medium text-muted-foreground [overflow-wrap:anywhere]">{groupLabel}</p>
                                                 )}
                                                 <Button size="lg" onClick={() => handleCheckout(sellerItems)} disabled={cartBusy}
                                                     aria-describedby={sellerGroups.size > 1 ? `checkout-group-${sellerId}` : undefined}
-                                                    className="min-h-12 w-full gap-2 rounded-lg bg-primary text-white hover:bg-primary-hover focus-visible:ring-ring/40">
-                                                    <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />
-                                                    {redirecting ? "Redirecting…" : "Pay"}
+                                                    className="h-auto min-h-12 w-full gap-2 rounded-full py-2 text-base font-semibold whitespace-normal [overflow-wrap:anywhere] hover:bg-primary-hover">
+                                                    <LockKeyhole className="size-4" aria-hidden="true" />
+                                                    {redirecting ? "Redirecting…" : `Pay ${formatPrice(groupTotal, currency, currency, { zeroAsFree: false })}`}
                                                 </Button>
                                             </div>
                                         );
@@ -275,29 +243,17 @@ export default function CartPage() {
                                 </div>
                                 {selectedItems.length === 0 && <p className="mt-3 text-center text-xs text-muted-foreground">Select at least one asset to check out.</p>}
                                 {checkout.isError && <p role="alert" className="mt-3 text-xs leading-5 text-destructive">{checkoutError ?? "Could not start checkout. Please try again."}</p>}
-                                <p className="mt-4 text-center text-[9px] font-medium tracking-[0.14em] text-muted-foreground">SECURE PAYMENTS POWERED BY STRIPE</p>
-                                <div className="mt-3 flex items-center justify-center gap-5 text-muted-foreground" aria-hidden="true">
-                                    <CreditCard className="size-5" />
-                                    <LockKeyhole className="size-5" />
-                                    <ShieldCheck className="size-5" />
-                                </div>
-                                <div className="mt-7 flex items-start gap-3 rounded-lg bg-muted p-4">
-                                    <Info className="mt-0.5 size-4 shrink-0 text-brand-link" aria-hidden="true" />
-                                    <div>
-                                        <h3 className="text-xs font-medium">Instant Digital Delivery</h3>
-                                        <p className="mt-1 text-[11px] leading-[1.6] text-muted-foreground">Your assets will be available in your purchase history after payment is complete.</p>
-                                    </div>
-                                </div>
+                                <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                                    <ShieldCheck size={16} aria-hidden="true" />Payments powered by Stripe
+                                </p>
                             </div>
-                            <p className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                                <Download className="size-3.5" aria-hidden="true" /> Great finds. Ready for your next idea.
-                            </p>
+                            <div className="flex items-start gap-3 px-4 py-5">
+                                <Download className="mt-0.5 size-4 shrink-0 text-brand-link" aria-hidden="true" />
+                                <p className="text-sm leading-5 text-muted-foreground">Download your assets from your purchase history after payment.</p>
+                            </div>
                         </aside>
                     </div>
-                </div>
-                <footer className="border-t border-border px-5 py-7 sm:px-8">
-                    <p className="mx-auto max-w-[1136px] text-xs text-muted-foreground">PasarPixel <span className="mx-2 text-brand-lavender">/</span> Creative assets. New possibilities.</p>
-                </footer>
+                )}
             </div>
         </main>
     );

@@ -1,5 +1,5 @@
 import TwoFactorSection from "@/components/settings/TwoFactorSection";
-import FloatingShapes from "@/components/home/FloatingShapes";
+import AccountHeader from "@/components/layout/AccountHeader";
 import ChangePasswordSection from "@/components/settings/ChangePasswordSection";
 import WalletSection from "@/components/settings/WalletSection";
 import SellerStripePayments from "@/components/SellerStripePayments";
@@ -7,12 +7,13 @@ import { useAuth } from "@/hooks/useAuth";
 
 export default function SettingsPage() {
     const { user } = useAuth();
+    const isSeller = user?.roles.includes("SELLER");
 
     return (
-        <main className="relative isolate min-h-[calc(100dvh-73px)] bg-background text-foreground">
-            <FloatingShapes />
-            <div className="relative z-10 mx-auto max-w-[1104px] space-y-6 px-4 py-10 sm:px-8 sm:py-16 lg:px-12">
-                {user?.roles.includes("SELLER") && <SellerStripePayments />}
+        <main className="min-h-[calc(100dvh-73px)]">
+            <AccountHeader title="Settings" description={isSeller ? "Manage seller payments, account security and your wallet." : "Manage your account security and wallet."} />
+            <div className="catalog-content space-y-6 py-6 sm:py-8">
+                {isSeller && <SellerStripePayments />}
                 <TwoFactorSection />
                 <ChangePasswordSection />
                 <WalletSection />

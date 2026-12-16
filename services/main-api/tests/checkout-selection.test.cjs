@@ -112,6 +112,15 @@ test('checkout charges only selected assets at the stored license price', async 
     assert.equal(state.order.stripeConnectedAccountId, 'acct_seller4');
 });
 
+test('hosted checkout uses storefront colors and leaves seller identity to Stripe', async () => {
+    const { handlers, state } = fixture();
+    await handlers.createCheckoutSession(request({ currency: 'USD', cartItemIds: [2] }), response());
+    assert.deepEqual(state.session.branding_settings, {
+        background_color: '#fffaf5', button_color: '#8028f5', border_style: 'pill', font_family: 'inter',
+    });
+    assert.equal(state.sessionAccount, 'acct_seller4');
+});
+
 test('empty and malformed selections are rejected before querying or charging', async () => {
     for (const cartItemIds of [[], null, '1', [0], [-1], [1.5], ['1'], [Number.MAX_SAFE_INTEGER + 1]]) {
         const { handlers, state } = fixture();
