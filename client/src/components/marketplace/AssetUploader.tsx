@@ -322,10 +322,10 @@ function UploadSlot({
                             inputRef.current?.click();
                         }
                     }}
-                    className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                    className={`home-focus border-2 border-dashed rounded-2xl p-5 sm:p-6 text-center cursor-pointer transition-colors ${
                         isDragging
                             ? "border-brand-link bg-muted"
-                            : "border-border bg-background hover:border-brand-lavender"
+                            : "border-brand-lavender bg-muted/30 hover:border-primary"
                     }`}
                 >
                     {showThumbnail && (
@@ -359,7 +359,7 @@ function UploadSlot({
                     {files.map((f) => (
                         <li
                             key={f.id}
-                            className="flex items-center justify-between border rounded p-3"
+                            className="flex items-center justify-between border rounded-xl p-3"
                         >
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-medium">
@@ -383,7 +383,7 @@ function UploadSlot({
                     ))}
 
                     {inFlight.map((u) => (
-                        <li key={u.id} className="border rounded p-3 space-y-2">
+                        <li key={u.id} className="border rounded-xl p-3 space-y-2">
                             <div className="flex items-center justify-between">
                                 <p className="truncate text-sm font-medium">
                                     {u.file.name}
@@ -493,10 +493,10 @@ function SingleBoxUploader({ assetId }: { assetId: number }) {
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={onDrop}
                 onClick={() => inputRef.current?.click()}
-                className={`border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-colors ${
+                className={`home-focus border-2 border-dashed rounded-2xl p-5 sm:p-8 text-center cursor-pointer transition-colors ${
                     isDragging
                         ? "border-brand-link bg-muted"
-                        : "border-border bg-background hover:border-brand-lavender"
+                        : "border-brand-lavender bg-muted/30 hover:border-primary"
                 }`}
             >
                 <p className="text-muted-foreground">
@@ -531,7 +531,7 @@ function SingleBoxUploader({ assetId }: { assetId: number }) {
                     {(asset?.files ?? []).map((f) => (
                         <li
                             key={f.id}
-                            className="flex items-center justify-between border rounded p-3"
+                            className="flex items-center justify-between border rounded-xl p-3"
                         >
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-medium">
@@ -555,7 +555,7 @@ function SingleBoxUploader({ assetId }: { assetId: number }) {
                     ))}
 
                     {inFlight.map((u) => (
-                        <li key={u.id} className="border rounded p-3 space-y-2">
+                        <li key={u.id} className="border rounded-xl p-3 space-y-2">
                             <div className="flex items-center justify-between">
                                 <p className="truncate text-sm font-medium">
                                     {u.file.name}

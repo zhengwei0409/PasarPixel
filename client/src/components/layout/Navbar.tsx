@@ -28,10 +28,11 @@ export default function Navbar() {
     const isStore = useMatch('/stores/:sellerId');
     const isAsset = useMatch('/assets/:id');
     const isOrder = useMatch('/orders/:id?');
+    const isUpload = useMatch('/seller/upload/:assetId?');
     const catalogLayout = [
         '/', '/seller/listings', '/seller/store', '/login', '/register', '/forgot-password',
         '/cart', '/verify', '/checkout/success', '/seller-application', '/settings',
-    ].includes(location.pathname) || !!isMarketplace || !!isStore || !!isAsset || !!isOrder || !!sellerDashboard;
+    ].includes(location.pathname) || !!isMarketplace || !!isStore || !!isAsset || !!isOrder || !!isUpload || !!sellerDashboard;
     const contentClass = catalogLayout ? 'catalog-content' : 'home-content';
     const [menuLocation, setMenuLocation] = useState<string | null>(null);
     const menuTriggerRef = useRef<HTMLButtonElement>(null);

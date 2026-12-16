@@ -165,6 +165,7 @@ export default function UploadReviewStep({
     }
     else if (asset.pricePersonal == null && asset.priceCommercial == null)
         missing.push("Set at least one license price in Step 3.");
+    const traditional = asset.listingType === "TRADITIONAL";
     const price = (value: string | null) =>
         value == null
             ? "Unavailable"
@@ -174,11 +175,17 @@ export default function UploadReviewStep({
                     style: "currency",
                     currency: asset.currency,
                 }).format(Number(value));
+    const tiers = [
+        { label: "Personal license", amount: traditional ? price(asset.pricePersonal) : asset.priceSolPersonal ? formatSol(asset.priceSolPersonal) : "Unavailable" },
+        { label: "Commercial license", amount: traditional ? price(asset.priceCommercial) : asset.priceSolCommercial ? formatSol(asset.priceSolCommercial) : "Unavailable" },
+    ];
+    const showMedia = media.length > 0 || ["IMAGE", "THREE_D_MODEL", "VIDEO", "ANIMATION"].includes(asset.category);
     const edit = (step: "details" | "specifications" | "pricing") => (
         <Button
             type="button"
             variant="ghost"
             size="sm"
+            className="h-9 rounded-full bg-muted px-3 text-sm font-semibold text-brand-link"
             disabled={busy}
             onClick={() => onEdit(step)}
         >
@@ -197,37 +204,8 @@ export default function UploadReviewStep({
         }
     };
     return (
-        <section className="space-y-8 pt-6" aria-labelledby="review-heading">
-            <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground">
-                            FINAL REVIEW
-                        </p>
-                        <h2
-                            id="review-heading"
-                            className="text-2xl font-semibold tracking-tight sm:text-3xl"
-                        >
-                            Preview & review
-                        </h2>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            Check your listing and add the previews buyers will
-                            see.
-                        </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium text-brand-link">
-                        Final check
-                    </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1" aria-hidden="true">
-                    {[1, 2, 3].map((step) => (
-                        <div
-                            key={step}
-                            className="h-1.5 rounded-full bg-primary"
-                        />
-                    ))}
-                </div>
-            </div>
+        <section className="space-y-6" aria-labelledby="review-heading">
+            <h2 id="review-heading" className="text-2xl font-bold tracking-tight">Preview &amp; review</h2>
             {reuse.isError && sourceGlb && !sourceGlb.previewUrl && (
                 <div
                     role="alert"
@@ -249,285 +227,270 @@ export default function UploadReviewStep({
                     </Button>
                 </div>
             )}
-            <div className="space-y-5">
-                {asset.category === "IMAGE" && (
-                    <div className="space-y-4">
-                        <h3 className="font-semibold">Thumbnail</h3>
-                        {images.length ? (
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                {images.map((file, index) => (
-                                    <figure
-                                        key={file.id}
-                                        className="overflow-hidden rounded-xl border border-border bg-white"
-                                    >
-                                        <ImageWithFallback
-                                            src={publicPreview(file)}
-                                            fallback={<div role="status" className="grid aspect-square place-items-center bg-muted p-4 text-center text-sm text-muted-foreground">Preview unavailable</div>}
-                                            alt={`${asset.title} — ${index === 0 ? "thumbnail" : `preview ${index + 1}`}`}
-                                            className="aspect-square w-full object-cover"
-                                        />
-                                        <figcaption className="truncate p-3 text-xs text-muted-foreground">
-                                            {index === 0
-                                                ? "Thumbnail · "
-                                                : "Preview · "}
-                                            {fileName(file)}
-                                        </figcaption>
-                                    </figure>
-                                ))}
-                            </div>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                {originals.some((file) =>
-                                    file.fileType.startsWith("image/"),
-                                )
-                                    ? "The uploaded image preview is not available yet."
-                                    : "Upload your image in Step 1 to display its thumbnail."}
+            <div className={`grid items-start gap-6 ${showMedia ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]" : ""}`}>
+                <div className="min-w-0 space-y-5 rounded-3xl border bg-white p-5 shadow-xs empty:hidden sm:p-7">
+                    {asset.category === "IMAGE" && (
+                        <div className="space-y-4">
+                            <h3 className="text-lg font-bold">Thumbnail</h3>
+                            {images.length ? (
+                                <div className="grid gap-3 min-[420px]:grid-cols-2 [&>figure:only-child]:col-span-full">
+                                    {images.map((file, index) => (
+                                        <figure
+                                            key={file.id}
+                                            className="overflow-hidden rounded-xl border border-border bg-white"
+                                        >
+                                            <ImageWithFallback
+                                                src={publicPreview(file)}
+                                                fallback={<div role="status" className="grid aspect-square place-items-center bg-muted p-4 text-center text-sm text-muted-foreground">Preview unavailable</div>}
+                                                alt={`${asset.title} — ${index === 0 ? "thumbnail" : `preview ${index + 1}`}`}
+                                                className="aspect-square max-h-[32rem] w-full bg-muted/30 object-contain"
+                                            />
+                                            <figcaption className="truncate p-3 text-xs text-muted-foreground">
+                                                {index === 0
+                                                    ? "Thumbnail · "
+                                                    : "Preview · "}
+                                                {fileName(file)}
+                                            </figcaption>
+                                        </figure>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    {originals.some((file) =>
+                                        file.fileType.startsWith("image/"),
+                                    )
+                                        ? "The uploaded image preview is not available yet."
+                                        : "Upload your image in Step 1 to display its thumbnail."}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                    {["THREE_D_MODEL", "VIDEO", "ANIMATION"].includes(
+                        asset.category,
+                    ) && (
+                        <div inert={busy} className="space-y-4">
+                            <h3 className="text-lg font-bold">Thumbnail</h3>
+                            <AssetUploader
+                                assetId={asset.id}
+                                category={asset.category}
+                                review
+                                section="cover"
+                            />
+                        </div>
+                    )}
+                    {media.map((file) => (
+                        <div
+                            key={file.id}
+                            className="overflow-hidden rounded-xl border border-border bg-white p-4"
+                        >
+                            <p className="mb-3 truncate text-sm font-medium">
+                                {fileName(file)}
                             </p>
-                        )}
-                    </div>
-                )}
-                {["THREE_D_MODEL", "VIDEO", "ANIMATION"].includes(
-                    asset.category,
-                ) && (
-                    <div inert={busy} className="space-y-4">
-                        <h3 className="font-semibold">Thumbnail</h3>
-                        <AssetUploader
-                            assetId={asset.id}
-                            category={asset.category}
-                            review
-                            section="cover"
-                        />
-                    </div>
-                )}
-                {media.map((file) => (
-                    <div
-                        key={file.id}
-                        className="overflow-hidden rounded-xl border border-border bg-white p-4"
-                    >
-                        <p className="mb-3 truncate text-sm font-medium">
-                            {fileName(file)}
-                        </p>
-                        {file.fileType.startsWith("video/") ? (
-                            <div className="aspect-video max-h-80 overflow-hidden rounded-lg bg-muted">
-                                <MediaPreview key={publicPreview(file)} kind="video" src={publicPreview(file)!} alt={fileName(file)} />
-                            </div>
-                        ) : file.fileType.startsWith("audio/") ? (
-                            <MediaPreview key={publicPreview(file)} kind="audio" src={publicPreview(file)!} alt={fileName(file)} />
-                        ) : (
-                            <div className="h-72">
-                                <ModelViewer
-                                    key={publicPreview(file)}
-                                    src={publicPreview(file)!}
-                                    alt={asset.title}
-                                />
-                            </div>
-                        )}
-                    </div>
-                ))}
-                {["THREE_D_MODEL", "ANIMATION"].includes(asset.category) && (
-                    <div
-                        inert={busy}
-                        className="rounded-2xl border border-border bg-white p-5 sm:p-6"
-                    >
-                        <AssetUploader
-                            assetId={asset.id}
-                            category={asset.category}
-                            review
-                            section="media"
-                        />
-                    </div>
-                )}
-            </div>
-            <div className="space-y-6 rounded-2xl border border-border bg-white p-5 sm:p-7">
-                <h3 className="text-lg font-semibold">Final review summary</h3>
-                <div className="grid gap-6 sm:grid-cols-2">
-                    <div className="min-w-0">
-                        <div className="mb-3 flex items-center justify-between gap-2">
-                            <h4 className="text-xs font-medium tracking-wider text-muted-foreground">
-                                ASSET DETAILS
-                            </h4>
-                            {edit("details")}
+                            {file.fileType.startsWith("video/") ? (
+                                <div className="aspect-video max-h-80 overflow-hidden rounded-lg bg-muted">
+                                    <MediaPreview key={publicPreview(file)} kind="video" src={publicPreview(file)!} alt={fileName(file)} />
+                                </div>
+                            ) : file.fileType.startsWith("audio/") ? (
+                                <MediaPreview key={publicPreview(file)} kind="audio" src={publicPreview(file)!} alt={fileName(file)} />
+                            ) : (
+                                <div className="h-72">
+                                    <ModelViewer
+                                        key={publicPreview(file)}
+                                        src={publicPreview(file)!}
+                                        alt={asset.title}
+                                    />
+                                </div>
+                            )}
                         </div>
-                        <p className="break-words font-semibold">
-                            {asset.title}
-                        </p>
-                        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">
-                            {asset.description || "No description provided."}
-                        </p>
-                        <dl className="mt-4 space-y-2 text-sm">
-                            <div>
-                                <dt className="inline text-muted-foreground">
-                                    Category:{" "}
-                                </dt>
-                                <dd className="inline">
-                                    {categories[asset.category]}
-                                </dd>
-                            </div>
-                            {asset.audioType && (
-                                <div>
-                                    <dt className="inline text-muted-foreground">
-                                        Audio type:{" "}
-                                    </dt>
-                                    <dd className="inline">
-                                        {asset.audioType === "MUSIC"
-                                            ? "Music"
-                                            : "Sound effect"}
-                                    </dd>
-                                </div>
-                            )}
-                            <div>
-                                <dt className="inline text-muted-foreground">
-                                    AI generated:{" "}
-                                </dt>
-                                <dd className="inline">
-                                    {asset.isAiGenerated ? "Yes" : "No"}
-                                </dd>
-                            </div>
-                        </dl>
-                    </div>
-                    <div>
-                        <div className="mb-3 flex items-center justify-between gap-2">
-                            <h4 className="text-xs font-medium tracking-wider text-muted-foreground">
-                                TECHNICAL SPECIFICATIONS
-                            </h4>
-                            {edit("specifications")}
+                    ))}
+                    {["THREE_D_MODEL", "ANIMATION"].includes(asset.category) && (
+                        <div
+                            inert={busy}
+                            className="rounded-2xl border border-border bg-white p-5 sm:p-6"
+                        >
+                            <AssetUploader
+                                assetId={asset.id}
+                                category={asset.category}
+                                review
+                                section="media"
+                            />
                         </div>
-                        <dl className="space-y-2 text-sm">
-                            <div>
-                                <dt className="text-muted-foreground">
-                                    Format
-                                </dt>
-                                <dd className="mt-1 font-medium">
-                                    {specs?.formats
-                                        ?.map(
-                                            (format) =>
-                                                FORMAT_OPTIONS[
-                                                    asset.category
-                                                ].find(
-                                                    (option) =>
-                                                        option.value === format,
-                                                )?.label ?? format,
-                                        )
-                                        .join(", ") || "Not specified"}
-                                </dd>
-                            </div>
-                            {specs?.orientation && (
-                                <div>
-                                    <dt className="inline text-muted-foreground">
-                                        Orientation:{" "}
-                                    </dt>
-                                    <dd className="inline">
-                                        {ORIENTATION_OPTIONS.find(
-                                            (option) =>
-                                                option.value ===
-                                                specs.orientation,
-                                        )?.label ?? specs.orientation}
-                                    </dd>
-                                </div>
-                            )}
-                            {specs?.width && specs.height && (
-                                <div>
-                                    <dt className="inline text-muted-foreground">
-                                        Dimensions:{" "}
-                                    </dt>
-                                    <dd className="inline">
-                                        {specs.width} × {specs.height} px
-                                    </dd>
-                                </div>
-                            )}
-                            {specs?.durationSeconds != null && (
-                                <div>
-                                    <dt className="inline text-muted-foreground">
-                                        Duration:{" "}
-                                    </dt>
-                                    <dd className="inline">
-                                        {specs.durationSeconds} seconds
-                                    </dd>
-                                </div>
-                            )}
-                            {specs?.frameRate != null && (
-                                <div>
-                                    <dt className="inline text-muted-foreground">
-                                        Frame rate:{" "}
-                                    </dt>
-                                    <dd className="inline">
-                                        {specs.frameRate} fps
-                                    </dd>
-                                </div>
-                            )}
-                        </dl>
-                    </div>
+                    )}
                 </div>
-                <div className="border-t border-border pt-5">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h4 className="text-xs font-medium tracking-wider text-muted-foreground">
-                            LICENSE & PRICING
-                        </h4>
-                        {edit("pricing")}
+                <div className="min-w-0 space-y-6 rounded-3xl border bg-white p-5 shadow-xs sm:p-7">
+                    <h3 className="text-xl font-bold tracking-tight">Final review summary</h3>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        <div className="min-w-0">
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-xs font-semibold tracking-wider text-brand-link">
+                                    ASSET DETAILS
+                                </h4>
+                                {edit("details")}
+                            </div>
+                            <p className="break-words font-semibold">
+                                {asset.title}
+                            </p>
+                            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                                {asset.description || "No description provided."}
+                            </p>
+                            <dl className="mt-4 space-y-2 text-sm">
+                                <div>
+                                    <dt className="inline text-muted-foreground">
+                                        Category:{" "}
+                                    </dt>
+                                    <dd className="inline">
+                                        {categories[asset.category]}
+                                    </dd>
+                                </div>
+                                {asset.audioType && (
+                                    <div>
+                                        <dt className="inline text-muted-foreground">
+                                            Audio type:{" "}
+                                        </dt>
+                                        <dd className="inline">
+                                            {asset.audioType === "MUSIC"
+                                                ? "Music"
+                                                : "Sound effect"}
+                                        </dd>
+                                    </div>
+                                )}
+                                <div>
+                                    <dt className="inline text-muted-foreground">
+                                        AI generated:{" "}
+                                    </dt>
+                                    <dd className="inline">
+                                        {asset.isAiGenerated ? "Yes" : "No"}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <div>
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-xs font-semibold tracking-wider text-brand-link">
+                                    TECHNICAL SPECIFICATIONS
+                                </h4>
+                                {edit("specifications")}
+                            </div>
+                            <dl className="space-y-2 text-sm">
+                                <div>
+                                    <dt className="text-muted-foreground">
+                                        Format
+                                    </dt>
+                                    <dd className="mt-1 font-medium">
+                                        {specs?.formats
+                                            ?.map(
+                                                (format) =>
+                                                    FORMAT_OPTIONS[
+                                                        asset.category
+                                                    ].find(
+                                                        (option) =>
+                                                            option.value === format,
+                                                    )?.label ?? format,
+                                            )
+                                            .join(", ") || "Not specified"}
+                                    </dd>
+                                </div>
+                                {specs?.orientation && (
+                                    <div>
+                                        <dt className="inline text-muted-foreground">
+                                            Orientation:{" "}
+                                        </dt>
+                                        <dd className="inline">
+                                            {ORIENTATION_OPTIONS.find(
+                                                (option) =>
+                                                    option.value ===
+                                                    specs.orientation,
+                                            )?.label ?? specs.orientation}
+                                        </dd>
+                                    </div>
+                                )}
+                                {specs?.width && specs.height && (
+                                    <div>
+                                        <dt className="inline text-muted-foreground">
+                                            Dimensions:{" "}
+                                        </dt>
+                                        <dd className="inline">
+                                            {specs.width} × {specs.height} px
+                                        </dd>
+                                    </div>
+                                )}
+                                {specs?.durationSeconds != null && (
+                                    <div>
+                                        <dt className="inline text-muted-foreground">
+                                            Duration:{" "}
+                                        </dt>
+                                        <dd className="inline">
+                                            {specs.durationSeconds} seconds
+                                        </dd>
+                                    </div>
+                                )}
+                                {specs?.frameRate != null && (
+                                    <div>
+                                        <dt className="inline text-muted-foreground">
+                                            Frame rate:{" "}
+                                        </dt>
+                                        <dd className="inline">
+                                            {specs.frameRate} fps
+                                        </dd>
+                                    </div>
+                                )}
+                            </dl>
+                        </div>
                     </div>
-                    <p className="mb-3 text-sm font-medium">
-                        {asset.listingType === "TRADITIONAL"
-                            ? "Traditional license"
-                            : "Blockchain license"}
-                    </p>
-                    {asset.listingType === "TRADITIONAL" ? (
+                    <div className="border-t border-border pt-5">
+                        <div className="mb-3 flex flex-wrap items-center justify-between">
+                            <h4 className="text-xs font-semibold tracking-wider text-brand-link">
+                                LICENSE & PRICING
+                            </h4>
+                            {edit("pricing")}
+                        </div>
+                        <p className="mb-3 text-sm font-medium">
+                            {traditional ? "Traditional license" : "Blockchain license"}
+                        </p>
                         <div className="grid gap-3 sm:grid-cols-2">
-                            {[
-                                ["Personal license", asset.pricePersonal],
-                                ["Commercial license", asset.priceCommercial],
-                            ].map(([label, value]) => (
-                                <div
-                                    key={label}
-                                    className="rounded-xl bg-background p-4"
-                                >
-                                    <p className="text-sm text-muted-foreground">
-                                        {label}
-                                    </p>
-                                    <p className="mt-1 font-semibold">
-                                        {price(value)}
-                                    </p>
-                                    <p className="mt-1 text-xs text-muted-foreground">
-                                        {asset.currency}
+                            {tiers.map(({ label, amount }) => (
+                                <div key={label} className="rounded-xl bg-muted/40 p-4">
+                                    <p className="text-sm text-muted-foreground">{label}</p>
+                                    <p className="mt-1 text-lg font-bold text-brand-link tabular-nums [overflow-wrap:anywhere]">
+                                        {amount}
                                     </p>
                                 </div>
                             ))}
                         </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground">
-                            Personal: {asset.priceSolPersonal ? formatSol(asset.priceSolPersonal) : "Unavailable"}. Commercial: {asset.priceSolCommercial ? formatSol(asset.priceSolCommercial) : "Unavailable"}.
-                            After approval, mint your Master NFT from My Listings.
-                        </p>
-                    )}
-                </div>
-                <div className="border-t border-border pt-5">
-                    <h4 className="mb-3 text-xs font-medium tracking-wider text-muted-foreground">
-                        FILES INCLUDED · {originals.length} SOURCE FILES
-                    </h4>
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                        {asset.files.map((file) => (
-                            <li
-                                key={file.id}
-                                className="flex min-w-0 items-center gap-3 rounded-xl bg-background p-3"
-                            >
-                                <FileArchive className="size-5 shrink-0 text-brand-link" />
-                                <div className="min-w-0">
-                                    <p
-                                        className="truncate text-sm font-medium"
-                                        title={fileName(file)}
-                                    >
-                                        {fileName(file)}
-                                    </p>
-                                    <p className="break-all text-xs text-muted-foreground">
-                                        {size(file.fileSize)} ·{" "}
-                                        {file.purpose === "ORIGINAL"
-                                            ? "Source file"
-                                            : "Public preview"}{" "}
-                                        · {file.fileType}
-                                    </p>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                        {!traditional && (
+                            <p className="mt-3 text-sm text-muted-foreground">After approval, mint your Master NFT from My Listings.</p>
+                        )}
+                    </div>
+                    <div className="border-t border-border pt-5">
+                        <h4 className="mb-3 text-xs font-semibold tracking-wider text-brand-link">
+                            FILES INCLUDED · {originals.length} {originals.length === 1 ? "SOURCE FILE" : "SOURCE FILES"}
+                        </h4>
+                        <ul className="grid gap-3 sm:grid-cols-2">
+                            {asset.files.map((file) => (
+                                <li
+                                    key={file.id}
+                                    className="flex min-w-0 items-center gap-3 rounded-xl bg-muted/40 p-3"
+                                >
+                                    <FileArchive className="size-5 shrink-0 text-brand-link" />
+                                    <div className="min-w-0">
+                                        <p
+                                            className="truncate text-sm font-medium"
+                                            title={fileName(file)}
+                                        >
+                                            {fileName(file)}
+                                        </p>
+                                        <p className="break-all text-xs text-muted-foreground">
+                                            {size(file.fileSize)} ·{" "}
+                                            {file.purpose === "ORIGINAL"
+                                                ? "Source file"
+                                                : "Public preview"}{" "}
+                                            · {file.fileType}
+                                        </p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
             </div>
             {missing.length > 0 && (
@@ -559,20 +522,20 @@ export default function UploadReviewStep({
                     Draft saved. You can return to it from My Listings.
                 </p>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 max-sm:flex-col max-sm:items-stretch">
                 <Button
                     variant="ghost"
-                    className="h-11 px-3"
+                    className="h-12 rounded-full px-4 text-base font-semibold text-brand-link"
                     disabled={busy}
                     onClick={() => onEdit("pricing")}
                 >
                     <ArrowLeft className="size-4" />
                     Back
                 </Button>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex gap-3 max-sm:flex-col">
                     <Button
                         variant="secondary"
-                        className="h-11 px-5"
+                        className="h-12 rounded-full px-5 text-base font-semibold hover:bg-brand-lavender/50"
                         disabled={busy}
                         onClick={() => void save()}
                     >
@@ -580,7 +543,7 @@ export default function UploadReviewStep({
                         Save draft
                     </Button>
                     <Button
-                        className="h-11 px-6"
+                        className="min-h-12 h-auto rounded-full px-6 py-2 text-base font-semibold whitespace-normal hover:bg-primary-hover"
                         disabled={busy || missing.length > 0}
                         onClick={onSubmit}
                     >

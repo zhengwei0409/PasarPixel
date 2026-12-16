@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Eye } from "lucide-react";
+import AccountHeader from "@/components/layout/AccountHeader";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
     Tabs,
@@ -15,7 +17,15 @@ import { Button } from "@/components/ui/button";
 import { StatusPanel } from "@/components/ui/status-panel";
 import { getErrorMessage } from "../lib/errors";
 
-type TabValue = "details" | "specifications" | "pricing" | "submit";
+const steps = [
+    { value: "details", label: "Details & files" },
+    { value: "specifications", label: "Specifications" },
+    { value: "pricing", label: "Pricing" },
+    { value: "submit", label: "Preview" },
+] as const;
+
+type TabValue = (typeof steps)[number]["value"];
+const listingsLink = { to: "/seller/listings", label: "My listings" };
 
 export default function SellerUploadPage() {
     const params = useParams<{ assetId?: string }>();
@@ -38,19 +48,25 @@ export default function SellerUploadPage() {
 
     const [tab, setTab] = useState<TabValue>("details");
     const [draftSaved, setDraftSaved] = useState(false);
+    const stepBar = useRef<HTMLDivElement>(null);
+
+    function showStep(next: TabValue) {
+        setTab(next);
+        stepBar.current?.scrollIntoView({ block: "nearest" });
+    }
 
     if (validDraftId && assetLoading) {
-        return <main className="home-content py-8"><p role="status" className="text-muted-foreground">Loading draft…</p></main>;
+        return <main className="catalog-content py-6 sm:py-8"><p role="status" className="text-muted-foreground">Loading draft…</p></main>;
     }
 
     if (params.assetId && !asset) {
         return (
-            <main className="home-content py-8">
+            <main className="catalog-content py-6 sm:py-8">
                 <StatusPanel title={validDraftId ? "Draft unavailable" : "Draft not found"}
                     description={assetError ? getErrorMessage(assetError, "We couldn’t load this draft.") : "Check My Listings for your current drafts."}
                     actions={<>
-                        {validDraftId && <Button disabled={draftFetching} onClick={() => void refetchDraft()}>Try again</Button>}
-                        <Button asChild variant="outline"><Link to="/seller/listings">Back to My Listings</Link></Button>
+                        {validDraftId && <Button className="h-11 rounded-full px-5" disabled={draftFetching} onClick={() => void refetchDraft()}>Try again</Button>}
+                        <Button asChild variant="outline" className="h-11 rounded-full px-5 font-semibold text-brand-link"><Link to="/seller/listings">Back to My Listings</Link></Button>
                     </>}
                 />
             </main>
@@ -59,10 +75,10 @@ export default function SellerUploadPage() {
 
     if (urlAssetId && asset && asset.status !== "DRAFT") {
         return (
-            <main className="home-content py-8">
+            <main className="catalog-content py-6 sm:py-8">
                 <StatusPanel title="This draft can’t be edited"
                     description={`Current listing status: ${asset.status.replaceAll("_", " ").toLowerCase()}.`}
-                    actions={<Button asChild variant="outline"><Link to="/seller/listings">Back to My Listings</Link></Button>}
+                    actions={<Button asChild variant="outline" className="h-11 rounded-full px-5 font-semibold text-brand-link"><Link to="/seller/listings">Back to My Listings</Link></Button>}
                 />
             </main>
         );
@@ -71,127 +87,87 @@ export default function SellerUploadPage() {
     const hasAsset = !!urlAssetId && !!asset;
 
     return (
-        <div className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-8 sm:py-12">
-            <div className="max-w-[880px] mx-auto space-y-8">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-3xl font-semibold tracking-tight">
-                            {urlAssetId ? "Edit your asset" : "Upload an asset"}
-                        </h1>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            Give your creation a home in the marketplace.
-                        </p>
-                    </div>
-                </div>
-
-                <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)}>
-                    <TabsList className="grid w-full grid-cols-2 gap-1 group-data-horizontal/tabs:h-auto sm:grid-cols-4">
-                        <TabsTrigger value="details" className="flex-1">
-                            1. Details & files
-                        </TabsTrigger>
-                        <TabsTrigger
-                            value="specifications"
-                            disabled={!hasAsset}
-                            className="flex-1"
-                        >
-                            2. Specifications
-                        </TabsTrigger>
-                        <TabsTrigger
-                            value="pricing"
-                            disabled={!hasAsset}
-                            className="flex-1"
-                        >
-                            3. Pricing
-                        </TabsTrigger>
-                        <TabsTrigger
-                            value="submit"
-                            disabled={!hasAsset}
-                            className="flex-1"
-                        >
-                            Preview
-                        </TabsTrigger>
+        <main className="min-h-[calc(100dvh-73px)]">
+            <Tabs value={tab} onValueChange={(v) => setTab(v as TabValue)} className="gap-0">
+                <AccountHeader
+                    title={urlAssetId ? "Edit your asset" : "Upload an asset"}
+                    back={listingsLink}
+                >
+                    <TabsList ref={stepBar} aria-label="Upload steps" className="glass-surface mt-6 scroll-mt-24 grid w-full grid-cols-2 gap-1 rounded-3xl border p-1.5 group-data-horizontal/tabs:h-auto md:grid-cols-4 md:rounded-full">
+                        {steps.map(({ value, label }, index) => (
+                            <TabsTrigger
+                                key={value}
+                                value={value}
+                                disabled={value !== "details" && !hasAsset}
+                                className="h-auto min-h-12 cursor-pointer gap-2 rounded-full px-1 font-semibold text-muted-foreground hover:bg-white/50 data-active:bg-primary data-active:text-white disabled:opacity-70 max-[24rem]:flex-col max-[24rem]:gap-1 max-[24rem]:py-2 sm:text-base"
+                            >
+                                <span className={`grid size-6 shrink-0 place-items-center rounded-full text-sm ${tab === value ? "bg-white/20" : "bg-white/75 text-brand-link"}`}>
+                                    {value === "submit" ? <Eye aria-hidden="true" /> : index + 1}
+                                </span>
+                                {label}
+                            </TabsTrigger>
+                        ))}
                     </TabsList>
-
-                    <TabsContent value="details">
-                        <section className="pt-6">
-                            <div className="mb-8 space-y-4">
-                                <div className="flex items-center justify-between gap-4">
-                                    <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                                        Step 1 of 3: Asset details
-                                    </h2>
-                                    <span className="text-xs text-muted-foreground">
-                                        33% complete
-                                    </span>
-                                </div>
-                                <div
-                                    role="progressbar"
-                                    aria-label="Upload steps"
-                                    aria-valuenow={1}
-                                    aria-valuemin={0}
-                                    aria-valuemax={3}
-                                    className="h-1.5 overflow-hidden rounded-full bg-border"
-                                >
-                                    <div className="h-full w-1/3 rounded-full bg-primary" />
-                                </div>
-                            </div>
-                            {draftSaved && (
-                                <p
-                                    role="status"
-                                    className="mb-6 rounded-xl border border-border bg-muted p-3 text-sm text-brand-link"
-                                >
-                                    Draft saved. You can return to it from My
-                                    Listings.
-                                </p>
-                            )}
-                            <UploadDetailsStep
-                                key={asset?.id ?? "new"}
-                                asset={asset}
-                                onSaved={(assetId, next) => {
-                                    setDraftSaved(!next);
-                                    if (!urlAssetId)
-                                        navigate(`/seller/upload/${assetId}`, {
-                                            replace: true,
-                                        });
-                                    if (next) setTab("specifications");
-                                }}
-                            />
-                        </section>
+                </AccountHeader>
+                <div className="catalog-content py-6 sm:py-8">
+                    <TabsContent value="details" className="text-base">
+                        {draftSaved && (
+                            <p
+                                role="status"
+                                className="mb-6 rounded-xl border border-border bg-muted p-3 text-sm text-brand-link"
+                            >
+                                Draft saved. You can return to it from My
+                                Listings.
+                            </p>
+                        )}
+                        <UploadDetailsStep
+                            key={asset?.id ?? "new"}
+                            asset={asset}
+                            onSaved={(assetId, next) => {
+                                setDraftSaved(!next);
+                                if (!urlAssetId)
+                                    navigate(`/seller/upload/${assetId}`, {
+                                        replace: true,
+                                    });
+                                if (next) showStep("specifications");
+                            }}
+                        />
                     </TabsContent>
 
                     <TabsContent
                         value="specifications"
                         forceMount
-                        className="data-[state=inactive]:hidden"
+                        className="text-base data-[state=inactive]:hidden"
                     >
                         {asset && (
                             <UploadSpecificationsStep
                                 key={`${asset.id}-${asset.category}`}
                                 asset={asset}
-                                onBack={() => setTab("details")}
-                                onNext={() => setTab("pricing")}
+                                onBack={() => showStep("details")}
+                                onNext={() => showStep("pricing")}
                             />
                         )}
                     </TabsContent>
                     <TabsContent
                         value="pricing"
                         forceMount
-                        className="data-[state=inactive]:hidden"
+                        className="text-base data-[state=inactive]:hidden"
                     >
                         {asset && (
                             <UploadPricingStep
                                 key={asset.id}
                                 asset={asset}
-                                onBack={() => setTab("specifications")}
-                                onNext={() => setTab("submit")}
+                                onBack={() => showStep("specifications")}
+                                onNext={() => showStep("submit")}
                             />
                         )}
                     </TabsContent>
 
-                    <TabsContent value="submit">
+                    <TabsContent value="submit" className="text-base">
                         {asset && (
                             <UploadReviewStep
                                 asset={asset}
-                                onEdit={setTab}
+                                onEdit={showStep}
                                 isSubmitting={isSubmitting}
                                 submitError={submitError}
                                 onSubmit={() =>
@@ -203,8 +179,8 @@ export default function SellerUploadPage() {
                             />
                         )}
                     </TabsContent>
-                </Tabs>
-            </div>
-        </div>
+                </div>
+            </Tabs>
+        </main>
     );
 }

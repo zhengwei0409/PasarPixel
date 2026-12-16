@@ -38,7 +38,7 @@ const labels = {
     SOUND_EFFECT: "Audio",
 };
 const fieldClass =
-    "h-12 data-[size=default]:h-12 w-full rounded-xl border-border bg-white px-4 shadow-none";
+    "h-12 data-[size=default]:h-12 w-full rounded-xl border-control/60 bg-white px-4 text-base shadow-none md:text-base";
 
 interface Props {
     asset: AssetWithFiles;
@@ -94,7 +94,7 @@ function SpecificationsForm({
         label: string,
         placeholder: string,
     ) => (
-        <div className="space-y-2.5">
+        <div className="min-w-0 space-y-2.5">
             <Label htmlFor={`spec-${field}`}>{label}</Label>
             <Input
                 id={`spec-${field}`}
@@ -160,42 +160,12 @@ function SpecificationsForm({
     };
 
     return (
-        <section className="pt-6" aria-labelledby="specifications-heading">
-            <div className="mb-8 space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground">
-                            STEP 2 OF 3
-                        </p>
-                        <h2
-                            id="specifications-heading"
-                            className="text-2xl font-semibold tracking-tight sm:text-3xl"
-                        >
-                            Technical specifications
-                        </h2>
-                    </div>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                        67% complete
-                    </span>
-                </div>
-                <div
-                    role="progressbar"
-                    aria-label="Upload steps"
-                    aria-valuenow={2}
-                    aria-valuemin={0}
-                    aria-valuemax={3}
-                    className="h-1.5 overflow-hidden rounded-full bg-border"
-                >
-                    <div className="h-full w-2/3 rounded-full bg-primary" />
-                </div>
-            </div>
-            <div className="mb-8 flex flex-wrap items-center gap-3">
-                <span className="rounded-lg border border-border bg-muted px-3 py-1.5 text-sm font-medium text-brand-link">
+        <section className="rounded-3xl border bg-white p-5 shadow-xs sm:p-7" aria-labelledby="specifications-heading">
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+                <h2 id="specifications-heading" className="text-2xl font-bold tracking-tight">Technical specifications</h2>
+                <span className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold text-brand-link">
                     {labels[asset.category]}
                 </span>
-                <p className="text-sm text-muted-foreground">
-                    Specify what’s included in your download.
-                </p>
             </div>
             <form
                 onSubmit={(event) => {
@@ -206,10 +176,10 @@ function SpecificationsForm({
             >
                 <fieldset
                     disabled={update.isPending}
-                    className="space-y-8 disabled:opacity-70"
+                    className="min-w-0 space-y-7 disabled:opacity-70"
                 >
                     <div className="space-y-4">
-                        <h3 className="flex items-center gap-2 text-base font-semibold">
+                        <h3 className="flex items-center gap-2 text-lg font-semibold">
                             <SlidersHorizontal
                                 className="size-4 text-brand-link"
                                 aria-hidden="true"
@@ -228,7 +198,7 @@ function SpecificationsForm({
                         </p>
                         <fieldset
                             aria-describedby="format-help"
-                            className="flex flex-wrap gap-3"
+                            className="min-w-0 flex flex-wrap gap-3"
                         >
                             <legend className="sr-only">
                                 Download file format (required)
@@ -236,7 +206,7 @@ function SpecificationsForm({
                             {options.map((option) => (
                                 <label
                                     key={option.value}
-                                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${format === option.value ? "border-brand-lavender bg-muted font-medium text-foreground" : "border-border bg-white text-muted-foreground hover:border-brand-lavender"}`}
+                                    className={`flex cursor-pointer items-center gap-2.5 rounded-full border px-4 py-3 text-sm ${format === option.value ? "border-primary bg-muted/60 font-semibold text-brand-link" : "border-border bg-white text-muted-foreground hover:border-brand-lavender"}`}
                                 >
                                     <input
                                         type="radio"
@@ -257,15 +227,15 @@ function SpecificationsForm({
                     {(visual || timed) && (
                         <div className="space-y-5 border-t pt-6">
                             <div>
-                                <h3 className="font-semibold">Attributes</h3>
+                                <h3 className="text-lg font-semibold">Attributes</h3>
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     Add specifications for your main source
                                     file. Measurements are optional.
                                 </p>
                             </div>
-                            <div className="grid gap-6 sm:grid-cols-2">
+                            <div className="grid gap-5 md:grid-cols-2">
                                 {asset.category === "SOUND_EFFECT" && (
-                                    <div className="space-y-2.5">
+                                    <div className="min-w-0 space-y-2.5">
                                         <Label htmlFor="spec-audio-type">
                                             Audio type
                                         </Label>
@@ -298,7 +268,7 @@ function SpecificationsForm({
                                 )}
                                 {visual && (
                                     <>
-                                        <div className="space-y-2.5">
+                                        <div className="min-w-0 space-y-2.5">
                                             <Label htmlFor="spec-orientation">
                                                 Orientation
                                             </Label>
@@ -343,7 +313,7 @@ function SpecificationsForm({
                                                 </SelectContent>
                                             </Select>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-3">
+                                        <div className="grid gap-3 min-[390px]:grid-cols-2">
                                             {measurement(
                                                 "width",
                                                 "Width (pixels)",
@@ -372,7 +342,7 @@ function SpecificationsForm({
                             </div>
                         </div>
                     )}
-                    <div className="rounded-xl border bg-white p-4">
+                    <div className="rounded-2xl bg-muted/40 p-5">
                         <p className="mb-3 flex items-center gap-2 text-sm font-medium">
                             <FileArchive
                                 className="size-4 text-ring"
@@ -412,23 +382,23 @@ function SpecificationsForm({
                         Technical specifications saved to your draft.
                     </p>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 max-sm:flex-col max-sm:items-stretch">
                     <Button
                         type="button"
                         variant="ghost"
                         disabled={update.isPending}
-                        className="h-11 px-3"
+                        className="h-12 rounded-full px-4 text-base font-semibold text-brand-link"
                         onClick={onBack}
                     >
                         <ArrowLeft className="size-4" />
                         Back
                     </Button>
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 max-sm:flex-col">
                         <Button
                             type="button"
                             variant="secondary"
                             disabled={update.isPending}
-                            className="h-11 px-5"
+                            className="h-12 rounded-full px-5 text-base font-semibold hover:bg-brand-lavender/50"
                             onClick={() => void save(false)}
                         >
                             <Check className="size-4" />
@@ -437,7 +407,7 @@ function SpecificationsForm({
                         <Button
                             type="submit"
                             disabled={update.isPending}
-                            className="h-11 px-6"
+                            className="min-h-12 h-auto rounded-full px-6 py-2 text-base font-semibold whitespace-normal hover:bg-primary-hover"
                         >
                             {update.isPending ? (
                                 <>

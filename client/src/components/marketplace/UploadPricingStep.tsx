@@ -104,38 +104,8 @@ export default function UploadPricingStep({
     };
 
     return (
-        <section className="pt-6" aria-labelledby="pricing-heading">
-            <div className="mb-8 space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <p className="mb-2 text-xs font-medium tracking-wider text-muted-foreground">
-                            STEP 3 OF 3
-                        </p>
-                        <h2
-                            id="pricing-heading"
-                            className="text-2xl font-semibold tracking-tight sm:text-3xl"
-                        >
-                            Pricing & licensing
-                        </h2>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            Choose a license type and set your asset’s pricing.
-                        </p>
-                    </div>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                        100% complete
-                    </span>
-                </div>
-                <div
-                    role="progressbar"
-                    aria-label="Upload steps"
-                    aria-valuenow={3}
-                    aria-valuemin={0}
-                    aria-valuemax={3}
-                    className="h-1.5 overflow-hidden rounded-full bg-border"
-                >
-                    <div className="h-full w-full rounded-full bg-primary" />
-                </div>
-            </div>
+        <section className="rounded-3xl border bg-white p-5 shadow-xs sm:p-7" aria-labelledby="pricing-heading">
+            <h2 id="pricing-heading" className="mb-6 text-2xl font-bold tracking-tight">Pricing &amp; licensing</h2>
             <form
                 noValidate
                 onSubmit={(event) => {
@@ -146,10 +116,10 @@ export default function UploadPricingStep({
             >
                 <fieldset
                     disabled={update.isPending}
-                    className="space-y-8 disabled:opacity-70"
+                    className="min-w-0 space-y-6 disabled:opacity-70"
                 >
-                    <fieldset className="space-y-3">
-                        <legend className="mb-3 text-sm font-medium">
+                    <fieldset className="min-w-0">
+                        <legend className="mb-3 text-lg font-semibold">
                             License type
                         </legend>
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -173,7 +143,7 @@ export default function UploadPricingStep({
                             ).map((option) => (
                                 <label
                                     key={option.value}
-                                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-5 transition-colors ${listingType === option.value ? "border-brand-link bg-muted" : "border-border bg-white hover:border-brand-lavender"}`}
+                                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 sm:p-5 transition-colors ${listingType === option.value ? "border-primary bg-muted/55" : "border-border bg-white hover:border-brand-lavender"}`}
                                 >
                                     <input
                                         type="radio"
@@ -202,7 +172,7 @@ export default function UploadPricingStep({
                             ))}
                         </div>
                     </fieldset>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-muted/40 p-4 sm:p-5">
                         <div>
                             <Label
                                 htmlFor={traditional ? "pricing-currency" : undefined}
@@ -267,7 +237,7 @@ export default function UploadPricingStep({
                         ).map((tier) => (
                             <div
                                 key={tier.field}
-                                className="rounded-2xl border border-border bg-white p-6 sm:p-7"
+                                className="flex min-w-0 flex-col rounded-2xl border bg-white p-4 sm:p-6"
                             >
                                 <h3 className="flex items-center gap-3 text-lg font-semibold">
                                     <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-brand-link">
@@ -278,12 +248,12 @@ export default function UploadPricingStep({
                                     </span>
                                     {tier.title}
                                 </h3>
-                                <p className="mb-7 mt-4 text-sm text-muted-foreground">
+                                <p className="mb-5 mt-3 flex-1 text-sm text-muted-foreground">
                                     {tier.description}
                                 </p>
                                 <Label
                                     htmlFor={`pricing-${tier.field}`}
-                                    className="mb-2 block text-xs font-medium tracking-wider"
+                                    className="mb-2 block text-sm font-semibold text-brand-link"
                                 >
                                     PRICE ({traditional ? currency : "SOL"})
                                 </Label>
@@ -304,7 +274,7 @@ export default function UploadPricingStep({
                                         placeholder="Enter price"
                                         value={traditional ? prices[tier.field] : solPrices[tier.solField]}
                                         aria-describedby="pricing-help"
-                                        className="h-12 rounded-xl border-border bg-background pl-12 shadow-none"
+                                        className="h-12 rounded-xl border-control/60 bg-white pl-14 shadow-none md:text-base"
                                         onChange={(event) => {
                                             dirty();
                                             if (traditional) {
@@ -358,23 +328,23 @@ export default function UploadPricingStep({
                         License and pricing saved.
                     </p>
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5 max-sm:flex-col max-sm:items-stretch">
                     <Button
                         type="button"
                         variant="ghost"
                         disabled={update.isPending}
-                        className="h-11 px-3"
+                        className="h-12 rounded-full px-4 text-base font-semibold text-brand-link"
                         onClick={onBack}
                     >
                         <ArrowLeft className="size-4" />
                         Back
                     </Button>
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex gap-3 max-sm:flex-col">
                         <Button
                             type="button"
                             variant="secondary"
                             disabled={update.isPending}
-                            className="h-11 px-5"
+                            className="h-12 rounded-full px-5 text-base font-semibold hover:bg-brand-lavender/50"
                             onClick={() => void save(false)}
                         >
                             <Check className="size-4" />
@@ -383,7 +353,7 @@ export default function UploadPricingStep({
                         <Button
                             type="submit"
                             disabled={update.isPending}
-                            className="h-11 px-6"
+                            className="min-h-12 h-auto rounded-full px-6 py-2 text-base font-semibold whitespace-normal hover:bg-primary-hover"
                         >
                             {update.isPending ? (
                                 <>
