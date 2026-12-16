@@ -1,10 +1,9 @@
 import { Prisma } from "@prisma/client";
 import type { Request, Response } from "express";
-import { ACTIVITY_CATEGORIES, type AdminActivityEntry, type AdminActivityFilters } from "../../../../shared/types/adminActivityLog";
+import { ACTIVITY_CATEGORIES, ADMIN_ACTIVITY_PAGE_SIZE as PAGE_SIZE, type AdminActivityEntry, type AdminActivityFilters } from "../../../../shared/types/adminActivityLog";
 import { serializeCsv } from "../../../../shared/utils/csv";
 import { prisma } from "../lib/prisma";
 
-const PAGE_SIZE = 25;
 const FILTER_KEYS = ["search", "category", "from", "to"] as const;
 type ActivityRow = Omit<AdminActivityEntry, "createdAt"> & { createdAt: Date };
 

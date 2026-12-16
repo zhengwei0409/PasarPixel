@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { ArrowDownToLine, ArrowLeft, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, Search } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ACTIVITY_CATEGORIES, type ActivityCategory, type AdminActivityEntry, type AdminActivityFilters } from "../../../shared/types/adminActivityLog";
+import { PageControls } from "../components/ui/Pagination";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { useAdminActivity } from "../hooks/useAdminActivity";
@@ -33,31 +34,31 @@ function FilterForm({ filters, apply, clear }: {
     }
 
     return (
-        <form aria-label="Search and filter activity" onSubmit={submit} onChange={() => setDateError(false)} className="border-b border-border p-4 sm:p-5">
+        <form aria-label="Search and filter activity" onSubmit={submit} onChange={() => setDateError(false)} className="w-full min-w-0">
             <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto_auto_auto]">
-                <label className="grid gap-1.5 text-base font-medium">
+                <label className="grid min-w-0 gap-1.5 text-base font-semibold">
                     Search
-                    <span className="relative">
+                    <span className="admin-search glass-surface">
                         <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input name="search" type="search" defaultValue={filters.search} maxLength={200} placeholder="Action, actor, subject or reason" className="h-11 bg-background pl-9 border-control md:text-base" />
+                        <Input name="search" type="search" defaultValue={filters.search} maxLength={200} placeholder="Action, actor, subject or reason" className="font-normal focus-visible:ring-0" />
                     </span>
                 </label>
-                <label className="grid gap-1.5 text-base font-medium">
+                <label className="grid min-w-0 gap-1.5 text-base font-semibold">
                     Category
                     <select name="category" defaultValue={filters.category ?? ""} className="h-11 w-full rounded-md border border-control bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-ring">
                         <option value="">All categories</option>
                         {categories.map((category) => <option key={category} value={category}>{ACTIVITY_CATEGORIES[category]}</option>)}
                     </select>
                 </label>
-                <label className="grid gap-1.5 text-base font-medium">From (UTC)
+                <label className="grid min-w-0 gap-1.5 text-base font-semibold">From (UTC)
                     <Input type="date" name="from" max="9999-12-31" defaultValue={filters.from} className="h-11 min-w-0 w-full bg-background border-control md:text-base" />
                 </label>
-                <label className="grid gap-1.5 text-base font-medium">To (UTC)
+                <label className="grid min-w-0 gap-1.5 text-base font-semibold">To (UTC)
                     <Input type="date" name="to" aria-invalid={dateError || undefined} aria-describedby={dateError ? "admin-log-date-error" : undefined} max="9999-12-31" defaultValue={filters.to} className="h-11 min-w-0 w-full bg-background border-control md:text-base" />
                 </label>
                 <div className="flex gap-2 sm:col-span-2 xl:col-span-1">
-                    <Button type="submit" variant="outline" className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control">Apply</Button>
-                    <Button type="button" variant="ghost" className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6" onClick={(event) => { event.currentTarget.form?.reset(); setDateError(false); clear(); }}>Clear</Button>
+                    <Button type="submit" className="h-12 px-6 text-base hover:bg-primary-hover">Apply</Button>
+                    <Button type="button" variant="outline" className="glass-surface h-12 px-5 text-base" onClick={(event) => { event.currentTarget.form?.reset(); setDateError(false); clear(); }}>Clear</Button>
                 </div>
             </div>
             {dateError && <p id="admin-log-date-error" role="alert" className="mt-3 text-base text-destructive">The end date must be on or after the start date.</p>}
@@ -65,7 +66,7 @@ function FilterForm({ filters, apply, clear }: {
     );
 }
 
-const activityColumns = "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(8rem,0.8fr)]";
+const activityColumns = "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(9rem,1fr)]";
 
 function ActivityEntries({ items }: { items: AdminActivityEntry[] }) {
     const columnLabel = "text-base font-medium text-muted-foreground lg:sr-only";
@@ -148,18 +149,22 @@ export default function AdminActivityLogPage() {
     }
 
     return (
-        <main className="min-h-[calc(100dvh-73px)] bg-background py-5 text-foreground sm:py-9 text-base">
-            <div className="home-content space-y-5 sm:space-y-6">
-                <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-ring"><ArrowLeft className="size-3.5" aria-hidden="true" />Back to dashboard</Link>
-                <header className="flex flex-wrap items-end justify-between gap-4">
-                    <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Activity log</h1>
-                    <Button className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6" disabled={exporting || activity.isPending || activity.isError || (!items.length && page === 1)} onClick={() => void exportCsv()}>
+        <main className="admin-page">
+            <header className="catalog-hero">
+                <div className="catalog-content admin-heading">
+                    <div className="min-w-0">
+                        <Link to="/dashboard" className="admin-back home-focus"><ArrowLeft size={17} aria-hidden="true" />Back to dashboard</Link>
+                        <h1>Activity log</h1>
+                    </div>
+                    <Button className="h-auto min-h-12 max-w-full rounded-full px-5 py-2 text-base font-semibold whitespace-normal hover:bg-primary-hover" disabled={exporting || activity.isPending || activity.isError || (!items.length && page === 1)} onClick={() => void exportCsv()}>
                         <ArrowDownToLine className="size-4" aria-hidden="true" />{exporting ? "Exporting…" : "Export CSV"}
                     </Button>
-                </header>
-                {exportError && <p role="alert" className="text-base text-destructive">Unable to export activity. Try again.</p>}
-                <section aria-label="Activity entries" className="overflow-hidden rounded-xl border border-border bg-card">
                     <FilterForm key={JSON.stringify(filters)} filters={filters} apply={(next) => setParams(next)} clear={() => setParams({})} />
+                </div>
+            </header>
+            <div className="catalog-content space-y-5 py-6 sm:space-y-6 sm:py-8">
+                {exportError && <p role="alert" className="text-base text-destructive">Unable to export activity. Try again.</p>}
+                <section aria-label="Activity entries" className="admin-panel">
                     {activity.isError && activity.data && (
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/45 px-4 py-3 sm:px-5">
                             <p role="status" className="text-base text-muted-foreground">Couldn’t refresh. Showing the last loaded activity.</p>
@@ -174,11 +179,11 @@ export default function AdminActivityLogPage() {
                             {page > 1 ? "No activity on this page." : filtered ? "No activity matches these filters." : "No activity has been recorded yet."}
                         </p> : <ActivityEntries items={items} />}
                     {!activity.isPending && !activity.isError && (page > 1 || activity.data?.hasNextPage) && (
-                        <nav aria-label="Activity log pages" className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 sm:px-5">
-                            <span className="mr-2 text-base text-muted-foreground">Page {page}</span>
-                            <Button variant="outline" size="icon" className="size-11 border-control" aria-label="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)}><ChevronLeft aria-hidden="true" /></Button>
-                            <Button variant="outline" size="icon" className="size-11 border-control" aria-label="Next page" disabled={!activity.data?.hasNextPage} onClick={() => setPage(page + 1)}><ChevronRight aria-hidden="true" /></Button>
-                        </nav>
+                        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+                            <span role="status" className="text-base text-muted-foreground">Page {page}</span>
+                            <PageControls label="Activity log pages" page={page} totalPages={page} hasMore={activity.data?.hasNextPage}
+                                disabled={activity.isFetching} setPage={setPage} scrollTarget=".admin-panel" />
+                        </footer>
                     )}
                 </section>
             </div>

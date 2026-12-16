@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import {
     listNotifications,
     getUnreadCount,
@@ -6,10 +6,19 @@ import {
     markAllNotificationsAsRead,
 } from "../services/notificationService";
 
+function combineNotifications({ pages }: InfiniteData<Awaited<ReturnType<typeof listNotifications>>>) {
+    // New arrivals can shift the offset between requests and repeat an entry.
+    const items = pages.flatMap((page) => page.items);
+    return Array.from(new Map(items.map((item) => [item.id, item])).values());
+}
+
 export function useNotifications(enabled: boolean = true) {
-    return useQuery({
+    return useInfiniteQuery({
         queryKey: ["notifications", "list"],
-        queryFn: listNotifications,
+        initialPageParam: 0,
+        queryFn: ({ pageParam, signal }) => listNotifications(pageParam, signal),
+        getNextPageParam: (page) => page.nextOffset,
+        select: combineNotifications,
         enabled,
     });
 }

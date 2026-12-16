@@ -48,6 +48,7 @@ function harness({ data = [account(1), account(2)], loading = false, loadError =
         '../hooks/useAuth': { useAuth: () => ({ user: authUser }) },
     };
     const exports = {};
+    modules['../components/ui/Pagination'] = require('./helpers/pagination.cjs')(modules['../components/ui/button']);
     runInNewContext(code, { exports, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
     const render = () => { cursor = 0; buttons = []; inputs = []; selects = []; reason = null; return renderToStaticMarkup(React.createElement(exports.default)); };
     return { render, calls, refreshes, mutation, moderation: () => moderation,
@@ -269,4 +270,17 @@ test('a custom reason survives a failed deletion and is submitted when retrying'
     assert.equal(view.button('Delete user').disabled, false);
     view.button('Delete user').onClick();
     assert.equal(view.calls[1].value.reason, 'Duplicate account confirmed by the owner');
+});
+
+test('numbered buttons jump to the last page and disappear for a single search page', () => {
+    const view = harness({ data: Array.from({ length: 72 }, (_, i) => account(i + 1)) });
+    view.render();
+    view.button('Page 8').onClick();
+    assert.match(view.render(), /71–72 of 72/);
+    assert.equal(view.button('Page 8')['aria-current'], 'page');
+    assert.equal(view.button('Next page').disabled, true);
+    view.button('Page 1').onClick();
+    assert.match(view.render(), /1–10 of 72/);
+    view.search('user12@');
+    assert.doesNotMatch(view.render(), /aria-label="User pages"/);
 });

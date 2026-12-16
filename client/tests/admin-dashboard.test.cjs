@@ -26,10 +26,12 @@ function renderDashboard(data, { displayCurrency = 'USD', download = {}, stats =
         './ui/card': { Card: 'section', CardContent: 'div', CardHeader: 'header' },
         './ui/chart': { ChartContainer: 'div', ChartTooltip: 'div', ChartTooltipContent: 'div' },
         '../hooks/useDashboardStats': { useDashboardStats: () => ({ data, isLoading: false, isError: false, ...stats }) },
+        '../../../shared/types/adminActivityLog': { ADMIN_ACTIVITY_PAGE_SIZE: 25 },
         '../hooks/useAdminActivity': { useAdminActivity: () => ({ data: { items: [] }, ...activity }) },
         '../stores/currencyStore': { useCurrencyStore: (selector) => selector({ displayCurrency }) },
         '../lib/price': { convertFiat: (value, from, to) => from === to ? value : from === 'USD' ? value * 4.7 : value / 4.7, formatPrice: (value) => `$${value}`, formatLamportsSol: (value) => value == null ? "—" : `${value} SOL` },
     };
+    modules['./ui/Pagination'] = require('./helpers/pagination.cjs')(modules['./ui/button']);
     runInNewContext(source, { exports, Blob, window: { setTimeout: (callback) => callback() },
         URL: { createObjectURL: (blob) => { download.blob = blob; return 'blob:test'; }, revokeObjectURL: () => {} },
         document: { createElement: () => {
@@ -114,4 +116,15 @@ test('sales gaps remain unavailable and never become zero in the accessible tabl
     assert.match(html, /<td[^>]*>Unavailable<\/td>/);
     download.click();
     assert.ok((await download.blob.text()).split('\r\n').includes('2026-10,5,'));
+});
+
+test('recent admin activity shows five entries and only offers pages when more exist', () => {
+    const items = Array.from({ length: 6 }, (_, i) => ({ id: String(i), action: 'Event ' + i, createdAt: '2026-01-01T12:00:00Z' }));
+    const html = renderDashboard(legacy, { activity: { data: { items, hasNextPage: false } } });
+    assert.match(html, /Event 4/);
+    assert.doesNotMatch(html, /Event 5/);
+    assert.match(html, /aria-label="Page 2"/);
+    assert.doesNotMatch(html, /aria-label="Page 3"/);
+    const single = renderDashboard(legacy, { activity: { data: { items: items.slice(0, 5), hasNextPage: false } } });
+    assert.doesNotMatch(single, /Recent admin activity pages/);
 });

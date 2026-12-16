@@ -20,11 +20,11 @@ const STATUS_LABELS: Record<AssetStatus, string> = {
     DRAFT: "Draft", PENDING_REVIEW: "Pending review", PUBLISHED: "Published", REJECTED: "Rejected", TAKEN_DOWN: "Taken down",
 };
 const STATUS_STYLES: Record<AssetStatus, string> = {
-    DRAFT: "bg-secondary text-secondary-foreground", PENDING_REVIEW: "bg-amber-50 text-amber-800", PUBLISHED: "bg-accent text-primary-hover", REJECTED: "bg-red-50 text-red-700", TAKEN_DOWN: "bg-red-50 text-red-700",
+    DRAFT: "bg-secondary text-secondary-foreground", PENDING_REVIEW: "bg-amber-50 text-amber-800", PUBLISHED: "bg-emerald-50 text-emerald-800", REJECTED: "bg-red-50 text-red-700", TAKEN_DOWN: "bg-red-50 text-red-700",
 };
 const actionClass = "min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6";
 const outlineActionClass = `${actionClass} border-control`;
-const sectionClass = "gap-4 rounded-xl py-5 text-base ring-border sm:py-6";
+const sectionClass = "gap-5 rounded-3xl py-5 text-base shadow-xs ring-border sm:py-6";
 
 function formatSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -42,7 +42,7 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function SectionHeading({ children }: { children: ReactNode }) {
-    return <h2 className="text-xl leading-snug font-semibold tracking-tight">{children}</h2>;
+    return <h2 className="text-xl leading-snug font-bold tracking-tight sm:text-2xl">{children}</h2>;
 }
 
 function httpHref(value: string | null | undefined): string | null {
@@ -119,24 +119,39 @@ export default function AdminAssetReviewDetailPage() {
     const showReview = canApproveOrReject || canTakeDown || Boolean(asset?.rejectionReason);
 
     return (
-        <main className="min-h-[calc(100dvh-73px)] bg-background py-5 text-base text-foreground sm:py-9">
-            <div className="home-content space-y-5 sm:space-y-6">
-                <Link to={backTo} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded font-medium text-brand-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                    <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-                    {fromAllAssets ? "Back to all assets" : "Back to pending reviews"}
-                </Link>
-
+        <main className="admin-page">
+            <header className="catalog-hero">
+                <div className="catalog-content admin-heading">
+                    <div className="min-w-0">
+                        <Link to={backTo} className="admin-back home-focus">
+                            <ArrowLeft size={17} aria-hidden="true" />
+                            {fromAllAssets ? "Back to all assets" : "Back to pending reviews"}
+                        </Link>
+                        <h1 ref={assetHeading} tabIndex={-1} className="scroll-mt-24">{!error && asset ? asset.title : "Asset review"}</h1>
+                    </div>
+                    {!error && asset && (
+                        <div className="flex flex-wrap items-center gap-3">
+                            <p className="text-muted-foreground">Asset #{asset.id}</p>
+                            <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold ${STATUS_STYLES[asset.status]}`}>
+                                <span className="size-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
+                                {STATUS_LABELS[asset.status]}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            </header>
+            <div className="catalog-content py-6 sm:py-8">
                 {isLoading ? (
                     <div role="status" className="flex items-center gap-3 rounded-xl border border-border bg-card p-5 text-muted-foreground sm:p-8">
                         <LoaderCircle className="size-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         Loading asset details…
                     </div>
                 ) : error || !asset ? (
-                    <Card className="rounded-xl ring-border">
+                    <Card className="rounded-3xl ring-border">
                         <CardContent className="space-y-4 px-5 sm:px-6">
-                            <h1 className="text-xl leading-snug font-semibold">
+                            <h2 className="text-xl leading-snug font-semibold">
                                 <span role="alert">{notFound ? "Asset not found." : "Unable to load asset details."}</span>
-                            </h1>
+                            </h2>
                             {!notFound && (
                                 <Button variant="outline" className={outlineActionClass} onClick={() => void refetch()} disabled={isFetching}>
                                     Try again
@@ -146,17 +161,6 @@ export default function AdminAssetReviewDetailPage() {
                     </Card>
                 ) : (
                     <>
-                        <header className="space-y-3 pb-2">
-                            <h1 ref={assetHeading} tabIndex={-1} className="[overflow-wrap:anywhere] text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{asset.title}</h1>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                                <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-medium ${STATUS_STYLES[asset.status]}`}>
-                                    <span className="size-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
-                                    {STATUS_LABELS[asset.status]}
-                                </span>
-                                <p className="text-muted-foreground">Asset #{asset.id}</p>
-                            </div>
-                        </header>
-
                         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] lg:gap-6">
                             <div className="min-w-0 space-y-5 lg:space-y-6">
                                 <Card className={sectionClass}>
@@ -247,7 +251,7 @@ export default function AdminAssetReviewDetailPage() {
 
                             <div className="min-w-0 space-y-5 lg:space-y-6">
                                 {showReview && (
-                                    <Card className={`${sectionClass} bg-muted/45`}>
+                                    <Card className={`${sectionClass} bg-linear-to-br from-white to-muted/55`}>
                                         <CardHeader className="px-5 sm:px-6"><SectionHeading>Review decision</SectionHeading></CardHeader>
                                         <CardContent className="space-y-4 px-5 sm:px-6">
                                             {canApproveOrReject && (showReject ? (
@@ -347,7 +351,7 @@ export default function AdminAssetReviewDetailPage() {
 
                         <Dialog open={showTakeDown} onOpenChange={(open) => { if (!takeDown.isPending) setShowTakeDown(open); }}>
                             <DialogContent
-                                className="max-h-[calc(100dvh-2rem)] overflow-y-auto border border-border bg-card text-base text-foreground sm:max-w-lg"
+                                className="admin-dialog max-h-[calc(100dvh-2rem)] overflow-y-auto border border-border bg-card text-base text-foreground sm:max-w-lg"
                                 showCloseButton={false}
                                 onCloseAutoFocus={(event) => {
                                     event.preventDefault();

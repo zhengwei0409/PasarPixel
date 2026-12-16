@@ -1,3 +1,5 @@
+export const ADMIN_ACTIVITY_PAGE_SIZE = 25;
+
 export const ACTIVITY_CATEGORIES = {
     ROLE_CHANGE: "Role changes",
     ASSET_REVIEW: "Asset reviews",

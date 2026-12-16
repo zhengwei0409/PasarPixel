@@ -21,7 +21,7 @@ export default function AccountMenu({ email, isBuyer, isSeller, logout }: Accoun
         <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
                 <Button variant="ghost" className="h-10 gap-2 rounded-full px-1 text-[var(--nav-label)] hover:bg-[var(--nav-hover)] data-[state=open]:bg-[var(--nav-hover)] focus-visible:ring-[var(--nav-focus)] motion-reduce:transition-none sm:pr-2" aria-label="Open account menu">
-                    <Avatar className="size-8">
+                    <Avatar key={profile?.avatarUrl ?? "initials"} className="size-8">
                         {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt="" />}
                         <AvatarFallback className="bg-[var(--nav-tint)] text-xs font-medium text-[var(--nav-accent)]">{name.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>

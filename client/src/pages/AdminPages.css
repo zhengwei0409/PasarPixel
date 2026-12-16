@@ -1,0 +1,268 @@
+.admin-page {
+    min-height: calc(100dvh - 73px);
+}
+
+.admin-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-block: 1.75rem;
+}
+
+.admin-heading h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.04em;
+    overflow-wrap: anywhere;
+}
+
+.admin-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2rem;
+    margin-bottom: .5rem;
+    font-size: .9375rem;
+    font-weight: 500;
+    border-radius: .5rem;
+}
+
+.admin-back:hover {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.admin-search {
+    position: relative;
+    min-width: 0;
+    border: 1px solid white;
+    border-radius: 999px;
+}
+
+.admin-search svg {
+    left: 1.125rem;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.admin-search input {
+    height: 3rem;
+    padding-inline: 3rem 1.25rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    box-shadow: none;
+    font-size: 1rem;
+}
+
+.admin-search:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.admin-panel {
+    scroll-margin-top: 7rem;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1.375rem;
+    background: var(--card);
+    box-shadow: 0 6px 18px -14px rgb(71 37 83 / 20%);
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-toolbar [data-slot="tabs-list"] {
+    display: flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+    padding: .25rem;
+    border-radius: 2rem;
+    background: var(--muted);
+}
+
+.admin-toolbar [data-slot="tabs-trigger"] {
+    flex: 1 0 auto;
+    flex-direction: row;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .5rem .875rem;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-toolbar [data-slot="tabs-trigger"] span {
+    padding: .075rem .5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 75%);
+    color: var(--home-accent-text);
+    font-size: .875rem;
+}
+
+.admin-toolbar [data-slot="tabs-trigger"][data-state="active"] {
+    background: var(--primary);
+    color: white;
+}
+
+.admin-toolbar [data-slot="tabs-trigger"][data-state="active"] span {
+    background: rgb(255 255 255 / 22%);
+    color: white;
+}
+
+.admin-toolbar [data-slot="select-trigger"],
+.admin-heading :is(select, input[type="date"]) {
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    font-weight: 500;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.admin-toolbar [data-slot="select-trigger"]:hover,
+.admin-heading :is(select, input[type="date"]):hover {
+    border-color: var(--home-control-line);
+}
+
+.admin-page thead th {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.admin-page :is(tbody tr, ol[role="list"] li):hover {
+    background: color-mix(in srgb, var(--muted) 25%, white);
+}
+
+:is(.admin-page, .admin-dialog) [data-slot="button"] {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+:is(.admin-page, .admin-dialog) [data-slot="button"][data-variant="outline"]:not(.glass-surface) {
+    background-color: white;
+    border-color: var(--home-lavender);
+}
+
+:is(.admin-page, .admin-dialog) [data-slot="button"][data-variant="outline"]:not(.glass-surface):hover {
+    background-color: var(--muted);
+}
+
+.admin-page .admin-records .admin-delete[data-slot="button"][data-variant="outline"] {
+    border-color: color-mix(in srgb, var(--destructive) 35%, white);
+    color: var(--destructive);
+}
+
+.admin-page .admin-records .admin-delete[data-slot="button"][data-variant="outline"]:hover {
+    background: #fff1f2;
+}
+
+.admin-page footer nav {
+    flex-wrap: wrap;
+}
+
+.admin-dialog[data-slot="dialog-content"] {
+    border-radius: 1.375rem;
+    background: white;
+}
+
+.admin-dialog [data-slot="dialog-title"] {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+@media (width >= 40rem) {
+    .admin-toolbar { padding-inline: 1.5rem; }
+}
+
+@media (width >= 48rem) {
+    .admin-heading { padding-block: 2.5rem; }
+}
+
+@media (width >= 64rem) {
+    .admin-heading h1 { font-size: 3rem; }
+}
+
+@media (width < 40rem) {
+    .admin-toolbar [data-slot="tabs-list"] {
+        width: 100%;
+        border-radius: 1.25rem;
+    }
+    .admin-toolbar [data-slot="tabs-trigger"] {
+        flex-basis: min-content;
+        min-width: 0;
+        flex-direction: column;
+        gap: .25rem;
+        padding: .5rem .25rem;
+        font-size: .875rem;
+        border-radius: 1rem;
+    }
+    .admin-toolbar [data-slot="select-trigger"] { padding-inline: .75rem; }
+}
+
+@media (width < 23rem) {
+    .admin-toolbar [data-slot="tabs-trigger"] {
+        flex-basis: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        padding-inline: .875rem;
+    }
+}
+
+
+@container (30rem <= width < 36rem) {
+    .admin-records :is(th, td):last-child {
+        padding-inline: .5rem 1rem;
+    }
+}
+
+@container (width < 30rem) {
+    .admin-records, .admin-records tbody {
+        display: block;
+    }
+
+    .admin-records thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .admin-records tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: .875rem;
+        padding: 1rem;
+    }
+
+    .admin-records tbody :is(th, td) {
+        padding: 0;
+        text-align: left;
+    }
+
+    .admin-records tbody td:last-child > .grid {
+        grid-template-columns: 1.2fr 1fr;
+    }
+
+    .admin-records tbody td:last-child > [data-slot="button"] {
+        width: 100%;
+    }
+}

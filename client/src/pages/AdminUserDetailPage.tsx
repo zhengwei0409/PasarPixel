@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isAxiosError } from "axios";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
-    Activity, ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Flag, Loader2, Package,
+    Activity, ArrowLeft, ArrowUpRight, Flag, Loader2, Package,
     ShieldCheck, ShoppingBag, Star, Store, UserRound,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { AccountStatusBadge } from "../components/admin/AccountStatusBadge";
 import { AccountSuspensionDialog, type SuspensionTarget } from "../components/admin/AccountSuspensionDialog";
+import { PageControls } from "../components/ui/Pagination";
 import { Button } from "../components/ui/button";
 import { SocialLinkIcon } from "../components/profile/SocialLinkIcon";
 import { getSocialPlatform } from "../components/profile/socialPlatforms";
@@ -86,21 +87,30 @@ function ActivityHistory({ userId, firstPage }: { userId: number; firstPage: Adm
                 </div>
             )}
             {totalPages > 1 && (
-                <nav aria-label="Activity pages" className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                     <span role="status" className="text-base tabular-nums text-muted-foreground">
                         {isPlaceholderData ? `Loading page ${requestedPage}…` : `Page ${page} of ${totalPages}`}
                     </span>
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control" aria-label="Previous activity page" disabled={isPlaceholderData || page <= 1} onClick={() => goToPage(page - 1)}>
-                            <ChevronLeft aria-hidden="true" /> Previous
-                        </Button>
-                        <Button variant="outline" className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control" aria-label="Next activity page" disabled={isPlaceholderData || page >= totalPages} onClick={() => goToPage(page + 1)}>
-                            Next <ChevronRight aria-hidden="true" />
-                        </Button>
-                    </div>
-                </nav>
+                    <PageControls label="Activity pages" page={page} totalPages={totalPages} disabled={isPlaceholderData} setPage={goToPage} />
+                </div>
             )}
         </>
+    );
+}
+
+function UserHeader({ children }: { children?: ReactNode }) {
+    const { state } = useLocation();
+    return (
+        <header className="catalog-hero">
+            <div className="catalog-content admin-heading">
+                <div className="min-w-0 w-full">
+                    <Link to="/admin/users" state={state} className="admin-back home-focus">
+                        <ArrowLeft size={17} aria-hidden="true" />Back to users
+                    </Link>
+                    {children ?? <h1>User details</h1>}
+                </div>
+            </div>
+        </header>
     );
 }
 
@@ -122,21 +132,21 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
         { label: "Reports filed", value: activity.counts.reports },
     ];
     return (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border bg-secondary/65 px-5 py-6 sm:px-8 sm:py-8">
-                <div className="flex flex-wrap items-start gap-4 sm:items-center sm:gap-5">
-                    <Avatar className="size-14 shrink-0 sm:size-[76px]" aria-hidden="true">
+        <>
+            <UserHeader>
+                <div className="mt-2 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+                    <Avatar className="size-20 shrink-0 border-4 border-white shadow-md sm:size-28" aria-hidden="true">
                         {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt="" referrerPolicy="no-referrer" />}
-                        <AvatarFallback className="border border-border bg-card text-xl font-semibold text-secondary-foreground sm:text-2xl">{initials}</AvatarFallback>
+                        <AvatarFallback className="bg-muted text-2xl font-bold text-brand-link sm:text-4xl">{initials}</AvatarFallback>
                     </Avatar>
-                    <div className="min-w-0 flex-1">
-                        <h1 className="[overflow-wrap:anywhere] text-3xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
-                        <p className="mt-2 text-base tabular-nums text-secondary-foreground">User #{account.userId}</p>
-                        {name !== account.email && <p className="mt-1 [overflow-wrap:anywhere] text-base text-secondary-foreground">{account.email}</p>}
-                        <p className="mt-2 text-base text-secondary-foreground">Joined <DateText value={account.createdAt} /></p>
+                    <div className="min-w-0 max-w-full flex-1">
+                        <h1>{name}</h1>
+                        <p className="mt-2 text-base tabular-nums text-muted-foreground">User #{account.userId}</p>
+                        {name !== account.email && <p className="mt-1 [overflow-wrap:anywhere] text-base text-muted-foreground">{account.email}</p>}
+                        <p className="mt-2 text-base text-muted-foreground">Joined <DateText value={account.createdAt} /></p>
                     </div>
                     {currentUserId !== null && currentUserId !== account.userId && !account.roles.includes("ADMIN") && (
-                        <Button ref={moderationButton} variant="outline" className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control" onClick={() => {
+                        <Button ref={moderationButton} variant="outline" className="glass-surface home-focus min-h-12 h-auto max-w-full px-5 py-2 text-base whitespace-normal hover:[--glass-opacity:75%]" onClick={() => {
                             setNotice("");
                             setModerationOpen(true);
                         }}>
@@ -145,13 +155,13 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                     )}
                 </div>
                 <div role="status" className={notice ? "mt-4 [overflow-wrap:anywhere] text-base text-secondary-foreground" : "sr-only"}>{notice}</div>
-            </header>
+            </UserHeader>
             <AccountSuspensionDialog target={moderationTarget} currentUserId={currentUserId}
                 onClose={() => setModerationOpen(false)} onSuccess={setNotice} restoreFocus={() => moderationButton.current?.focus()} />
 
-            <div className="grid items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <section aria-labelledby="user-profile-heading" className="min-w-0 px-5 py-6 sm:px-8 sm:py-8">
-                    <h2 id="user-profile-heading" className="text-xl font-semibold tracking-tight">Profile</h2>
+            <div className="catalog-content grid items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <section aria-labelledby="user-profile-heading" className="admin-panel px-5 py-6 sm:p-7">
+                    <h2 id="user-profile-heading" className="text-xl font-bold tracking-tight sm:text-2xl">Profile</h2>
                     <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
                         <ProfileField label="Roles">{account.roles.map((role) => roleLabels[role] ?? role).join(", ") || "No role"}</ProfileField>
                         <ProfileField label="Account status">
@@ -198,11 +208,11 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                     ) : <p className="mt-6 rounded-lg bg-secondary/60 px-4 py-3 text-base text-secondary-foreground">Profile details are not available for this account yet.</p>}
                 </section>
 
-                <section aria-labelledby="user-activity-heading" className="min-w-0 self-stretch border-t border-border px-5 py-6 sm:px-8 sm:py-8 lg:border-t-0 lg:border-l">
-                    <h2 id="user-activity-heading" className="text-xl font-semibold tracking-tight">Activity summary</h2>
-                    <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 border-b border-border pb-6 xl:grid-cols-4">
+                <section aria-labelledby="user-activity-heading" className="admin-panel px-5 py-6 sm:p-7">
+                    <h2 id="user-activity-heading" className="text-xl font-bold tracking-tight sm:text-2xl">Activity summary</h2>
+                    <dl className="mt-5 grid grid-cols-2 gap-3 border-b border-border pb-6 xl:grid-cols-4">
                         {stats.map(({ label, value }) => (
-                            <div key={label} className="flex flex-col-reverse gap-1">
+                            <div key={label} className="flex min-w-0 flex-col-reverse justify-end gap-1 rounded-2xl bg-muted/45 p-3 wrap-anywhere">
                                 <dt className="text-base font-medium leading-5 text-muted-foreground">{label}</dt>
                                 <dd className="text-2xl font-semibold tabular-nums tracking-tight">{value.toLocaleString()}</dd>
                             </div>
@@ -211,15 +221,15 @@ function UserOverview({ data }: { data: AdminUserDetail }) {
                     <ActivityHistory userId={account.userId} firstPage={activity} />
                 </section>
             </div>
-        </div>
+        </>
     );
 }
 
 function DetailState({ title, children }: { title: string; children?: ReactNode }) {
     return (
-        <section role="alert" className="rounded-2xl border border-border bg-card px-6 py-14 text-center">
+        <section role="alert" className="admin-panel px-6 py-14 text-center">
             <UserRound className="mx-auto mb-4 size-7 text-secondary-foreground" aria-hidden="true" />
-            <h1 className="text-lg font-semibold">{title}</h1>
+            <h2 className="text-xl font-bold">{title}</h2>
             {children}
         </section>
     );
@@ -227,30 +237,31 @@ function DetailState({ title, children }: { title: string; children?: ReactNode 
 
 function UserDetail({ userId }: { userId: number }) {
     const { data, error, isPending, isFetching, refetch } = useUserDetail(userId);
-    if (isPending) {
-        return (
-            <div role="status" className="flex min-h-56 items-center justify-center gap-2 rounded-2xl border border-border bg-card text-base text-muted-foreground">
-                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Loading user details…
-            </div>
-        );
-    }
-
     const status = isAxiosError(error) ? error.response?.status : undefined;
-    if (status === 404) return <DetailState title="User not found" />;
-    if (status === 401 || status === 403) return <DetailState title="You don’t have access to this user." />;
-    if (error || !data) {
-        return (
-            <DetailState title="Unable to load user details">
-                <Button variant="outline" className="mt-4 min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
-            </DetailState>
-        );
-    }
-    return <UserOverview data={data} />;
+    if (data && !error && !isPending) return <UserOverview data={data} />;
+
+    return (
+        <>
+            <UserHeader />
+            <div className="catalog-content py-6 sm:py-8">
+                {isPending ? (
+                    <div role="status" className="admin-panel flex min-h-56 items-center justify-center gap-2 text-muted-foreground">
+                        <Loader2 className="size-5 motion-safe:animate-spin" aria-hidden="true" /> Loading user details…
+                    </div>
+                ) : status === 404 ? <DetailState title="User not found" />
+                  : status === 401 || status === 403 ? <DetailState title="You don’t have access to this user." />
+                  : (
+                    <DetailState title="Unable to load user details">
+                        <Button variant="outline" className="mt-4 h-11 px-5" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+                    </DetailState>
+                )}
+            </div>
+        </>
+    );
 }
 
 export default function AdminUserDetailPage() {
     const { userId: rawId } = useParams<{ userId: string }>();
-    const { state } = useLocation();
     const userId = Number(rawId);
     const validId = typeof rawId === "string" && /^[1-9][0-9]*$/.test(rawId) && userId <= 2_147_483_647;
 
@@ -259,15 +270,13 @@ export default function AdminUserDetailPage() {
     }, [userId]);
 
     return (
-        <main className="min-h-[calc(100dvh-73px)] bg-background py-5 text-foreground sm:py-9 text-base">
-            <div className="home-content">
-                <div className="mb-4">
-                    <Link to="/admin/users" state={state} className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-brand-link transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none">
-                        <ArrowLeft className="size-4" aria-hidden="true" /> Back to users
-                    </Link>
-                </div>
-                {validId ? <UserDetail key={userId} userId={userId} /> : <DetailState title="User not found" />}
-            </div>
+        <main className="admin-page">
+            {validId ? <UserDetail key={userId} userId={userId} /> : (
+                <>
+                    <UserHeader />
+                    <div className="catalog-content py-6 sm:py-8"><DetailState title="User not found" /></div>
+                </>
+            )}
         </main>
     );
 }

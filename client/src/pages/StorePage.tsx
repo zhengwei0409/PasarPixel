@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUpRight, Layers, Shapes } from "lucide-react";
 import { useStore, useStoreAssets } from "@/hooks/useStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import Pagination from "@/components/ui/Pagination";
+import { useCollectionPage } from "@/hooks/useCollectionPage";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import AssetCard from "@/components/marketplace/AssetCard";
 import { CollectionFilters, CollectionSearch, NoMatches, ViewSwitch } from "@/components/marketplace/CollectionControls";
@@ -96,30 +98,32 @@ function StoreCollection({ items }: { items: BrowseAssetItem[] }) {
     const selected = categories.some(({ value }) => value === category) ? category : "ALL";
     const term = query.trim().toLowerCase();
     const matches = items.filter((item) => (selected === "ALL" || item.category === selected) && item.title.toLowerCase().includes(term));
+    const { heading, pageItems, pagination, resetPage } = useCollectionPage(matches, 16);
 
     return (
         <>
             {categories.length > 1 && (
-                <CollectionFilters<AssetCategory | "ALL"> label="Asset categories" selected={selected} onSelect={setCategory}
+                <CollectionFilters<AssetCategory | "ALL"> label="Asset categories" selected={selected} onSelect={(value) => { setCategory(value); resetPage(); }}
                     options={[{ value: "ALL", label: "All assets", icon: Shapes }, ...categories]} />
             )}
             <div className="catalog-content pt-5 pb-14 sm:pt-7">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+                    <h2 ref={heading} tabIndex={-1} className={`text-xl font-bold tracking-tight sm:text-2xl ${categories.length > 1 ? "scroll-mt-44" : "scroll-mt-24"}`}>
                         Assets <span role="status" className="ml-1 text-base font-medium text-muted-foreground">({matches.length})</span>
                     </h2>
                     <div className="order-last w-full sm:order-none sm:ml-auto sm:max-w-sm sm:flex-1">
-                        <CollectionSearch label="Search this store" value={query} onChange={setQuery} />
+                        <CollectionSearch label="Search this store" value={query} onChange={(value) => { setQuery(value); resetPage(); }} />
                     </div>
                     <ViewSwitch list={list} onChange={setList} />
                 </div>
                 {!matches.length ? (
-                    <NoMatches onClear={() => { setQuery(""); setCategory("ALL"); }} />
+                    <NoMatches onClear={() => { setQuery(""); setCategory("ALL"); resetPage(); }} />
                 ) : (
                     <div className={list ? "grid min-w-0 gap-3" : "market-grid"}>
-                        {matches.map((asset) => <AssetCard key={asset.id} asset={asset} variant={list ? "list" : "marketplace"} />)}
+                        {pageItems.map((asset) => <AssetCard key={asset.id} asset={asset} variant={list ? "list" : "marketplace"} />)}
                     </div>
                 )}
+                <Pagination title="Store assets" {...pagination} />
             </div>
         </>
     );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Popover } from "radix-ui";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,10 +24,14 @@ function formatTime(iso: string): string {
 
 export default function NotificationBell() {
     const [open, setOpen] = useState(false);
+    const focusIndex = useRef<number | null>(null);
     const [expandedId, setExpandedId] = useState<Notification["id"] | null>(null);
 
     const { data: unreadCount = 0 } = useUnreadCount();
-    const { data: notifications, isLoading, isError, isFetching, refetch } = useNotifications(open);
+    const {
+        data: notifications, isLoading, isError, isFetching, refetch,
+        hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError,
+    } = useNotifications(open);
     const markAsRead = useMarkAsRead();
     const markAllAsRead = useMarkAllAsRead();
 
@@ -39,7 +43,7 @@ export default function NotificationBell() {
     const badge = unreadCount > 9 ? "9+" : String(unreadCount);
 
     return (
-        <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Root open={open} onOpenChange={(value) => { focusIndex.current = null; setOpen(value); }}>
             <Popover.Trigger asChild>
                 <Button
                     variant="ghost"
@@ -72,7 +76,7 @@ export default function NotificationBell() {
                     </div>
 
                     {(markAsRead.isError || markAllAsRead.isError) && <p role="alert" className="px-4 py-2 text-sm text-destructive">Couldn’t update read status. Try again.</p>}
-                    <div className="max-h-[min(400px,60dvh)] overflow-y-auto rounded-b-xl">
+                    <div className="max-h-[min(400px,60dvh)] overflow-y-auto overscroll-contain rounded-b-xl">
                         {isLoading ? (
                             <p className="px-4 py-8 text-center text-sm text-[var(--nav-muted)]">
                                 Loading...
@@ -87,9 +91,15 @@ export default function NotificationBell() {
                                 No notifications yet
                             </p>
                         ) : (
-                            notifications.map((n) => (
+                            notifications.map((n, index) => (
                                 <button
                                     key={n.id}
+                                    ref={(button) => {
+                                        if (button && focusIndex.current === index) {
+                                            focusIndex.current = null;
+                                            button.focus();
+                                        }
+                                    }}
                                     onClick={() => handleClickNotification(n)}
                                     aria-expanded={expandedId === n.id}
                                     className={`w-full cursor-pointer border-b border-[var(--nav-line)] px-4 py-4 text-left transition-colors last:border-b-0 hover:bg-[var(--nav-tint)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--nav-focus)] motion-reduce:transition-none ${
@@ -110,6 +120,27 @@ export default function NotificationBell() {
                                 </button>
                             ))
                         )}
+                        {hasNextPage && (
+                            <div className="space-y-2 p-3 text-center">
+                                {isFetchNextPageError && <p role="alert" className="text-sm text-destructive">Older notifications couldn’t load.</p>}
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    className="h-10 w-full rounded-full bg-[var(--nav-tint)] font-semibold text-brand-link hover:bg-brand-lavender/60 hover:text-brand-link"
+                                    disabled={isFetching}
+                                    onClick={(event) => {
+                                        // Keyboard users can continue reading from the first new entry.
+                                        focusIndex.current = event.detail === 0 ? notifications?.length ?? 0 : null;
+                                        void fetchNextPage({ cancelRefetch: false });
+                                    }}
+                                >
+                                    {isFetchingNextPage ? "Loading…" : isFetchNextPageError ? "Try again" : "Load more"}
+                                </Button>
+                            </div>
+                        )}
+                        <span role="status" className="sr-only">
+                            {notifications?.length ? `${notifications.length} notifications loaded` : ""}
+                        </span>
                     </div>
                 </Popover.Content>
             </Popover.Portal>

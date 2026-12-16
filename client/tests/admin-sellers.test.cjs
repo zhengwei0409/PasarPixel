@@ -33,6 +33,7 @@ function harness({ active = [seller(1)], removed = [seller(2, 'REVOKED')], loadi
         '../hooks/useSellerApplication': { useListApplications: (status) => ({ data: status === 'APPROVED' ? active : removed, isLoading: loading, isError: loadError === true || loadError === status, refetch: () => refreshes.push(status) }), useRevokeSeller: () => revoke, useReinstateSeller: () => reinstate },
     };
     const exports = {};
+    modules['../components/ui/Pagination'] = require('./helpers/pagination.cjs')(modules['../components/ui/button']);
     runInNewContext(code, { exports, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
     const render = () => { cursor = 0; buttons = []; inputs = []; selects = []; reason = null; return renderToStaticMarkup(React.createElement(exports.default)); };
     return { render, calls, refreshes, revoke, reinstate,

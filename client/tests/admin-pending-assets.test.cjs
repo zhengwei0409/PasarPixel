@@ -26,6 +26,7 @@ function harness({ data = [asset(1), asset(2, { category: 'IMAGE' })], loading =
         '../hooks/useAsset': { usePendingReviewAssets: () => ({ data: missingData ? undefined : data, isLoading: loading, error: loadError ? new Error('failed') : null, isFetching: fetching, refetch: () => refreshes.push('assets') }) },
     };
     const exports = {};
+    modules['../components/ui/Pagination'] = require('./helpers/pagination.cjs')(modules['../components/ui/button']);
     runInNewContext(code, { exports, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
     const render = () => { cursor = 0; buttons = []; selects = []; return renderToStaticMarkup(React.createElement(exports.default)); };
     return { render, refreshes,

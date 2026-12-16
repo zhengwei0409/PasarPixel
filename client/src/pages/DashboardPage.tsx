@@ -26,6 +26,10 @@ export default function DashboardPage() {
         </div>
     );
 
+    if (isAdmin && user) {
+        return <AdminDashboardSection email={user.email}>{notice}</AdminDashboardSection>;
+    }
+
     if (isSeller && user) {
         return (
             <SellerDashboardSection key={user.sub} sellerId={user.sub} email={user.email}>
@@ -38,45 +42,41 @@ export default function DashboardPage() {
         <main className="min-h-[calc(100dvh-73px)] bg-background py-8 sm:py-10">
             <div className="home-content space-y-6">
                 {notice}
-                {isAdmin ? <AdminDashboardSection /> : (
-                    <>
-                        <header>
-                            <h1 className="text-2xl font-bold">Dashboard</h1>
-                            <p className="mt-2 break-all text-xs text-muted-foreground">
-                                Logged in as <span className="font-medium">{user?.email}</span>
-                                {user?.roles.length ? ` · ${user.roles.join(", ")}` : ""}
+                <header>
+                    <h1 className="text-2xl font-bold">Dashboard</h1>
+                    <p className="mt-2 break-all text-xs text-muted-foreground">
+                        Logged in as <span className="font-medium">{user?.email}</span>
+                        {user?.roles.length ? ` · ${user.roles.join(", ")}` : ""}
+                    </p>
+                </header>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Become a Seller</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                            <p className="text-sm text-muted-foreground">
+                                Apply for seller access or check the status of your application.
                             </p>
-                        </header>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Become a Seller</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-2">
-                                    <p className="text-sm text-muted-foreground">
-                                        Apply for seller access or check the status of your application.
-                                    </p>
-                                    <Button asChild className="w-full">
-                                        <Link to="/seller-application">Seller Application</Link>
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Profile</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-2">
-                                    <p className="text-sm text-muted-foreground">
-                                        Update your profile details.
-                                    </p>
-                                    <Button asChild variant="outline" className="w-full">
-                                        <Link to="/profile">Edit Profile</Link>
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    </>
-                )}
+                            <Button asChild className="w-full">
+                                <Link to="/seller-application">Seller Application</Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Profile</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                            <p className="text-sm text-muted-foreground">
+                                Update your profile details.
+                            </p>
+                            <Button asChild variant="outline" className="w-full">
+                                <Link to="/profile">Edit Profile</Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </main>
     );

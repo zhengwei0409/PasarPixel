@@ -9,7 +9,7 @@ export async function listNotifications(req: Request, res: Response) {
 
     const notifications = await prisma.notification.findMany({
         where: { userId, ...(unreadOnly ? { readAt: null } : {}) },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: limit,
         skip: offset,
     });

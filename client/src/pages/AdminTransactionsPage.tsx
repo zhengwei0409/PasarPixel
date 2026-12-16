@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, ReceiptText, Search } from "lucide-react";
+import { ArrowLeft, ChevronRight, Loader2, ReceiptText, Search } from "lucide-react";
 import OrderStatus from "../components/orders/OrderStatus";
+import { PageControls } from "../components/ui/Pagination";
 import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
@@ -46,14 +47,14 @@ function SearchForm({ search, onSearch }: { search: string; onSearch: (value: st
         onSearch(String(new FormData(event.currentTarget).get("search") ?? "").trim());
     }
     return (
-        <form role="search" className="flex min-w-0 flex-1 gap-2" onSubmit={submit}>
-            <div className="relative min-w-0 flex-1">
+        <form role="search" className="flex min-w-0 flex-1 gap-2 max-[26rem]:flex-col" onSubmit={submit}>
+            <div className="admin-search glass-surface min-w-0 flex-1">
                 <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input name="search" type="search" aria-label="Search purchases by order ID, buyer or payment reference"
-                    defaultValue={search} maxLength={200} className="h-11 bg-background/60 pl-9 border-control md:text-base"
+                    defaultValue={search} maxLength={200} className="focus-visible:ring-0"
                     placeholder="Search orders" />
             </div>
-            <Button type="submit" variant="outline" className="min-h-11 h-auto max-w-full whitespace-normal py-2 text-base leading-6 border-control">Search</Button>
+            <Button type="submit" className="h-12 px-6 text-base hover:bg-primary-hover">Search</Button>
         </form>
     );
 }
@@ -65,7 +66,7 @@ function TransactionDetails({ transaction, close, restoreFocus }: {
 }) {
     return (
         <Dialog open={transaction !== null} onOpenChange={(open) => { if (!open) close(); }}>
-            <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg text-base [&>[data-slot=dialog-close]]:size-11"
+            <DialogContent className="admin-dialog max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg text-base [&>[data-slot=dialog-close]]:size-11"
                 aria-describedby={undefined} onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}>
                 {transaction && <>
                     <DialogHeader>
@@ -73,7 +74,7 @@ function TransactionDetails({ transaction, close, restoreFocus }: {
                     </DialogHeader>
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary/65 px-4 py-3">
                         <p className="break-all text-xl font-semibold tabular-nums">{amountOf(transaction)}</p>
-                        <OrderStatus status={transaction.status} className="text-base" />
+                        <OrderStatus status={transaction.status} className="text-sm font-semibold" />
                     </div>
                     <dl className="divide-y divide-border text-base">
                         <div className="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-3">
@@ -139,25 +140,32 @@ export default function AdminTransactionsPage() {
     const th = "px-4 py-3 text-left text-base font-medium text-muted-foreground sm:px-6";
 
     return (
-        <main className="min-h-[calc(100dvh-73px)] bg-background py-5 text-foreground sm:py-9 text-base">
-            <div className="home-content space-y-5 sm:space-y-6">
-                <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-brand-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"><ArrowLeft className="size-3.5" aria-hidden="true" />Back to dashboard</Link>
-                <header>
-                    <h1 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Transactions</h1>
-                </header>
-                <section aria-label="Purchases" aria-busy={transactions.isFetching} className="@container overflow-hidden rounded-xl border border-border bg-card">
-                    <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row sm:px-6">
+        <main className="admin-page">
+            <header className="catalog-hero">
+                <div className="catalog-content admin-heading">
+                    <div className="min-w-0">
+                        <Link to="/dashboard" className="admin-back home-focus"><ArrowLeft size={17} aria-hidden="true" />Back to dashboard</Link>
+                        <h1>Transactions</h1>
+                    </div>
+                    <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center lg:w-auto lg:max-w-2xl lg:flex-1">
                         <SearchForm key={search} search={search} onSearch={(value) => update("search", value)} />
-                        <div className="grid grid-cols-2 gap-3">
+                    </div>
+                </div>
+            </header>
+            <div className="catalog-content space-y-5 py-6 sm:space-y-6 sm:py-8">
+                <section aria-label="Purchases" aria-busy={transactions.isFetching} className="@container admin-panel">
+                    <div className="admin-toolbar">
+                        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Purchases</h2>
+                        <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-2">
                             <Select value={method ?? "ALL"} onValueChange={(value) => update("method", value === "ALL" ? "" : value)}>
-                                <SelectTrigger aria-label="Filter by payment method" className={`${filterClass} lg:w-40`}><SelectValue /></SelectTrigger>
+                                <SelectTrigger aria-label="Filter by payment method" className={`${filterClass} sm:w-48`}><SelectValue /></SelectTrigger>
                                 <SelectContent className="max-w-[calc(100vw-2rem)] [&_[data-slot=select-item]]:min-h-11 [&_[data-slot=select-item]]:[overflow-wrap:anywhere] [&_[data-slot=select-item]]:text-base">
                                     <SelectItem value="ALL">All methods</SelectItem>
                                     {ADMIN_PAYMENT_METHODS.map((value) => <SelectItem key={value} value={value}>{METHOD_LABELS[value]}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                             <Select value={filters.status ?? "ALL"} onValueChange={(value) => update("status", value === "ALL" ? "" : value)}>
-                                <SelectTrigger aria-label="Filter by status" className={`${filterClass} lg:w-40`}><SelectValue /></SelectTrigger>
+                                <SelectTrigger aria-label="Filter by status" className={`${filterClass} sm:w-48`}><SelectValue /></SelectTrigger>
                                 <SelectContent className="max-w-[calc(100vw-2rem)] [&_[data-slot=select-item]]:min-h-11 [&_[data-slot=select-item]]:[overflow-wrap:anywhere] [&_[data-slot=select-item]]:text-base">
                                     <SelectItem value="ALL">All statuses</SelectItem>
                                     {ADMIN_PAYMENT_STATUSES.map((value) => <SelectItem key={value} value={value}>{STATUS_LABELS[value]}</SelectItem>)}
@@ -176,19 +184,19 @@ export default function AdminTransactionsPage() {
                             <table className="w-full table-fixed text-base">
                                 <caption className="sr-only">Marketplace purchases</caption>
                                 <thead className="border-b border-border bg-muted/45"><tr>
-                                    <th scope="col" className={`${th} w-[58%] @min-[43rem]:w-auto`}>Transaction</th>
+                                    <th scope="col" className={`${th} w-1/2 @min-[43rem]:w-auto`}>Transaction</th>
                                     <th scope="col" className={`${th} hidden @min-[43rem]:table-cell @min-[43rem]:w-[26%]`}>Buyer</th>
                                     <th scope="col" className={`${th} hidden @min-[57rem]:table-cell @min-[57rem]:w-[14%]`}>Created</th>
                                     <th scope="col" className={`${th} text-right @min-[43rem]:w-[21%] @min-[57rem]:w-[18%]`}>Amount<span className="@min-[43rem]:hidden"> / Status</span></th>
-                                    <th scope="col" className={`${th} hidden @min-[43rem]:table-cell @min-[43rem]:w-32`}>Status</th>
+                                    <th scope="col" className={`${th} hidden @min-[43rem]:table-cell @min-[43rem]:w-44`}>Status</th>
                                 </tr></thead>
                                 <tbody className="divide-y divide-border">{rows.map((transaction) => (
                                     <tr key={transaction.id} className="align-top transition-colors hover:bg-muted/25 focus-within:bg-muted/25 motion-reduce:transition-none">
-                                        <th scope="row" className="px-4 py-4 text-left font-normal sm:px-6">
+                                        <th scope="row" className="py-4 pr-1 pl-3 text-left font-normal sm:px-6">
                                             <button type="button" aria-haspopup="dialog" onClick={(event) => {
                                                 detailsButton.current = event.currentTarget;
                                                 setSelected(transaction);
-                                            }} className="inline-flex min-h-11 items-center gap-1 rounded-sm text-left font-semibold underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+                                            }} className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-sm text-left font-semibold wrap-anywhere underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                                                 {titleOf(transaction)}<ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                                             </button>
                                             <p className="text-base text-muted-foreground">{METHOD_LABELS[transaction.method]} · {transaction.itemCount} {transaction.itemCount === 1 ? "item" : "items"}</p>
@@ -200,11 +208,11 @@ export default function AdminTransactionsPage() {
                                             <p className="mt-1 text-base text-muted-foreground [overflow-wrap:anywhere]">{transaction.account.email || `User #${transaction.account.userId}`}</p>
                                         </td>
                                         <td className="hidden px-6 py-5 text-base text-muted-foreground @min-[57rem]:table-cell"><DateLabel value={transaction.createdAt} /></td>
-                                        <td className="px-4 py-5 text-right sm:px-6">
+                                        <td className="py-5 pr-3 pl-1 text-right sm:px-6">
                                             <p className="[overflow-wrap:anywhere] text-base font-semibold tabular-nums sm:text-base">{amountOf(transaction)}</p>
-                                            <div className="mt-2 @min-[43rem]:hidden"><OrderStatus status={transaction.status} className="text-base" /></div>
+                                            <div className="mt-2 @min-[43rem]:hidden"><OrderStatus status={transaction.status} className="text-sm font-semibold" /></div>
                                         </td>
-                                        <td className="hidden px-6 py-5 @min-[43rem]:table-cell"><OrderStatus status={transaction.status} className="text-base" /></td>
+                                        <td className="hidden px-6 py-5 @min-[43rem]:table-cell"><OrderStatus status={transaction.status} className="text-sm font-semibold" /></td>
                                     </tr>
                                 ))}</tbody>
                             </table>
@@ -212,11 +220,8 @@ export default function AdminTransactionsPage() {
                     {data && !transactions.isError && rows.length > 0 && (
                         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
                             <p role="status" className="text-base text-muted-foreground">{firstRow.toLocaleString()}–{(firstRow + rows.length - 1).toLocaleString()} of {data.total.toLocaleString()} {data.total === 1 ? "transaction" : "transactions"}</p>
-                            {pageCount > 1 && <nav aria-label="Transaction pages" className="flex items-center gap-2">
-                                <span className="mr-2 text-base text-muted-foreground">Page {data.page} of {pageCount}</span>
-                                <Button variant="outline" size="icon" className="size-11 border-control" aria-label="Previous page" disabled={data.page <= 1} onClick={() => update("page", data.page === 2 ? "" : String(data.page - 1))}><ChevronLeft aria-hidden="true" /></Button>
-                                <Button variant="outline" size="icon" className="size-11 border-control" aria-label="Next page" disabled={data.page >= pageCount} onClick={() => update("page", String(data.page + 1))}><ChevronRight aria-hidden="true" /></Button>
-                            </nav>}
+                            <PageControls label="Transaction pages" page={data.page} totalPages={pageCount} disabled={transactions.isFetching}
+                                setPage={(next) => update("page", next === 1 ? "" : String(next))} scrollTarget=".admin-panel" />
                         </footer>
                     )}
                 </section>

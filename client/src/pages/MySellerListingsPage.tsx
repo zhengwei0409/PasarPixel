@@ -9,6 +9,8 @@ import {
 } from "../hooks/useAsset";
 import { Textarea } from "../components/ui/textarea";
 import { Button } from "../components/ui/button";
+import Pagination from "../components/ui/Pagination";
+import { useCollectionPage } from "../hooks/useCollectionPage";
 import { ArrowLeft, ArrowUpRight, Plus, Box, CalendarDays, FileText, Film, ImageIcon, Layers, Music2, Pencil, Sparkles, Type } from "lucide-react";
 import {
     Dialog,
@@ -116,6 +118,7 @@ export default function MySellerListingsPage() {
         (status === "ALL" || status === asset.status) &&
         [asset.title, CATEGORY_LABELS[asset.category]].some((value) => value.toLowerCase().includes(term))
     ) ?? [];
+    const { heading, pageItems, pagination, resetPage } = useCollectionPage(matches, 12);
     // The private listing response contains file counts only. Reuse public thumbnails for live assets.
     const published = assets?.find((asset) => asset.status === "PUBLISHED");
     const { data: storefront } = useStoreAssets(published?.sellerId ?? null);
@@ -183,7 +186,7 @@ export default function MySellerListingsPage() {
                         <h1 className="text-3xl font-bold tracking-[-0.04em] sm:text-4xl lg:text-5xl">My listings</h1>
                     </div>
                     <div className="col-span-full row-start-2 w-full max-w-xl justify-self-center md:col-span-1 md:row-start-auto">
-                        <CollectionSearch label="Search listings" value={query} onChange={setQuery} />
+                        <CollectionSearch label="Search listings" value={query} onChange={(value) => { setQuery(value); resetPage(); }} />
                     </div>
                     <Button asChild className="h-12 rounded-full px-4 font-semibold hover:bg-primary-hover max-[24rem]:px-3 sm:px-6">
                         <Link to="/seller/upload"><Plus /><span>Upload <span className="max-[24rem]:sr-only">asset</span></span></Link>
@@ -191,7 +194,7 @@ export default function MySellerListingsPage() {
                 </div>
             </header>
             {assets && assets.length > 0 && (
-                <CollectionFilters<AssetStatus | "ALL"> label="Listing status" selected={status} onSelect={setStatus}
+                <CollectionFilters<AssetStatus | "ALL"> label="Listing status" selected={status} onSelect={(value) => { setStatus(value); resetPage(); }}
                     options={[
                         { value: "ALL", label: "All listings", count: assets.length },
                         ...STATUSES.map((value) => ({
@@ -221,7 +224,7 @@ export default function MySellerListingsPage() {
                 {assets && (
                     <section aria-labelledby="listings-heading">
                         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                            <h2 id="listings-heading" className="text-xl font-bold tracking-tight sm:text-2xl">
+                            <h2 ref={heading} tabIndex={-1} id="listings-heading" className="scroll-mt-44 text-xl font-bold tracking-tight sm:text-2xl">
                                 Your assets <span role="status" className="ml-1 text-base font-medium text-muted-foreground">({matches.length})</span>
                             </h2>
                             {assets.length > 0 && <ViewSwitch list={list} onChange={setList} />}
@@ -233,10 +236,10 @@ export default function MySellerListingsPage() {
                                 <Button asChild className="mt-5 h-11 rounded-full px-5"><Link to="/seller/upload">Upload your first asset<ArrowUpRight /></Link></Button>
                             </div>
                         ) : !matches.length ? (
-                            <NoMatches onClear={() => { setQuery(""); setStatus("ALL"); }} />
+                            <NoMatches onClear={() => { setQuery(""); setStatus("ALL"); resetPage(); }} />
                         ) : (
                             <div className={list ? "space-y-4" : "grid gap-5 md:grid-cols-2 xl:grid-cols-3"}>
-                                {matches.map((asset) => {
+                                {pageItems.map((asset) => {
                                     const CategoryIcon = CATEGORY_ICONS[asset.category];
                                     return (
                                         <article key={asset.id} className={cn("flex min-w-0 flex-col gap-4 rounded-[1.25rem] border border-border/60 bg-white p-4 shadow-xs sm:p-5", list && "max-sm:grid max-sm:grid-cols-[5rem_minmax(0,1fr)] max-sm:gap-3 sm:flex-row sm:items-center sm:gap-6")}>
@@ -295,6 +298,7 @@ export default function MySellerListingsPage() {
                                 })}
                             </div>
                         )}
+                        <Pagination title="My listings" {...pagination} />
                     </section>
                 )}
             </div>

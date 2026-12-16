@@ -33,6 +33,7 @@ function harness({ data = [application(1), application(2, 'APPROVED')], loading 
         '../hooks/useSellerApplication': { useListApplications: (status) => { queryStatuses.push(status); return { data: missingData ? undefined : data, isLoading: loading, error: loadError ? new Error('failed') : null, refetch: () => refreshes.push('applications') }; }, useApproveApplication: () => approve, useRejectApplication: () => reject },
     };
     const exports = {};
+    modules['../components/ui/Pagination'] = require('./helpers/pagination.cjs')(modules['../components/ui/button']);
     runInNewContext(code, { exports, URL, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
     const render = () => { cursor = 0; buttons = []; inputs = []; selects = []; reason = null; return renderToStaticMarkup(React.createElement(exports.default)); };
     return { render, calls, refreshes, queryStatuses, approve, reject,

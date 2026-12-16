@@ -23,6 +23,8 @@ import { useAddToCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
 import { savePendingCartItem } from "@/lib/cartIntent";
 import { Button } from "@/components/ui/button";
+import Pagination from "@/components/ui/Pagination";
+import { useCollectionPage } from "@/hooks/useCollectionPage";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AiBadge } from "@/components/marketplace/AiBadge";
 import AssetCard from "@/components/marketplace/AssetCard";
@@ -378,6 +380,7 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
   const { user } = useAuth();
   const { data, isLoading, isError, isFetching, refetch } = useAssetReviews(asset.id);
   const reviews = data?.items ?? [];
+  const { heading, pageItems, pagination, resetPage } = useCollectionPage(reviews, 5);
 
   // The JWT carries the user id as `sub` (a string); review.userId/sellerId are numbers.
   const userId = user ? Number(user.sub) : null;
@@ -393,7 +396,7 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
 
   return (
     <div id="reviews" className="scroll-mt-24 border-t pt-8 [overflow-wrap:anywhere]">
-      <h2 className="mb-4 text-2xl font-bold tracking-tight">
+      <h2 ref={heading} tabIndex={-1} className="mb-4 scroll-mt-24 text-2xl font-bold tracking-tight">
         Ratings &amp; reviews ({asset.reviewCount})
       </h2>
 
@@ -401,6 +404,7 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
         <ReviewForm
           assetId={asset.id}
           existingReview={myReview}
+          onCreated={resetPage}
           onClose={() => setIsEditing(false)}
         />
       )}
@@ -424,7 +428,7 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
         </p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
-          {reviews.map((review) => (
+          {pageItems.map((review) => (
             <li
               key={review.id}
               className="flex min-w-0 gap-3 rounded-2xl border border-border/60 bg-white p-5 shadow-xs"
@@ -452,7 +456,10 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
                   {review.id === myReview?.id && !isEditing && (
                     <button
                       type="button"
-                      onClick={() => setIsEditing(true)}
+                      onClick={() => {
+                        setIsEditing(true);
+                        heading.current?.scrollIntoView({ block: "start" });
+                      }}
                       className="text-xs font-medium text-primary hover:underline"
                     >
                       Edit
@@ -473,6 +480,7 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
           ))}
         </ul>
       )}
+      <Pagination title="Reviews" {...pagination} />
     </div>
   );
 }
@@ -480,11 +488,13 @@ function ReviewsSection({ asset }: { asset: AssetData }) {
 function ReviewForm({
   assetId,
   existingReview,
+  onCreated,
   onClose,
 }: {
   assetId: number;
   existingReview: ReviewData | null;
   onClose: () => void;
+  onCreated: () => void;
 }) {
   const [rating, setRating] = useState<number>(existingReview?.rating ?? 0);
   const [comment, setComment] = useState<string>(existingReview?.comment ?? "");
@@ -507,6 +517,7 @@ function ReviewForm({
         onSuccess: () => {
           setMessage(isEditing ? "Review updated" : "Review submitted");
           if (isEditing) onClose();
+          else onCreated();
         },
         onError: (err) => {
           const status = (err as { response?: { status?: number } }).response
