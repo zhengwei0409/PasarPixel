@@ -2,8 +2,8 @@ import axios from "axios";
 import type { Request, Response } from "express";
 import type { AdminAccount } from "../../../../shared/types/adminAccount";
 
-// Auth owns account roles. Stop before changing anything if it cannot verify the target.
-export async function requireNonAdminAccount(req: Request, res: Response, userId: number): Promise<boolean> {
+// Auth owns account details and roles. Stop if it cannot verify the target.
+export async function requireNonAdminAccount(req: Request, res: Response, userId: number): Promise<AdminAccount | null> {
     const authUrl = (process.env.AUTH_SERVICE_URL || "http://localhost:3001").replace(/\/$/, "");
     try {
         const { data } = await axios.get<AdminAccount>(`${authUrl}/auth/admin/accounts/${userId}`, {
@@ -12,13 +12,13 @@ export async function requireNonAdminAccount(req: Request, res: Response, userId
         });
         if (data.userId !== userId || !Array.isArray(data.roles)) {
             res.status(503).json({ error: "Unable to verify the target account. Please try again." });
-            return false;
+            return null;
         }
         if (data.roles.includes("ADMIN")) {
             res.status(403).json({ error: "Admin accounts cannot be modified or deleted by another admin" });
-            return false;
+            return null;
         }
-        return true;
+        return data;
     } catch (error) {
         const status = axios.isAxiosError(error) ? error.response?.status : undefined;
         if (status === 404) {
@@ -28,6 +28,6 @@ export async function requireNonAdminAccount(req: Request, res: Response, userId
         } else {
             res.status(503).json({ error: "Unable to verify the target account. Please try again." });
         }
-        return false;
+        return null;
     }
 }

@@ -7,6 +7,13 @@
     "dev:client": "pnpm --filter client dev",
     "dev:auth": "pnpm --filter auth-service dev",
     "dev:api": "pnpm --filter main-api dev",
-    "dev:blockchain": "pnpm --filter blockchain-service dev"
+    "dev:blockchain": "pnpm --filter blockchain-service dev",
+    "test:admin": "pnpm test:admin:unit && pnpm test:admin:integration && pnpm test:admin:system",
+    "test:admin:unit": "node --test client/tests/admin-*.test.cjs services/main-api/tests/admin-*.test.cjs",
+    "test:admin:integration": "node --test tests/admin.integration.cjs",
+    "test:admin:system": "node --test client/tests/admin.system.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
   }
 }

@@ -175,41 +175,46 @@ export async function approveApplication(req: Request, res: Response) {
         return;
     }
 
-    if (!await requireNonAdminAccount(req, res, application.userId)) return;
+    const applicant = await requireNonAdminAccount(req, res, application.userId);
+    if (!applicant) return;
+    const email = typeof applicant.email === "string" ? applicant.email.trim() : "";
+    if (!email) {
+        res.status(409).json({ error: "The applicant needs an account email before approval" });
+        return;
+    }
 
-    await prisma.sellerApplication.update({
-        where: { id },
-        data: { status: "APPROVED", reviewedAt: new Date() },
-    });
+    const approved = await prisma.$transaction(async (tx) => {
+        const updated = await tx.sellerApplication.updateMany({
+            where: { id, status: "PENDING" },
+            data: { status: "APPROVED", reviewedAt: new Date() },
+        });
+        if (updated.count === 0) return false;
 
-    // Give the new seller a shop, seeded from their application's store name.
-    // upsert so re-approval (after a revoke) doesn't overwrite an edited shop.
-    await prisma.store.upsert({
-        where: { sellerId: application.userId },
-        create: { sellerId: application.userId, storeName: application.storeName },
-        update: {},
-    });
+        // Re-approval after a revoke preserves the seller's existing store.
+        await tx.store.upsert({
+            where: { sellerId: application.userId },
+            create: { sellerId: application.userId, storeName: application.storeName },
+            update: {},
+        });
 
-    await prisma.roleChangeLog.create({
-        data: {
-            targetUserId: application.userId,
-            adminUserId: req.user!.userId,
-            action: "GRANT",
-            role: "SELLER",
-        },
+        await tx.roleChangeLog.create({
+            data: {
+                targetUserId: application.userId,
+                adminUserId: req.user!.userId,
+                action: "GRANT",
+                role: "SELLER",
+            },
+        });
+        return true;
     });
-
-    const userProfile = await prisma.userProfile.findUnique({
-        where: { userId: application.userId },
-    });
-    if (!userProfile?.email) {
-        res.status(500).json({ error: "User email not found; cannot notify seller" });
+    if (!approved) {
+        res.status(409).json({ error: "Application is not pending" });
         return;
     }
 
     await publishSellerApproved({
         userId: application.userId,
-        email: userProfile.email,
+        email,
         storeName: application.storeName,
     });
 

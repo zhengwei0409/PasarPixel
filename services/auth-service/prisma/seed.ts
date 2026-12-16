@@ -16,26 +16,34 @@ async function main() {
 
   console.log("Seeded roles: ADMIN, SELLER, BUYER");
 
-  // Public deployments need the roles, but must not create a known-password admin.
-  if (process.env.NODE_ENV === "production") return;
+  const email = process.env.ADMIN_EMAIL?.trim();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password?.trim()) {
+    console.log("Skipping admin creation: set both ADMIN_EMAIL and ADMIN_PASSWORD.");
+    return;
+  }
 
-  const passwordHash = await bcrypt.hash("admin123", 10);
-
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@test.com" },
-    update: {},
-    create: { email: "admin@test.com", passwordHash },
+  // A public signup may already own this address. Never promote it or reset its password.
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { roles: { where: { role: { name: "ADMIN" } }, select: { roleId: true } } },
   });
+  if (existing) {
+    if (!existing.roles.length) {
+      console.warn("Skipping admin creation: ADMIN_EMAIL belongs to a non-admin account.");
+    }
+    return;
+  }
 
-  const adminRole = await prisma.role.findUnique({ where: { name: "ADMIN" } });
-
-  await prisma.userRole.upsert({
-    where: { userId_roleId: { userId: admin.id, roleId: adminRole!.id } },
-    update: {},
-    create: { userId: admin.id, roleId: adminRole!.id },
+  const passwordHash = await bcrypt.hash(password, 10);
+  await prisma.user.create({
+    data: {
+      email,
+      passwordHash,
+      roles: { create: { role: { connect: { name: "ADMIN" } } } },
+    },
   });
-
-  console.log("Seeded admin user: admin@test.com / admin123");
+  console.log("Created admin account.");
 }
 
 main()

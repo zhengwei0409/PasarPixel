@@ -100,3 +100,18 @@ pnpm --filter blockchain-service test
 ```
 
 See the [blockchain guide](blockchain-setup.md) for database integration tests and Devnet checks.
+
+## Run Admin automated tests
+
+Install workspace dependencies with `pnpm install`. The Admin integration and system tests use Node.js 22.15 or later and create separate, temporary Auth and Main API schemas in a disposable local PostgreSQL database. Set `TEST_DATABASE_URL` to its connection URL before running either suite. Use a database user that can create schemas.
+
+```bash
+pnpm test:admin:unit
+pnpm test:admin:integration
+pnpm exec playwright-core install chromium
+pnpm test:admin:system
+```
+
+The system suite starts Vite, Auth, and Main API on local ports and runs the UI flows with Playwright. Vite proxies API calls in place of Kong. The test fixture replaces RabbitMQ publishing for report takedowns and seller approvals. To run with installed Google Chrome, set `ADMIN_TEST_BROWSER_CHANNEL=chrome` for the system command.
+
+Once PostgreSQL and the browser are ready, run all three suites with `pnpm test:admin`.

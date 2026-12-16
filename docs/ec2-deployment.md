@@ -187,9 +187,15 @@ Check page refresh, registration/password login, Google login, upload/download,
 notifications and Stripe test checkout. Health endpoints check HTTP service
 readiness, not successful delivery of emails or queue consumers.
 
-Production seeds only the auth roles; it does not create `admin@test.com` with
-a known password or a demo admin profile. Register your own account, then grant
-its admin role explicitly if needed. Blockchain-service is included through
+To create a new admin on first startup, set both `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` in the EC2 copy of `services/auth-service/.env` before deploying.
+Use an address you control and a unique password (generate one with
+`openssl rand -hex 24`). Never reuse demo credentials on a public site.
+With either value blank, only roles are seeded. Existing users keep their
+passwords and roles. After testing login at `/admin/users`, remove both values
+and recreate the auth container on the next deployment. This keeps the account.
+
+Blockchain-service is included through
 Kong's `/blockchain` route (`/api/blockchain` on the public website). Its health
 check verifies database connectivity. Settings supports Phantom wallet binding;
 Seller Master minting can be enabled after configuring/funding the Devnet sponsor;

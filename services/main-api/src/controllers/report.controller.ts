@@ -94,13 +94,14 @@ export async function listReports(req: Request, res: Response) {
 //   action="take_down" -> asset set to TAKEN_DOWN, report status TAKEN_DOWN
 //   action="dismiss"    -> report status DISMISSED, asset untouched
 export async function resolveReport(req: Request, res: Response) {
-    const reportId = parseInt(req.params.id as string);
-    if (isNaN(reportId)) {
+    const rawId = req.params.id;
+    const reportId = Number(rawId);
+    if (typeof rawId !== "string" || !/^[1-9][0-9]*$/.test(rawId) || reportId > 2_147_483_647) {
         res.status(400).json({ error: "Invalid report id" });
         return;
     }
 
-    const { action, reason } = req.body;
+    const { action, reason } = req.body ?? {};
     if (action !== "take_down" && action !== "dismiss") {
         res.status(400).json({ error: "action must be 'take_down' or 'dismiss'" });
         return;
@@ -121,36 +122,44 @@ export async function resolveReport(req: Request, res: Response) {
         return;
     }
 
-    if (action === "dismiss") {
-        const updated = await prisma.report.update({
-            where: { id: reportId },
-            data: { status: "DISMISSED" },
+    const result = await prisma.$transaction(async (tx) => {
+        const updated = await tx.report.updateMany({
+            where: { id: reportId, status: "PENDING" },
+            data: { status: action === "dismiss" ? "DISMISSED" : "TAKEN_DOWN" },
         });
-        res.json(updated);
+        if (!updated.count) return null;
+
+        const resolved = await tx.report.findUniqueOrThrow({ where: { id: reportId } });
+        if (action === "dismiss") return { report: resolved, asset: null };
+
+        // A concurrent takedown can make this listing unavailable after the report was opened.
+        const asset = await tx.asset.update({
+            where: { id: report.assetId, status: "PUBLISHED", isDeleted: false },
+            data: { status: "TAKEN_DOWN", isDeleted: true },
+            select: { id: true, sellerId: true, title: true },
+        }).catch((error: unknown) => {
+            if ((error as { code?: string }).code === "P2025") throw new ReportAssetUnavailable();
+            throw error;
+        });
+        return { report: resolved, asset };
+    }).catch((error: unknown) => {
+        if (error instanceof ReportAssetUnavailable) return "asset-unavailable" as const;
+        throw error;
+    });
+    if (result === "asset-unavailable") {
+        res.status(409).json({ error: "This listing is no longer available for takedown" });
+        return;
+    }
+    if (!result) {
+        res.status(409).json({ error: "Report has already been resolved" });
         return;
     }
 
-    // take_down: mark the asset removed (same end state as a seller takedown)
-    // and record the report as resolved, atomically.
-    const [asset, updated] = await prisma.$transaction([
-        prisma.asset.update({
-            where: { id: report.assetId },
-            data: { status: "TAKEN_DOWN", isDeleted: true },
-        }),
-        prisma.report.update({
-            where: { id: reportId },
-            data: { status: "TAKEN_DOWN" },
-        }),
-    ]);
-
-    // Reuse the existing asset.removed event so the seller gets the same
-    // "your asset was taken down" notification as any other takedown.
-    await publishAssetRemoved({
-        sellerId: asset.sellerId,
-        assetId: asset.id,
-        assetTitle: asset.title,
-        reason: reason.trim(),
-    });
-
-    res.json(updated);
+    if (result.asset) {
+        const { id, sellerId, title } = result.asset;
+        await publishAssetRemoved({ sellerId, assetId: id, assetTitle: title, reason: reason.trim() });
+    }
+    res.json(result.report);
 }
+
+class ReportAssetUnavailable extends Error {}
