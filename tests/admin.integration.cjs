@@ -36,7 +36,23 @@ test('Admin reads and mutations reject anonymous, Buyer, and Seller requests', a
     const endpoints = [
         [auth, 'GET', '/auth/admin/accounts'],
         [auth, 'PATCH', '/auth/admin/accounts/' + buyer.id + '/suspension'],
+        [auth, 'GET', '/auth/admin/accounts/' + buyer.id],
         [main, 'GET', '/users'],
+        [main, 'GET', '/users/' + buyer.id],
+        [main, 'DELETE', '/users/' + buyer.id],
+        [main, 'GET', '/admin/stats'],
+        [main, 'PATCH', '/admin/assets/1/take-down'],
+        [main, 'GET', '/assets/1/review'],
+        [main, 'GET', '/assets/1/files/1/download-url'],
+        [main, 'PATCH', '/assets/1/reject'],
+        [main, 'GET', '/seller-applications/1'],
+        [main, 'GET', '/seller-applications/1/id-document'],
+        [main, 'PATCH', '/seller-applications/1/reject'],
+        [main, 'POST', '/seller-applications/sellers/1/revoke'],
+        [main, 'POST', '/seller-applications/sellers/1/reinstate'],
+        [main, 'GET', '/logs/activity/export'],
+        [main, 'GET', '/logs/roles'],
+        [main, 'GET', '/logs/asset-reviews'],
         [main, 'GET', '/admin/assets'],
         [main, 'GET', '/admin/transactions'],
         [main, 'GET', '/assets/pending-review'],
@@ -176,4 +192,144 @@ test('suspending a user invalidates existing access and refresh tokens even afte
         { adminId: admin.id, reason: 'Account review', suspended: true },
         { adminId: admin.id, reason: 'Account review', suspended: false },
     ]);
+});
+
+function adminAction(path, body, method = 'PATCH') {
+    return request(stack.main, path, { token: adminToken, method, body });
+}
+
+test('application rejection validates notes and uses Auth email even without a profile email', async () => {
+    const { application } = await seedSellerApplication('Rejection Applicant');
+    const path = '/seller-applications/' + application.id;
+    for (const body of [undefined, { adminNote: '   ' }, { adminNote: 42 }]) {
+        assert.equal((await adminAction(path + '/reject', body)).status, 400);
+    }
+    assert.equal((await adminAction(path + '/reject', { adminNote: '  Incomplete  ' })).status, 200);
+    const result = await stack.main.db.sellerApplication.findUniqueOrThrow({ where: { id: application.id } });
+    assert.equal(result.status, 'REJECTED');
+    assert.equal(result.adminNote, 'Incomplete');
+    assert.equal((await approveApplication(application.id)).status, 409);
+});
+
+test('seller revoke and reinstate change only live listings and log each transition once', async () => {
+    const { applicant, application } = await seedSellerApplication('Role Changes');
+    const db = stack.main.db;
+    assert.equal((await approveApplication(application.id)).status, 200);
+    const live = await stack.seedListing(applicant.id, 'Visible');
+    const hidden = await stack.seedListing(applicant.id, 'Previously removed');
+    await db.asset.update({ where: { id: hidden.id }, data: { status: 'TAKEN_DOWN' } });
+    const path = '/seller-applications/sellers/' + applicant.id;
+    const revoke = () => adminAction(path + '/revoke', { adminNote: 'Policy violation' }, 'POST');
+    const status = async ({ id }) => (await db.asset.findUniqueOrThrow({ where: { id } })).status;
+    await stack.auth.db.user.update({ where: { id: applicant.id }, data: { email: '' } });
+    assert.equal((await revoke()).status, 409);
+    assert.equal(await status(live), 'PUBLISHED');
+    await stack.auth.db.user.update({ where: { id: applicant.id }, data: { email: applicant.email } });
+    assert.equal((await revoke()).status, 200);
+    assert.equal(await status(live), 'TAKEN_DOWN');
+    assert.equal((await revoke()).status, 404);
+    assert.equal((await adminAction(path + '/reinstate', undefined, 'POST')).status, 200);
+    assert.equal(await status(live), 'PUBLISHED');
+    assert.equal(await status(hidden), 'TAKEN_DOWN');
+    assert.equal(await db.roleChangeLog.count({ where: { targetUserId: applicant.id } }), 3);
+});
+
+async function pendingAsset() {
+    const asset = await stack.seedListing(seller.id, 'Review fixture');
+    return stack.main.db.asset.update({ where: { id: asset.id }, data: { status: 'PENDING_REVIEW' } });
+}
+
+test('malformed IDs, filters and missing rejection reasons return 400 without changing data', async () => {
+    const { id } = await pendingAsset();
+    for (const path of ['/assets/' + id + 'bad/approve', '/assets/' + id + '/reject',
+        '/seller-applications/2147483648/approve', '/seller-applications/1x/reject']) {
+        assert.equal((await adminAction(path)).status, 400, path);
+    }
+    assert.equal((await request(stack.main, '/seller-applications?status=invalid', { token: adminToken })).status, 400);
+    assert.equal((await stack.main.db.asset.findUniqueOrThrow({ where: { id } })).status, 'PENDING_REVIEW');
+});
+
+test('simultaneous asset decisions commit exactly one matching review log', async () => {
+    const { id } = await pendingAsset();
+    const path = '/assets/' + id;
+    const results = await Promise.all(Array.from({ length: 8 }, (_, i) => i % 2
+        ? adminAction(path + '/approve') : adminAction(path + '/reject', { reason: '  Missing files  ' })));
+    assert.deepEqual(results.map(r => r.status).sort(), [200, ...Array(7).fill(409)]);
+    const asset = await stack.main.db.asset.findUniqueOrThrow({ where: { id } });
+    const logs = await stack.main.db.assetReviewLog.findMany({ where: { assetId: id } });
+    assert.equal(logs.length, 1);
+    const approved = results.findIndex(r => r.ok) % 2 === 1;
+    assert.equal(logs[0].action, approved ? 'APPROVE' : 'REJECT');
+    assert.equal(asset.status, approved ? 'PUBLISHED' : 'REJECTED');
+    assert.equal(asset.rejectionReason, approved ? null : 'Missing files');
+});
+
+test('removing a test profile preserves the audit entry and filtered CSV export', async () => {
+    const target = await stack.seedAccount('Delete Fixture', 'BUYER');
+    const path = '/users/' + target.id;
+    const reason = 'Closed duplicate profile';
+    assert.equal((await adminAction(path, { reason }, 'DELETE')).status, 204);
+    assert.equal(await stack.main.db.userProfile.findUnique({ where: { userId: target.id } }), null);
+    const filters = '?search=' + encodeURIComponent(reason);
+    const read = path => request(stack.main, path, { token: adminToken });
+    const activity = await read('/logs/activity' + filters);
+    assert.equal(activity.status, 200);
+    const { items } = await activity.json();
+    assert.equal(items.length, 1);
+    assert.equal(items[0].actorId, admin.id);
+    assert.equal(items[0].targetId, target.id);
+    assert.equal(items[0].reason, reason);
+    const csv = await read('/logs/activity/export' + filters);
+    assert.equal(csv.status, 200);
+    assert.match(csv.headers.get('content-type'), /text\/csv/);
+    const contents = await csv.text();
+    assert.ok(contents.includes(reason));
+    assert.ok(!contents.includes('Asset approved'));
+    assert.equal((await read('/logs/activity/export?from=2025-02-29')).status, 400);
+    assert.equal((await read('/logs/activity?from=2025-03-01&to=2025-02-28')).status, 400);
+});
+
+test('approval and rejection of the same application cannot both succeed', async () => {
+    const { application, applicant } = await seedSellerApplication('Concurrent Applicant');
+    const results = await Promise.all([
+        approveApplication(application.id),
+        adminAction('/seller-applications/' + application.id + '/reject', { adminNote: 'Missing portfolio' }),
+    ]);
+    assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+    const db = stack.main.db;
+    const approved = results[0].ok;
+    const current = await db.sellerApplication.findUniqueOrThrow({ where: { id: application.id } });
+    assert.equal(current.status, approved ? 'APPROVED' : 'REJECTED');
+    assert.equal(await db.store.count({ where: { sellerId: applicant.id } }), Number(approved));
+    assert.equal(await db.roleChangeLog.count({ where: { targetUserId: applicant.id } }), Number(approved));
+});
+
+test('a previous revocation cannot reinstate a seller who has reapplied', async () => {
+    const { applicant, application } = await seedSellerApplication('Returning Seller');
+    const db = stack.main.db;
+    await db.sellerApplication.update({ where: { id: application.id }, data: { status: 'REVOKED' } });
+    const next = await db.sellerApplication.create({
+        data: { userId: applicant.id, storeName: 'Second shop', reason: 'New application' },
+    });
+    for (const status of ['PENDING', 'APPROVED']) {
+        await db.sellerApplication.update({ where: { id: next.id }, data: { status } });
+        const list = await request(stack.main, '/seller-applications?status=REVOKED', { token: adminToken });
+        assert.equal(list.status, 200);
+        assert.ok(!(await list.json()).some(row => row.userId === applicant.id));
+        const result = await adminAction('/seller-applications/sellers/' + applicant.id + '/reinstate', undefined, 'POST');
+        assert.equal(result.status, 404);
+    }
+    assert.equal(await db.roleChangeLog.count({ where: { targetUserId: applicant.id } }), 0);
+});
+
+test('seller cancellation and admin review cannot overwrite each other', async () => {
+    const { id } = await pendingAsset();
+    const [cancel, approve] = await Promise.all([
+        request(stack.main, '/assets/' + id + '/cancel-submission', { token: sellerToken, method: 'POST' }),
+        adminAction('/assets/' + id + '/approve'),
+    ]);
+    assert.deepEqual([cancel.status, approve.status].sort(), [200, 409]);
+    const asset = await stack.main.db.asset.findUniqueOrThrow({ where: { id } });
+    assert.equal(asset.status, cancel.ok ? 'DRAFT' : 'PUBLISHED');
+    assert.equal(await stack.main.db.assetReviewLog.count({ where: { assetId: id } }), Number(approve.ok));
 });

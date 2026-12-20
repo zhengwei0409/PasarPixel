@@ -110,3 +110,52 @@ test('an Admin suspends a Buyer from Users and the Buyer sees the sign-in error'
     await buyerPage.getByRole('alert').getByText('Your PasarPixel account is suspended.').waitFor();
     assert.equal(new URL(buyerPage.url()).pathname, '/login');
 });
+
+test('Transactions recovers from a temporary API outage when the admin retries', async (t) => {
+    const page = await newPage(t);
+    await signIn(page, admin);
+    await page.waitForURL('**/dashboard');
+    const endpoint = '**/api/admin/transactions*';
+    await page.route(endpoint, route => route.fulfill({ status: 503, json: { error: 'Unavailable' } }));
+    await page.goto('/admin/transactions');
+    await page.getByText('Unable to load transactions.').waitFor();
+    await page.unroute(endpoint);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await page.getByRole('heading', { name: 'No purchases yet' }).waitFor();
+});
+
+test('Admin approves an application and sees the new seller after reload', async (t) => {
+    const applicant = await stack.seedAccount('Browser Applicant', 'BUYER');
+    const application = await stack.main.db.sellerApplication.create({
+        data: { userId: applicant.id, storeName: 'Browser Art Shop', reason: 'Sell art' },
+    });
+    const page = await newPage(t);
+    await signIn(page, admin);
+    await page.waitForURL('**/dashboard');
+    await page.goto('/admin/applications/' + application.id);
+    await page.getByRole('button', { name: 'Approve application' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Approve application' }).click();
+    await page.waitForURL('**/admin/applications');
+    await page.goto('/admin/sellers');
+    await page.reload();
+    await page.getByText(application.storeName, { exact: true }).filter({ visible: true }).first().waitFor();
+});
+
+test('Admin reviews a pending asset, confirms approval in All assets and checks activity', async (t) => {
+    const asset = await stack.main.db.asset.create({
+        data: { sellerId: listing.sellerId, title: 'Art for review', category: 'IMAGE',
+            listingType: 'TRADITIONAL', status: 'PENDING_REVIEW' },
+    });
+    const page = await newPage(t);
+    await signIn(page, admin);
+    await page.waitForURL('**/dashboard');
+    await page.goto('/admin/assets/pending');
+    await page.getByRole('link', { name: 'Review ' + asset.title }).click();
+    await page.getByRole('button', { name: 'Approve asset' }).click();
+    await page.waitForURL('**/admin/assets/pending');
+    await page.goto('/admin/assets');
+    const row = page.getByRole('row').filter({ hasText: asset.title });
+    await row.getByText('Published', { exact: true }).filter({ visible: true }).waitFor();
+    await page.goto('/admin/activity-log');
+    await page.getByRole('list', { name: 'Recorded activity, newest first' }).getByText(asset.title, { exact: false }).first().waitFor();
+});
