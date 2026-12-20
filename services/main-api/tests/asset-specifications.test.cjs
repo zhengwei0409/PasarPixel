@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -7,13 +8,12 @@ const ts = require("typescript");
 const compile = (path) => ts.transpileModule(readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
 const validation = {};
 runInNewContext(compile(join(__dirname, "../src/lib/assetSpecifications.ts")), { exports: validation });
-const controller = compile(join(__dirname, "../src/controllers/asset.controller.ts"));
 const draft = { id: 1, sellerId: 7, status: "DRAFT", category: "IMAGE" };
 async function update(body, asset = draft) {
     let saved;
     const prisma = { asset: { findUnique: async () => asset, update: async ({ data }) => { saved = JSON.parse(JSON.stringify(data)); return { ...asset, ...data }; } } };
     const exports = {};
-    runInNewContext(controller, { exports, require: name => name === "../lib/prisma" ? { prisma } : name === "../lib/assetSpecifications" ? validation : {} });
+    loadHandlers(__dirname, 'asset', { exports, require: name => name === "../lib/prisma" ? { prisma } : name === "../lib/assetSpecifications" ? validation : {} });
     const res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; } };
     await exports.updateAsset({ user: { userId: 7 }, params: { id: "1" }, body }, res);
     return { saved, res };

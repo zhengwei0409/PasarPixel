@@ -1,11 +1,12 @@
-import { getRabbitChannel } from './rabbitmq';
-import { prisma } from './prisma';
+import { profileSyncService } from '../services/profileSync.service';
+import { getRabbitChannel } from '../lib/rabbitmq';
 import { UserRegisteredEvent } from '../../../../shared/types/events';
 import { EXCHANGE_USER_REGISTERED } from '../../../../shared/utils/messaging';
 
 const QUEUE = 'user.registered.main-api';
 
 export async function startConsumer(): Promise<void> {
+  const syncProfile = profileSyncService();
   const channel = await getRabbitChannel();
   await channel.assertExchange(EXCHANGE_USER_REGISTERED, 'fanout', { durable: true });
   await channel.assertQueue(QUEUE, { durable: true });
@@ -16,16 +17,7 @@ export async function startConsumer(): Promise<void> {
 
     const event: UserRegisteredEvent = JSON.parse(msg.content.toString());
 
-    await prisma.userProfile.upsert({
-      where: { userId: event.userId },
-      update: { email: event.email },
-      create: {
-        userId: event.userId,
-        name: event.name,
-        email: event.email,
-      },
-    });
-
+    await syncProfile(event);
     channel.ack(msg);
   });
 

@@ -1,14 +1,7 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { test } = require("node:test");
-const { runInNewContext } = require("node:vm");
-const ts = require("typescript");
 
-const controller = ts.transpileModule(
-    readFileSync(join(__dirname, "../src/controllers/seller.controller.ts"), "utf8"),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } },
-).outputText;
 
 async function loadOrders(params = {}, orders = [], total = orders.length) {
     const calls = {};
@@ -18,7 +11,7 @@ async function loadOrders(params = {}, orders = [], total = orders.length) {
         findMany: async (query) => { calls.query = query; return orders; },
     };
     const prisma = { $transaction: async (callback) => callback({ order }) };
-    runInNewContext(controller, { exports, require: () => ({ prisma }) });
+    loadHandlers(__dirname, 'seller', { exports, require: () => ({ prisma }) });
     const res = {
         code: 200,
         status(code) { this.code = code; return this; },

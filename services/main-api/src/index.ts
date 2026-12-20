@@ -2,7 +2,7 @@ import { config } from "dotenv";
 config();
 
 import app from "./app";
-import { startConsumer } from './lib/consumer';
+import { startConsumer } from './consumers';
 
 const PORT = process.env.PORT || 3002;
 

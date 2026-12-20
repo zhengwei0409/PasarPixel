@@ -1,14 +1,10 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
 const plain = value => JSON.parse(JSON.stringify(value));
 function controller(file, prisma) {
-    const compiled = ts.transpileModule(readFileSync(join(__dirname, `../src/controllers/${file}.controller.ts`), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
     const exports = {};
-    runInNewContext(compiled, { exports, require: name => {
+    loadHandlers(__dirname, file, { exports, require: name => {
         if (name === '../lib/prisma') return { prisma };
         if (name === '../lib/publisher') return { publishReviewReceived: async () => {}, publishAssetRemoved: async () => {} };
         throw new Error(`Unexpected dependency ${name}`);

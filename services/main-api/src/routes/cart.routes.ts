@@ -1,14 +1,19 @@
 import { Router } from "express";
+import { addToCart, getCart, removeFromCart, updateCartItemLicense } from "../controllers/cart.controller";
 import { authenticate, requireRole } from "../middleware/auth.middleware";
-import { getCart, addToCart, updateCartItemLicense, removeFromCart } from "../controllers/cart.controller";
+import {
+    validateAddToCart,
+    validateRemoveFromCart,
+    validateUpdateCartItemLicense,
+} from "../middleware/cart.validation";
 
 const router = Router();
 
 router.use(authenticate, requireRole("BUYER"));
 
 router.get("/", getCart);
-router.post("/", addToCart);
-router.patch("/:id", updateCartItemLicense);
-router.delete("/:id", removeFromCart);
+router.post("/", validateAddToCart, addToCart);
+router.patch("/:id", validateUpdateCartItemLicense, updateCartItemLicense);
+router.delete("/:id", validateRemoveFromCart, removeFromCart);
 
 export default router;

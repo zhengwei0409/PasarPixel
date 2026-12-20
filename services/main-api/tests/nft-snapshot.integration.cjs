@@ -1,12 +1,10 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes, createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { runInNewContext } = require('node:vm');
 const { PrismaClient } = require('@prisma/client');
-const ts = require('typescript');
 const sharp = require('sharp');
 
 if (!process.env.TEST_DATABASE_URL) throw new Error('Set TEST_DATABASE_URL to a local disposable PostgreSQL database');
@@ -19,9 +17,7 @@ const objects = new Map();
 const hashes = require('../dist/services/main-api/src/lib/nftSnapshot');
 const handlers = {};
 let asset;
-runInNewContext(ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/nftSnapshot.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText, {
+loadHandlers(__dirname, 'nftSnapshot', {
     exports: handlers, Buffer, process,
     require: name => {
         if (name === '../lib/prisma') return { prisma: db };

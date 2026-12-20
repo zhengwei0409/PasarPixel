@@ -1,12 +1,9 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
 const ts = require('typescript');
-const source = ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/adminAssets.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText;
 
 async function list(query) {
     const queries = {};
@@ -15,7 +12,7 @@ async function list(query) {
         findMany: async (args) => { queries.items = args; return [{ id: 1, status: 'DRAFT' }]; },
         count: async (args) => { queries.count = args; return 21; },
     } };
-    runInNewContext(source, { exports, require: (name) => name === '../lib/prisma' ? { prisma } : { AssetStatus: Object.fromEntries(['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'TAKEN_DOWN'].map((status) => [status, status])) } });
+    loadHandlers(__dirname, 'adminAssets', { exports, require: (name) => name === '../lib/prisma' ? { prisma } : { AssetStatus: Object.fromEntries(['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'TAKEN_DOWN'].map((status) => [status, status])) } });
     const res = { statusCode: 200, status(value) { this.statusCode = value; return this; }, json(body) { this.body = body; } };
     await exports.listAdminAssets({ query }, res);
     return JSON.parse(JSON.stringify({ queries, body: res.body, status: res.statusCode }));
@@ -53,7 +50,7 @@ test('invalid filters are rejected before querying the database', async () => {
 
 test('inventory endpoint requires authentication and the admin role', () => {
     const routes = readFileSync(join(__dirname, '../src/routes/dashboard.routes.ts'), 'utf8');
-    assert.match(routes, /router.get\("\/assets", authenticate, requireRole\("ADMIN"\), listAdminAssets\)/);
+    assert.match(routes, /router.get\("\/assets", authenticate, requireRole\("ADMIN"\), validateListAdminAssets, listAdminAssets\)/);
 });
 
 async function takedown({ reason = '  Copyright violation  ', id = '7', asset = { id: 7, sellerId: 3, title: 'Drone', status: 'PUBLISHED', isDeleted: false }, count = 1 } = {}) {
@@ -63,7 +60,7 @@ async function takedown({ reason = '  Copyright violation  ', id = '7', asset = 
         findUnique: async (query) => { calls.lookup = query; return asset; },
         updateMany: async (query) => { calls.update = query; return { count }; },
     } };
-    runInNewContext(source, { exports, require: (name) => {
+    loadHandlers(__dirname, 'adminAssets', { exports, require: (name) => {
         if (name === '../lib/prisma') return { prisma };
         if (name === '../lib/publisher') return { publishAssetRemoved: async (event) => { calls.notifications.push(event); } };
         return {};
@@ -108,5 +105,5 @@ test('a concurrent status change prevents a duplicate takedown and notification'
 
 test('takedown endpoint requires authentication and the admin role', () => {
     const routes = readFileSync(join(__dirname, '../src/routes/dashboard.routes.ts'), 'utf8');
-    assert.match(routes, /router.patch\("\/assets\/:id\/take-down", authenticate, requireRole\("ADMIN"\), takeDownAdminAsset\)/);
+    assert.match(routes, /router.patch\("\/assets\/:id\/take-down", authenticate, requireRole\("ADMIN"\), validateTakeDownAdminAsset, takeDownAdminAsset\)/);
 });

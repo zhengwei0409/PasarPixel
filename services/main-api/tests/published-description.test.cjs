@@ -1,14 +1,7 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { test } = require("node:test");
-const { runInNewContext } = require("node:vm");
-const ts = require("typescript");
 
-const controller = ts.transpileModule(
-    readFileSync(join(__dirname, "../src/controllers/asset.controller.ts"), "utf8"),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS } },
-).outputText;
 const published = { id: 1, sellerId: 7, status: "PUBLISHED", isDeleted: false, description: "Original" };
 
 async function update(body, asset = published) {
@@ -23,7 +16,7 @@ async function update(body, asset = published) {
         },
     } };
     const exports = {};
-    runInNewContext(controller, { exports, require: name => name === "../lib/prisma" ? { prisma } : {} });
+    loadHandlers(__dirname, 'asset', { exports, require: name => name === "../lib/prisma" ? { prisma } : {} });
     const res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; } };
     await exports.updateAsset({ user: { userId: 7 }, params: { id: "1" }, body }, res);
     return { saved, where, res };

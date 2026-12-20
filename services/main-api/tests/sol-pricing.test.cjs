@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
@@ -10,7 +11,6 @@ const compile = path => ts.transpileModule(readFileSync(path, 'utf8'), {
 }).outputText;
 const parser = {};
 runInNewContext(compile(join(__dirname, '../../../shared/utils/solPrice.ts')), { exports: parser });
-const controller = compile(join(__dirname, '../src/controllers/asset.controller.ts'));
 
 async function update(body, overrides = {}) {
     let written;
@@ -18,7 +18,7 @@ async function update(body, overrides = {}) {
         pricePersonal: null, priceCommercial: null, priceSol: new Prisma.Decimal('0.000000001'),
         priceSolPersonal: new Prisma.Decimal('0.000000001'), priceSolCommercial: null, ...overrides };
     const exports = {};
-    runInNewContext(controller, { exports, require: name => {
+    loadHandlers(__dirname, 'asset', { exports, require: name => {
         if (name === '@prisma/client') return { Prisma };
         if (name === '../../../../shared/utils/solPrice') return parser;
         if (name === '../lib/prisma') return { prisma: { asset: { findUnique: async () => asset,

@@ -1,14 +1,7 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
 
-const compiled = ts.transpileModule(
-    readFileSync(join(__dirname, '../src/controllers/sellerStripe.controller.ts'), 'utf8'),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS } },
-).outputText;
 
 function fixture(isStripeSandbox = true) {
     const state = { accounts: new Map(), creates: [], links: [], failLink: false, cardsActive: false };
@@ -51,7 +44,7 @@ function fixture(isStripeSandbox = true) {
         },
     };
     const handlers = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'sellerStripe', {
         exports: handlers, URL, process: { env: { CLIENT_URL: 'http://localhost:5173' } },
         console: { error() {} },
         require: name => {
@@ -107,5 +100,14 @@ test('seller onboarding is disabled outside the Stripe Sandbox', async () => {
     assert.equal((await status()).body.status, 'unavailable');
     assert.equal((await start()).statusCode, 503);
     assert.equal(state.creates.length, 0);
+    assert.equal(state.links.length, 0);
+});
+
+test('missing saved Stripe account returns a conflict without creating an onboarding link', async () => {
+    const { state, start } = fixture();
+    state.accounts.set = () => {};
+    const result = await start();
+    assert.equal(result.statusCode, 409);
+    assert.equal(result.body.error, 'Could not save your Stripe account. Try again.');
     assert.equal(state.links.length, 0);
 });

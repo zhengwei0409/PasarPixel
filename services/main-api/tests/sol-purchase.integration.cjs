@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes, randomUUID } = require('node:crypto');
@@ -16,7 +17,12 @@ let asset,proof,order,active=true,outage=false;const events=[];
 const blockchain={validInternalToken:value=>value===token,activeAccount:async()=>active,purchaseProof:async()=>{if(outage)throw new Error('RPC offline');return proof;}};
 function load(path,dependencies){const exports={};runInNewContext(ts.transpileModule(readFileSync(join(__dirname,path),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText,{exports,console,Buffer,process,require:name=>name in dependencies?dependencies[name]:require(name)});return exports;}
 const entitlement=load('../src/lib/solEntitlement.ts',{'./blockchain':blockchain});
-const handlers=load('../src/controllers/blockchainCheckout.controller.ts',{'../lib/prisma':{prisma:db},'../../../../shared/utils/solPrice':{parseSolLamports:()=>10_000_000n},'../lib/blockchain':blockchain,'./nftSnapshot.controller':{publicLogoUri:async()=> 'https://example.com/logo'},'../lib/publisher':{publishOrderPaid:async x=>events.push(x),publishAssetSold:async x=>events.push(x)}});
+const dependencies={'../lib/prisma':{prisma:db},'../../../../shared/utils/solPrice':{parseSolLamports:()=>10_000_000n},'../lib/blockchain':blockchain,'./nftSnapshot.service':{nftSnapshotService:()=>({publicLogoUri:async()=> 'https://example.com/logo'})},'../lib/publisher':{publishOrderPaid:async x=>events.push(x),publishAssetSold:async x=>events.push(x)}};
+const handlers = {};
+loadHandlers(__dirname, 'blockchainCheckout', {
+    exports: handlers, console, Buffer, process,
+    require: name => name in dependencies ? dependencies[name] : require(name),
+});
 const response=()=>({code:200,status(code){this.code=code;return this;},json(body){this.body=body;return this;},set(){return this;},end(){return this;},setHeader(){}});
 const request=()=>({headers:{'x-internal-token':token},params:{reference:proof.purchaseRef}});
 before(async()=>{

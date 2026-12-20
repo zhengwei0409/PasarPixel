@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -11,7 +12,6 @@ function compile(path) {
     }).outputText;
 }
 
-const controller = compile('../src/controllers/adminUserDetail.controller.ts');
 const routes = compile('../src/routes/user.routes.ts');
 const recent = new Date('2026-11-12T10:00:00Z');
 const earlier = new Date('2026-11-11T10:00:00Z');
@@ -45,7 +45,7 @@ function fixture({ authStatus, profileExists = true, rows, walletAddress = null,
         };
     }
     const exports = {};
-    runInNewContext(controller, {
+    loadHandlers(__dirname, 'adminUserDetail', {
         exports,
         process: { env: { AUTH_SERVICE_URL: 'http://auth-service:3001' } },
         require: (name) => {
@@ -91,15 +91,18 @@ test('the detail route requires authentication and the admin role', () => {
     const getRoutes = new Map();
     const authenticate = () => {};
     const adminGuard = () => {};
+    const validate = () => {};
     const { handler } = fixture();
     const modules = {
         express: { Router: () => ({ get: (path, ...handlers) => getRoutes.set(path, handlers), delete() {} }) },
         '../middleware/auth.middleware': { authenticate, requireRole: (role) => { assert.equal(role, 'ADMIN'); return adminGuard; } },
+        '../middleware/adminUserDetail.validation': { validateGetAdminUserDetail: validate },
+        '../middleware/user.validation': {},
         '../controllers/user.controller': {},
         '../controllers/adminUserDetail.controller': { getAdminUserDetail: handler },
     };
     runInNewContext(routes, { exports: {}, require: (name) => modules[name] });
-    assert.deepEqual(getRoutes.get('/:userId'), [authenticate, adminGuard, handler]);
+    assert.deepEqual(getRoutes.get('/:userId'), [authenticate, adminGuard, validate, handler]);
 });
 
 test('detail scopes marketplace queries to the selected account and combines its latest activity', async () => {

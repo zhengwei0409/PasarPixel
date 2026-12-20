@@ -1,14 +1,7 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { test } = require("node:test");
-const { runInNewContext } = require("node:vm");
-const ts = require("typescript");
 
-const source = readFileSync(join(__dirname, "../src/controllers/asset.controller.ts"), "utf8");
-const compiled = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText;
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 // Exercise the browse handler with isolated database responses. The asset
@@ -33,7 +26,7 @@ async function browse(query, rankedIds = [2, 1]) {
         review: { groupBy: async () => [{ assetId: 2, _avg: { rating: 4.5 }, _count: 2 }] },
     };
     const exports = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'asset', {
         exports,
         require: (name) => {
             if (name === "../lib/prisma") return { prisma };

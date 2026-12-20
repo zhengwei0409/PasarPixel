@@ -6,7 +6,7 @@ Object.assign(process.env, {
     S3_PRESIGNED_URL_EXPIRES_IN: "900",
 });
 require("ts-node/register/transpile-only");
-const { signPreviews } = require("../src/middleware/previewUrls");
+const { signPreviews } = require("../src/services/preview.service");
 const { getPresignedUploadUrl } = require("../src/lib/s3");
 const root = "https://test-bucket.s3.ap-southeast-2.amazonaws.com/";
 const original = root + "assets/1/2/photo.jpg";

@@ -1,18 +1,11 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
 
-const { outputText } = ts.transpileModule(
-    readFileSync(join(__dirname, '../src/controllers/report.controller.ts'), 'utf8'),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS } },
-);
 
 async function resolve({ id = '42', body, prisma = {}, publishAssetRemoved = async () => assert.fail('Unexpected notification') }) {
     const exports = {};
-    runInNewContext(outputText, {
+    loadHandlers(__dirname, 'report', {
         exports,
         require(name) {
             if (name === '../lib/prisma') return { prisma };

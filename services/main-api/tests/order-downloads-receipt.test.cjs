@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -15,9 +16,6 @@ const downloadNames = loadUtility('nftDownloadName.ts');
 const snapshotUtils = loadUtility('nftSnapshot.ts');
 
 const plain = value => JSON.parse(JSON.stringify(value));
-const compiled = ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/orders.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-}).outputText;
 
 function response() {
     return {
@@ -49,7 +47,7 @@ function fixture() {
         async finalize() { state.finalized = true; },
     };
     const exports = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'orders', {
         exports, console,
         require: name => {
             if (name === 'archiver') return () => archive;

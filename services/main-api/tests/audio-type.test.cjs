@@ -1,12 +1,6 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
-const code = ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/asset.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText;
 
 async function invoke(handler, body, asset = { id: 1, sellerId: 7, status: 'DRAFT', category: 'SOUND_EFFECT', audioType: 'MUSIC' }) {
     let saved;
@@ -19,7 +13,7 @@ async function invoke(handler, body, asset = { id: 1, sellerId: 7, status: 'DRAF
         },
     };
     const exports = {};
-    runInNewContext(code, { exports, require: name => name === '../lib/prisma' ? { prisma } : {} });
+    loadHandlers(__dirname, 'asset', { exports, require: name => name === '../lib/prisma' ? { prisma } : {} });
     const res = { statusCode: 200, status(value) { this.statusCode = value; return this; }, json(value) { this.body = value; } };
     await exports[handler]({ user: { userId: 7 }, params: { id: '1' }, body }, res);
     return { saved, res };

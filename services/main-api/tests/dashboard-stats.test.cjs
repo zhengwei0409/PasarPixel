@@ -1,12 +1,6 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { test } = require("node:test");
-const { runInNewContext } = require("node:vm");
-const ts = require("typescript");
-const controller = ts.transpileModule(readFileSync(join(__dirname, "../src/controllers/dashboard.controller.ts"), "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-}).outputText;
 
 async function stats(orders = [], users = [], convert = async (amount, currency) => currency === "MYR" ? amount / 4 : amount) {
     const queries = {};
@@ -24,7 +18,7 @@ async function stats(orders = [], users = [], convert = async (amount, currency)
         } },
     };
     const exports = {};
-    runInNewContext(controller, {
+    loadHandlers(__dirname, 'dashboard', {
         exports,
         Date: FixedDate,
         console: { error() {} },

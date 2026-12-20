@@ -1,15 +1,8 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
 
 const plain = value => JSON.parse(JSON.stringify(value));
-const compiled = ts.transpileModule(
-    readFileSync(join(__dirname, '../src/controllers/checkout.controller.ts'), 'utf8'),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS } },
-).outputText;
 
 function response() {
     return {
@@ -73,7 +66,7 @@ function fixture({ sandbox = true, accounts = { 3: 'acct_seller3', 4: 'acct_sell
         } } }) },
     };
     const exports = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'checkout', {
         exports,
         process: { env: { STRIPE_WEBHOOK_SECRET: 'test-secret' } },
         console,

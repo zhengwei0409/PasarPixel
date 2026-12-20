@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -7,6 +8,10 @@ const ts = require('typescript');
 
 function load(path, modules = {}) {
     const exports = {};
+    if (path.includes('/controllers/')) {
+        loadHandlers(__dirname, 'adminTransactions', { exports, require: name => modules[name] });
+        return exports;
+    }
     const code = ts.transpileModule(readFileSync(join(__dirname, path), 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
     }).outputText;
@@ -54,18 +59,21 @@ test('only admins can view purchase transactions', () => {
     const authenticate = () => {};
     const admin = () => {};
     const { listAdminTransactions } = fixture();
+    const validate = () => {};
     const registrations = [];
     load('../src/routes/dashboard.routes.ts', {
         express: { Router: () => Object.fromEntries(['get', 'patch', 'post', 'put', 'delete'].map((method) => [
             method, (path, ...handlers) => registrations.push({ method, path, handlers }),
         ])) },
         '../middleware/auth.middleware': { authenticate, requireRole: (role) => { assert.equal(role, 'ADMIN'); return admin; } },
+        '../middleware/adminTransactions.validation': { validateListAdminTransactions: validate },
+        '../middleware/adminAssets.validation': {},
         '../controllers/dashboard.controller': {},
         '../controllers/adminAssets.controller': {},
         '../controllers/adminTransactions.controller': { listAdminTransactions },
     });
     assert.deepEqual(registrations.filter(({ path }) => path.startsWith('/transactions')), [
-        { method: 'get', path: '/transactions', handlers: [authenticate, admin, listAdminTransactions] },
+        { method: 'get', path: '/transactions', handlers: [authenticate, admin, validate, listAdminTransactions] },
     ]);
     assert.equal(registrations.some(({ path }) => path.startsWith('/withdrawals')), false);
 });

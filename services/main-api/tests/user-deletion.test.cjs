@@ -1,18 +1,6 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
-const code = ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/user.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-}).outputText;
-const guardCode = ts.transpileModule(readFileSync(join(__dirname, '../src/lib/adminAccountGuard.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-}).outputText;
-const sellerCode = ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/sellerApplication.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-}).outputText;
 
 function fixture({ missing = false, failAudit = false, roles = ['BUYER'], authStatus } = {}) {
     const calls = [];
@@ -43,19 +31,13 @@ function fixture({ missing = false, failAudit = false, roles = ['BUYER'], authSt
         '../lib/publisher': { publishUserDeleted: async (event) => calls.push({ published: event }) },
     };
     const exports = {};
-    const guard = {};
-    runInNewContext(guardCode, {
-        exports: guard, process: { env: { AUTH_SERVICE_URL: 'http://auth-service:3001/' } },
-        require: (name) => modules[name],
-    });
-    modules['../lib/adminAccountGuard'] = guard;
-    runInNewContext(code, { exports, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
+    loadHandlers(__dirname, 'user', { exports, process: { env: { AUTH_SERVICE_URL: "http://auth-service:3001/" } }, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
     const invoke = async (body, { id = '2', adminId = 9, sellerAction } = {}) => {
         const response = { statusCode: 200, status(value) { this.statusCode = value; return this; }, json(value) { this.body = value; return this; }, send() { this.sent = true; } };
         const req = { params: { id: '12', userId: id }, body, user: { userId: adminId }, headers: { authorization: 'Bearer session' } };
         if (sellerAction) {
             const sellerExports = {};
-            runInNewContext(sellerCode, { exports: sellerExports, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
+            loadHandlers(__dirname, 'sellerApplication', { exports: sellerExports, process: { env: { AUTH_SERVICE_URL: "http://auth-service:3001/" } }, require: (name) => { assert.ok(name in modules, name); return modules[name]; } });
             await sellerExports[sellerAction](req, response);
         } else {
             await exports.deleteUser(req, response);
@@ -163,7 +145,7 @@ test('the user list includes accounts without profiles and excludes profiles wit
         '../lib/s3': {},
         '../lib/publisher': {},
     };
-    runInNewContext(code, { exports, process: { env: { AUTH_SERVICE_URL: 'http://auth-service:3001/' } }, require: (name) => modules[name] });
+    loadHandlers(__dirname, 'user', { exports, process: { env: { AUTH_SERVICE_URL: 'http://auth-service:3001/' } }, require: (name) => modules[name] });
     const response = { set() { return this; }, json(body) { this.body = JSON.parse(JSON.stringify(body)); } };
     await exports.listUsers({ headers: { authorization: 'Bearer session' } }, response);
     assert.deepEqual(response.body, [

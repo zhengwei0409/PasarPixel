@@ -1,10 +1,10 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {test} = require('node:test');
 const {runInNewContext} = require('node:vm');
 const ts = require('typescript');
-const code=ts.transpileModule(readFileSync(join(__dirname,'../src/controllers/asset.controller.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
 const validation={};
 runInNewContext(ts.transpileModule(readFileSync(join(__dirname,'../src/lib/assetSpecifications.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:validation});
 const original={id:3,assetId:1,purpose:'ORIGINAL',fileUrl:'https://bucket.test/assets/7/1/model.GLB',previewUrl:null,fileType:'application/octet-stream',fileSize:20};
@@ -13,7 +13,7 @@ function harness(asset=draft, failCopy=false){
     const copies=[],updates=[],deleted=[]; let created;
     const prisma={asset:{findUnique:async()=>asset,update:async({data})=>({...asset,...data})},assetFile:{findUnique:async()=>asset.files.find(f=>f.id===3),delete:async()=>{},create:async({data})=>(created={id:3,...data}),update:async({data})=>{updates.push(data);return {...(created??original),...data};}}};
     const exports={};
-    runInNewContext(code,{exports,process:{env:{S3_BUCKET_NAME:'bucket',AWS_REGION:'region'}},console:{error(){}},require:name=>name==='../lib/assetSpecifications'?validation:name==='../lib/prisma'?{prisma}:name==='../lib/s3'?{deleteObject:async key=>deleted.push(key),extractKeyFromUrl:url=>new URL(url).pathname.slice(1),copyObjectForPreview:async(source,key)=>{copies.push({source,key});if(failCopy)throw Error('storage');return 'https://bucket.test/'+key;}}:{}});
+    loadHandlers(__dirname, 'asset',{exports,process:{env:{S3_BUCKET_NAME:'bucket',AWS_REGION:'region'}},console:{error(){}},require:name=>name==='../lib/assetSpecifications'?validation:name==='../lib/prisma'?{prisma}:name==='../lib/s3'?{deleteObject:async key=>deleted.push(key),extractKeyFromUrl:url=>new URL(url).pathname.slice(1),copyObjectForPreview:async(source,key)=>{copies.push({source,key});if(failCopy)throw Error('storage');return 'https://bucket.test/'+key;}}:{}});
     const res={statusCode:200,status(value){this.statusCode=value;return this;},json(value){this.body=value;},send(){}};
     const req={user:{userId:7},params:{id:'1',fileId:'3'},body:{}};
     return {exports,res,req,copies,updates,deleted};

@@ -1,3 +1,4 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -9,7 +10,6 @@ const validation = {};
 runInNewContext(compile(join(__dirname, '../src/lib/assetSpecifications.ts')), { exports: validation });
 const frontend = {};
 runInNewContext(compile(join(__dirname, '../../../client/src/lib/assetSpecifications.ts')), { exports: frontend });
-const controller = compile(join(__dirname, '../src/controllers/asset.controller.ts'));
 const cases = [
     ['IMAGE', 'picture.JPG', 'image/jpeg', 'ORIGINAL', true],
     ['IMAGE', 'clip.mp4', 'video/mp4', 'ORIGINAL', false],
@@ -50,7 +50,7 @@ function harness(category, files = []) {
         assetFile: { create: async ({ data }) => { effects.push('register'); return { id: 2, ...data }; } },
     };
     const exports = {};
-    runInNewContext(controller, { exports, process: { env: { S3_BUCKET_NAME: 'bucket', AWS_REGION: 'region' } }, require: name =>
+    loadHandlers(__dirname, 'asset', { exports, process: { env: { S3_BUCKET_NAME: 'bucket', AWS_REGION: 'region' } }, require: name =>
         name === '../lib/prisma' ? { prisma } : name === '../lib/assetSpecifications' ? validation : name === '../lib/s3' ? {
             getPresignedUploadUrl: async ({ key }) => { effects.push('sign'); return { url: 'signed', key, expiresIn: 60 }; },
         } : {} });
