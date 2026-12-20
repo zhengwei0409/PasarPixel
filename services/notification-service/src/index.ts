@@ -1,20 +1,10 @@
 import { config } from "dotenv";
 config();
 
-import express from "express";
+import app from "./app";
 import { startConsumers } from "./consumers";
-import notificationRoutes from "./routes/notification.routes";
 
-const app = express();
 const PORT = 3003;
-
-app.use(express.json());
-
-app.get('/health', (req, res) => {
-    res.json({ status: 'ok', service: 'notification-service' });
-});
-
-app.use('/notifications', notificationRoutes);
 
 app.listen(PORT, async () => {
     console.log(`Notification service running on port ${PORT}`);

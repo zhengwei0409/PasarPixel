@@ -8,7 +8,7 @@ const ts = require("typescript");
 test("suspend and unsuspend generate distinct in-app notifications and tolerate redelivery", async () => {
     const exports = {};
     const notifications = new Map();
-    const compiled = ts.transpileModule(readFileSync(join(__dirname, "../src/consumers/accountModeration.ts"), "utf8"), {
+    const compiled = ts.transpileModule(readFileSync(join(__dirname, "../src/services/accountModeration.service.ts"), "utf8"), {
         compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText;
     runInNewContext(compiled, { exports, require(name) {
