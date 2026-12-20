@@ -76,7 +76,7 @@ test('missing, blank and non-string reasons are rejected before any deletion sid
 });
 
 test('self-deletion and invalid user IDs are rejected before any side effect', async () => {
-    for (const id of ['9', '0', '-1', '2abc', '1.5', '9007199254740992']) {
+    for (const id of ['9', '0', '-1', '2abc', '2e0', '0x2', '1.5', '9007199254740992']) {
         const view = fixture();
         const response = await view.invoke({ reason: 'Spam or scam activity' }, { id });
         assert.equal(response.statusCode, 400);

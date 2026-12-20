@@ -82,7 +82,7 @@ test('takedown saves the trimmed reason, retains the admin record, and notifies 
 });
 
 test('takedown rejects blank or oversized reasons and invalid IDs before accessing assets', async () => {
-    for (const input of [{ reason: '' }, { reason: '  ' }, { reason: null }, { reason: 123 }, { reason: 'x'.repeat(2001) }, { id: 'abc' }, { id: '0' }, { id: '7.1' }]) {
+    for (const input of [{ reason: '' }, { reason: '  ' }, { reason: null }, { reason: 123 }, { reason: 'x'.repeat(2001) }, { id: 'abc' }, { id: '0' }, { id: '7.1' }, { id: '7e0' }, { id: '2147483648' }]) {
         const { calls, status } = await takedown(input);
         assert.equal(status, 400);
         assert.equal(calls.lookup, undefined);

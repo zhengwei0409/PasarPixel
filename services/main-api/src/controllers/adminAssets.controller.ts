@@ -42,7 +42,7 @@ export async function listAdminAssets(req: Request, res: Response) {
 export async function takeDownAdminAsset(req: Request, res: Response) {
     const assetId = Number(req.params.id);
     const reason = req.body?.reason;
-    if (!Number.isSafeInteger(assetId) || assetId < 1) {
+    if (typeof req.params.id !== "string" || !/^[1-9]\d*$/.test(req.params.id) || assetId > 2_147_483_647) {
         res.status(400).json({ error: "Invalid asset id" });
         return;
     }

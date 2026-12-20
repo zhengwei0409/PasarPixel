@@ -51,7 +51,7 @@ export async function deleteUser(req: Request, res: Response) {
     const requester = req.user!;
     const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
 
-    if (!Number.isInteger(targetUserId) || targetUserId <= 0 || targetUserId > 2_147_483_647) {
+    if (typeof req.params.userId !== "string" || !/^[1-9]\d*$/.test(req.params.userId) || targetUserId > 2_147_483_647) {
         res.status(400).json({ error: "Invalid user ID" });
         return;
     }
