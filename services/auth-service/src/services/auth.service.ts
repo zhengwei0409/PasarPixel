@@ -1,4 +1,4 @@
-import type { Prisma, TwoFactorAuth, User } from "@prisma/client";
+import type { Prisma, TwoFactorAuth, User } from "@pasarpixel/auth-client";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";

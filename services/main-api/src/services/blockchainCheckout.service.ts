@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { parseSolLamports } from "../../../../shared/utils/solPrice";
 import { activeAccount, purchaseProof } from "../lib/blockchain";

@@ -1,4 +1,4 @@
-import { PaymentStatus, Prisma } from "@prisma/client";
+import { PaymentStatus, Prisma } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { buildCertificate } from "../lib/certificate";
 import { signDownloadToken, verifyDownloadToken } from "../lib/downloadToken";

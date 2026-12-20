@@ -1,4 +1,4 @@
-import { LicenseType } from "@prisma/client";
+import { LicenseType } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { prisma as db } from "../lib/prisma";
 

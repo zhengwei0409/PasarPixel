@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { runInNewContext } = require('node:vm');
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require('@pasarpixel/main-client');
 const ts = require('typescript');
 if (!process.env.TEST_DATABASE_URL) throw new Error('Local disposable TEST_DATABASE_URL required');
 const url=new URL(process.env.TEST_DATABASE_URL);if(!['localhost','127.0.0.1'].includes(url.hostname))throw new Error('Local database required');

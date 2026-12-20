@@ -1,4 +1,4 @@
-import { AssetFilePurpose } from "@prisma/client";
+import { AssetFilePurpose } from "@pasarpixel/main-client";
 import type { NextFunction, Request, Response } from "express";
 import {
     MAX_FILE_SIZE,

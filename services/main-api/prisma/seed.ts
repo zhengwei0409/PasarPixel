@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@pasarpixel/main-client";
 
 const prisma = new PrismaClient();
 

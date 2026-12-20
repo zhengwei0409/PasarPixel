@@ -1,4 +1,4 @@
-import type { PaymentStatus, Prisma } from "@prisma/client";
+import type { PaymentStatus, Prisma } from "@pasarpixel/main-client";
 import { convert } from "../lib/currency";
 import { prisma as db } from "../lib/prisma";
 

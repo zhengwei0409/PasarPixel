@@ -1,4 +1,4 @@
-import { AssetFilePurpose } from "@prisma/client";
+import { AssetFilePurpose } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { MAX_TOTAL_SIZE } from "../lib/assetInput";
 import { assetFileError } from "../lib/assetSpecifications";

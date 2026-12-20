@@ -1,4 +1,4 @@
-import { Prisma, AssetCategory, ListingType, Currency } from "@prisma/client";
+import { Prisma, AssetCategory, ListingType, Currency } from "@pasarpixel/main-client";
 import { parseSolLamports } from "../../../../shared/utils/solPrice";
 
 export const MAX_FILE_SIZE = 100 * 1024 * 1024;

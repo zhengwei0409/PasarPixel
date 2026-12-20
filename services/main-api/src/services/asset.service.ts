@@ -1,4 +1,4 @@
-import { AssetCategory, ListingType, Prisma, type AudioType } from "@prisma/client";
+import { AssetCategory, ListingType, Prisma, type AudioType } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import {
     VALID_CATEGORIES,

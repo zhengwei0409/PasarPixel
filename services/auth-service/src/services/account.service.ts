@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@pasarpixel/auth-client";
 import type { AdminAccount } from "../../../../shared/types/adminAccount";
 import type { AdminAccountDetail } from "../../../../shared/types/adminUserDetail";
 import { ServiceError } from "../../../../shared/utils/serviceError";

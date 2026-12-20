@@ -1,4 +1,4 @@
-import type { PaymentStatus } from "@prisma/client";
+import type { PaymentStatus } from "@pasarpixel/main-client";
 import type { NextFunction, Request, Response } from "express";
 
 const paymentStatuses: PaymentStatus[] = ["COMPLETED", "PENDING", "FAILED", "REFUNDED"];

@@ -1,7 +1,6 @@
 const { execFileSync, fork } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
-const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
 const { join } = require('node:path');
 
@@ -24,18 +23,12 @@ async function startAdminStack() {
         if (errors.length) throw new AggregateError(errors, 'Admin fixture cleanup failed');
     }
 
-    async function startService(service, extraEnv) {
+    async function startService(service, clientPackage, extraEnv) {
         const directory = join(root, 'services', service);
         const serviceRequire = createRequire(join(directory, 'package.json'));
         const schema = 'admin_test_' + randomBytes(8).toString('hex');
         const url = new URL(database);
         url.searchParams.set('schema', schema);
-        const temporary = mkdtempSync(join(directory, 'node_modules', '.admin-prisma-'));
-        cleanup.push(() => rmSync(temporary, { recursive: true, force: true }));
-
-        const source = readFileSync(join(directory, 'prisma/schema.prisma'), 'utf8');
-        const schemaFile = join(temporary, 'schema.prisma');
-        writeFileSync(schemaFile, source.replace('generator client {', 'generator client {\n  output = "./client"'));
         const env = { ...process.env, DATABASE_URL: url.href, PRISMA_GENERATE_SKIP_AUTOINSTALL: '1' };
         const prisma = serviceRequire.resolve('prisma/build/index.js');
         function runPrisma(...args) {
@@ -43,9 +36,8 @@ async function startAdminStack() {
                 cwd: directory, env, stdio: 'pipe', timeout: 60_000,
             });
         }
-        runPrisma('generate', '--schema', schemaFile);
-        const generatedClient = join(temporary, 'client');
-        const { PrismaClient } = require(generatedClient);
+        runPrisma('generate');
+        const { PrismaClient } = serviceRequire(clientPackage);
         const db = new PrismaClient({ datasourceUrl: url.href });
         cleanup.push(async () => {
             try {
@@ -58,7 +50,7 @@ async function startAdminStack() {
 
         const child = fork(join(__dirname, 'admin-server.cjs'), [service], {
             cwd: directory,
-            env: { ...env, ...extraEnv, NODE_ENV: 'test', TEST_PRISMA_CLIENT: generatedClient },
+            env: { ...env, ...extraEnv, NODE_ENV: 'test' },
         });
         const exited = once(child, 'exit');
         cleanup.push(async () => {
@@ -73,12 +65,12 @@ async function startAdminStack() {
     }
 
     try {
-        const auth = await startService('auth-service', {
+        const auth = await startService('auth-service', '@pasarpixel/auth-client', {
             JWT_SECRET: randomBytes(32).toString('hex'),
             GOOGLE_CLIENT_ID: 'admin-test-google-client',
             GOOGLE_CLIENT_SECRET: 'admin-test-google-secret',
         });
-        const main = await startService('main-api', {
+        const main = await startService('main-api', '@pasarpixel/main-client', {
             AUTH_SERVICE_URL: auth.url,
             STRIPE_SECRET_KEY: 'sk_test_admin_suite',
         });

@@ -1,4 +1,4 @@
-import type { NotificationType } from "@prisma/client";
+import type { NotificationType } from "@pasarpixel/notification-client";
 import { prisma as db } from "../lib/prisma";
 import { sendEmail as deliver } from "../lib/resend";
 import type {

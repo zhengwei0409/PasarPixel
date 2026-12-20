@@ -1,4 +1,4 @@
-import { AssetStatus, Prisma } from "@prisma/client";
+import { AssetStatus, Prisma } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { prisma as db } from "../lib/prisma";
 import { publishAssetRemoved } from "../lib/publisher";

@@ -5,7 +5,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 const ts = require('typescript');
-const { Prisma } = require('@prisma/client');
+const { Prisma } = require('@pasarpixel/main-client');
 const compile = path => ts.transpileModule(readFileSync(path, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText;
@@ -19,7 +19,7 @@ async function update(body, overrides = {}) {
         priceSolPersonal: new Prisma.Decimal('0.000000001'), priceSolCommercial: null, ...overrides };
     const exports = {};
     loadHandlers(__dirname, 'asset', { exports, require: name => {
-        if (name === '@prisma/client') return { Prisma };
+        if (name === '@pasarpixel/main-client') return { Prisma };
         if (name === '../../../../shared/utils/solPrice') return parser;
         if (name === '../lib/prisma') return { prisma: { asset: { findUnique: async () => asset,
             update: async ({ data }) => { written = data; return { ...asset, ...data }; } } } };

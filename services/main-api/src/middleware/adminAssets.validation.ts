@@ -1,4 +1,4 @@
-import { AssetStatus } from "@prisma/client";
+import { AssetStatus } from "@pasarpixel/main-client";
 import type { NextFunction, Request, Response } from "express";
 
 export function validateListAdminAssets(req: Request, res: Response, next: NextFunction) {

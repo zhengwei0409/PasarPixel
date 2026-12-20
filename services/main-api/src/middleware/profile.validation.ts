@@ -1,4 +1,4 @@
-import { Currency } from "@prisma/client";
+import { Currency } from "@pasarpixel/main-client";
 import type { NextFunction, Request, Response } from "express";
 import { normalizeSocialLink } from "../../../../shared/utils/socialLinks";
 

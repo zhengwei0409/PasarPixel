@@ -1,18 +1,7 @@
-const { createRequire, registerHooks } = require('node:module');
+const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
-const { pathToFileURL } = require('node:url');
 
 const serviceRequire = createRequire(resolve('package.json'));
-const clientUrl = pathToFileURL(resolve(process.env.TEST_PRISMA_CLIENT, 'index.js')).href;
-
-// Auth and Main API can share the default generated client under pnpm.
-// Each test process uses the client generated from its own service's schema.
-registerHooks({
-    resolve(specifier, context, nextResolve) {
-        if (specifier === '@prisma/client') return { url: clientUrl, format: 'commonjs', shortCircuit: true };
-        return nextResolve(specifier, context);
-    },
-});
 serviceRequire('ts-node/register/transpile-only');
 
 if (process.argv[2] === 'main-api') {

@@ -1,4 +1,4 @@
-import { Currency } from "@prisma/client";
+import { Currency } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { buildPublicFileUrl, sanitizeFileName } from "../lib/files";
 import { prisma as db } from "../lib/prisma";

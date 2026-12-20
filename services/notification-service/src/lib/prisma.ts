@@ -1,3 +1,3 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@pasarpixel/notification-client';
 
 export const prisma = new PrismaClient();

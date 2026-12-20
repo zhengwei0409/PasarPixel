@@ -79,7 +79,7 @@ Frontend pages render the UI, hooks manage TanStack Query and services wrap API 
 
 ## Verification
 
-- In each service directory, run `pnpm exec prisma generate`, `pnpm exec tsc --noEmit`, `pnpm build` and `node --test tests/*.test.cjs` in order. Some tests read from `dist/`. The pnpm workspace can share the default generated Prisma Client, so generate and check one service at a time. Blockchain uses a separate output directory.
+- In each service directory, run `pnpm exec prisma generate`, `pnpm exec tsc --noEmit`, `pnpm build` and `node --test tests/*.test.cjs` in order. Some tests read from `dist/`. Each service generates its own Prisma Client under its local `node_modules/@pasarpixel/`, so services can run these checks in parallel.
 - For Main API and Blockchain, set `TEST_DATABASE_URL` to a disposable local PostgreSQL database before running `node --test tests/*.integration.cjs`. Never run test cleanup against a project database.
 - Run `pnpm test:admin` from the repository root for unit, integration and browser system tests. Browser tests require Chromium available to Playwright or a configured `ADMIN_TEST_BROWSER_CHANNEL`.
 - For payments, media, authentication or messaging changes, verify both success and failure paths and report which external integrations used mocks.

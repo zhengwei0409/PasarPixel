@@ -18,7 +18,6 @@ COPY shared ./shared
 COPY services/notification-service ./services/notification-service
 
 WORKDIR /app/services/notification-service
-RUN pnpm exec prisma generate
 RUN pnpm run build
 
 RUN sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh

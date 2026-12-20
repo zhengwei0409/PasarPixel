@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@pasarpixel/main-client";
 import type { AdminTransactionFilters, AdminTransactionsResponse } from "../../../../shared/types/adminTransaction";
 import { prisma as db } from "../lib/prisma";
 

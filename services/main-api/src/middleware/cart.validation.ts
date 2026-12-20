@@ -1,4 +1,4 @@
-import { LicenseType } from "@prisma/client";
+import { LicenseType } from "@pasarpixel/main-client";
 import type { NextFunction, Request, Response } from "express";
 
 const VALID_LICENSE_TYPES: LicenseType[] = ["PERSONAL", "COMMERCIAL"];

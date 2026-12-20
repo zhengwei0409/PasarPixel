@@ -20,7 +20,6 @@ COPY shared ./shared
 COPY services/main-api ./services/main-api
 
 WORKDIR /app/services/main-api
-RUN pnpm exec prisma generate
 RUN pnpm run build
 
 RUN sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh

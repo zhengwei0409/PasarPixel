@@ -18,7 +18,6 @@ COPY shared ./shared
 COPY services/auth-service ./services/auth-service
 
 WORKDIR /app/services/auth-service
-RUN pnpm exec prisma generate
 RUN pnpm run build
 
 RUN sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh

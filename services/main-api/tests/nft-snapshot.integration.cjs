@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { randomBytes, createHash } = require('node:crypto');
 const { join } = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require('@pasarpixel/main-client');
 const sharp = require('sharp');
 
 if (!process.env.TEST_DATABASE_URL) throw new Error('Set TEST_DATABASE_URL to a local disposable PostgreSQL database');

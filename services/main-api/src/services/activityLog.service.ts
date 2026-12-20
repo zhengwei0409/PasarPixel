@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@pasarpixel/main-client";
 import {
     ACTIVITY_CATEGORIES,
     ADMIN_ACTIVITY_PAGE_SIZE as PAGE_SIZE,

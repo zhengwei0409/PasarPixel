@@ -1,4 +1,4 @@
-import { Currency, LicenseType } from "@prisma/client";
+import { Currency, LicenseType } from "@pasarpixel/main-client";
 import { ServiceError } from "../../../../shared/utils/serviceError";
 import { convert } from "../lib/currency";
 import { prisma as db } from "../lib/prisma";
