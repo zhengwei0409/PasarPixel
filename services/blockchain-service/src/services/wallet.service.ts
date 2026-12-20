@@ -1,6 +1,6 @@
 import { Prisma, PrismaClient } from "@pasarpixel/blockchain-client";
 import { HttpError } from "../lib/errors";
-import { createChallengeMessage, parseWalletAddress, verifyWalletSignature } from "../lib/walletSignature";
+import { createChallengeMessage, verifyWalletSignature } from "../lib/walletSignature";
 
 type WalletDb = Prisma.TransactionClient;
 
@@ -50,9 +50,12 @@ async function serializable<T>(db: PrismaClient, work: (tx: WalletDb) => Promise
 
 export function walletService(db: PrismaClient, origin: string) {
     return {
+        async address(userId: number) {
+            const wallet = await db.wallet.findUnique({ where: { userId }, select: { address: true } });
+            return wallet?.address ?? null;
+        },
         getStatus: (userId: number) => readWallet(db, userId),
-        async createChallenge(userId: number, input: unknown) {
-            const address = parseWalletAddress(input);
+        async createChallenge(userId: number, address: string) {
             return serializable(db, async (tx) => {
                 const status = await readWallet(tx, userId);
                 if (!status.canChange && status.wallet?.address !== address) {
@@ -68,10 +71,7 @@ export function walletService(db: PrismaClient, origin: string) {
                 return { challengeId: challenge.id, address, message, expiresAt, network: "solana:devnet" };
             });
         },
-        async bind(userId: number, challengeId: unknown, signature: unknown, onlyIfUnbound = false) {
-            if (typeof challengeId !== "string" || !/^[a-z0-9]{20,40}$/.test(challengeId)) {
-                throw new HttpError(400, "Invalid wallet challenge");
-            }
+        async bind(userId: number, challengeId: string, signature: unknown, onlyIfUnbound = false) {
             return serializable(db, async (tx) => {
                 const challenge = await tx.walletChallenge.findUnique({ where: { userId } });
                 if (!challenge || challenge.id !== challengeId || challenge.consumedAt || challenge.expiresAt <= new Date()) {
