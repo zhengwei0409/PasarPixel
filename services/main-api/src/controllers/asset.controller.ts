@@ -983,12 +983,15 @@ export async function cancelSubmission(req: Request, res: Response) {
         return;
     }
 
-    const updated = await prisma.asset.update({
-        where: { id: assetId },
+    const updated = await prisma.asset.updateManyAndReturn({
+        where: { id: assetId, sellerId: userId, status: "PENDING_REVIEW", isDeleted: false },
         data: { status: "DRAFT" },
     });
-
-    res.json(updated);
+    if (!updated.length) {
+        res.status(409).json({ error: "This submission is no longer pending review" });
+        return;
+    }
+    res.json(updated[0]);
 }
 
 // Move a REJECTED asset back to DRAFT so the seller can fix what was flagged
@@ -1206,80 +1209,54 @@ export async function submitForReview(req: Request, res: Response) {
 }
 
 export async function approveAsset(req: Request, res: Response) {
-    const assetId = parseInt(req.params.id as string);
-
-    const asset = await prisma.asset.findUnique({ where: { id: assetId } });
-    if (!asset || asset.isDeleted) {
-        res.status(404).json({ error: "Asset not found" });
-        return;
-    }
-    if (asset.status !== "PENDING_REVIEW") {
-        res.status(409).json({ error: "Only assets pending review can be approved" });
-        return;
-    }
-
-    const updated = await prisma.asset.update({
-        where: { id: assetId },
-        data: { status: "PUBLISHED", rejectionReason: null },
-    });
-
-    await prisma.assetReviewLog.create({
-        data: {
-            assetId: asset.id,
-            adminUserId: req.user!.userId,
-            action: "APPROVE",
-        },
-    });
-
-    await publishAssetApproved({
-        sellerId: asset.sellerId,
-        assetId: asset.id,
-        assetTitle: asset.title,
-    });
-
-    res.json(updated);
+    await reviewAsset(req, res, null);
 }
 
 export async function rejectAsset(req: Request, res: Response) {
-    const assetId = parseInt(req.params.id as string);
-    const { reason } = req.body;
-
-    if (typeof reason !== "string" || reason.trim().length === 0) {
+    const reason = req.body?.reason;
+    if (typeof reason !== "string" || !reason.trim()) {
         res.status(400).json({ error: "reason is required" });
         return;
     }
+    await reviewAsset(req, res, reason.trim());
+}
 
-    const asset = await prisma.asset.findUnique({ where: { id: assetId } });
-    if (!asset || asset.isDeleted) {
-        res.status(404).json({ error: "Asset not found" });
+async function reviewAsset(req: Request, res: Response, rejectionReason: string | null) {
+    const assetId = Number(req.params.id);
+    const approving = rejectionReason === null;
+    const updated = await prisma.$transaction(async (tx) => {
+        const result = await tx.asset.updateMany({
+            where: { id: assetId, status: "PENDING_REVIEW", isDeleted: false },
+            data: { status: approving ? "PUBLISHED" : "REJECTED", rejectionReason },
+        });
+        if (!result.count) return null;
+        await tx.assetReviewLog.create({
+            data: {
+                assetId,
+                adminUserId: req.user!.userId,
+                action: approving ? "APPROVE" : "REJECT",
+                reason: rejectionReason,
+            },
+        });
+        return tx.asset.findUniqueOrThrow({ where: { id: assetId } });
+    });
+
+    if (!updated) {
+        const asset = await prisma.asset.findUnique({ where: { id: assetId }, select: { isDeleted: true } });
+        if (!asset || asset.isDeleted) {
+            res.status(404).json({ error: "Asset not found" });
+        } else {
+            res.status(409).json({ error: "Only assets pending review can be " + (approving ? "approved" : "rejected") });
+        }
         return;
     }
-    if (asset.status !== "PENDING_REVIEW") {
-        res.status(409).json({ error: "Only assets pending review can be rejected" });
-        return;
+
+    const event = { sellerId: updated.sellerId, assetId, assetTitle: updated.title };
+    if (approving) {
+        await publishAssetApproved(event);
+    } else {
+        await publishAssetRejected({ ...event, rejectionReason });
     }
-
-    const updated = await prisma.asset.update({
-        where: { id: assetId },
-        data: { status: "REJECTED", rejectionReason: reason.trim() },
-    });
-
-    await prisma.assetReviewLog.create({
-        data: {
-            assetId: asset.id,
-            adminUserId: req.user!.userId,
-            action: "REJECT",
-            reason: reason.trim(),
-        },
-    });
-
-    await publishAssetRejected({
-        sellerId: asset.sellerId,
-        assetId: asset.id,
-        assetTitle: asset.title,
-        rejectionReason: reason.trim(),
-    });
-
     res.json(updated);
 }
 
