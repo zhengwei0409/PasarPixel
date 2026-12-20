@@ -109,11 +109,23 @@ export async function getMyApplication(req: Request, res: Response) {
     res.json(application);
 }
 
+// A previous revocation remains in application history after a seller reapplies.
+// Do not offer reinstatement while a new application is pending or approved.
+const reinstatable = {
+    user: { sellerApplications: { none: { OR: [{ status: "PENDING" as const }, { status: "APPROVED" as const }] } } },
+};
+
 export async function listApplications(req: Request, res: Response) {
     const { status } = req.query;
+    if (status !== undefined && status !== "PENDING" && status !== "APPROVED" &&
+        status !== "REJECTED" && status !== "REVOKED") {
+        res.status(400).json({ error: "Invalid application status" });
+        return;
+    }
 
     const applications = await prisma.sellerApplication.findMany({
-        where: status ? { status: status as any } : undefined,
+        where: status === "REVOKED" ? { status, ...reinstatable } : status ? { status } : undefined,
+        distinct: status === "REVOKED" ? ["userId"] : undefined,
         include: { user: { select: { name: true, avatarUrl: true } } },
         orderBy: { createdAt: "desc" },
     });
@@ -162,6 +174,17 @@ export async function getIdDocumentDownloadUrl(req: Request, res: Response) {
     res.json({ downloadUrl: url, expiresIn });
 }
 
+async function sellerEmail(req: Request, res: Response, userId: number) {
+    const account = await requireNonAdminAccount(req, res, userId);
+    if (!account) return;
+    const email = typeof account.email === "string" ? account.email.trim() : "";
+    if (!email) {
+        res.status(409).json({ error: "The seller needs an account email before this action" });
+        return;
+    }
+    return email;
+}
+
 export async function approveApplication(req: Request, res: Response) {
     const id = parseInt(req.params.id as string);
 
@@ -175,13 +198,8 @@ export async function approveApplication(req: Request, res: Response) {
         return;
     }
 
-    const applicant = await requireNonAdminAccount(req, res, application.userId);
-    if (!applicant) return;
-    const email = typeof applicant.email === "string" ? applicant.email.trim() : "";
-    if (!email) {
-        res.status(409).json({ error: "The applicant needs an account email before approval" });
-        return;
-    }
+    const email = await sellerEmail(req, res, application.userId);
+    if (!email) return;
 
     const approved = await prisma.$transaction(async (tx) => {
         const updated = await tx.sellerApplication.updateMany({
@@ -223,7 +241,7 @@ export async function approveApplication(req: Request, res: Response) {
 
 export async function rejectApplication(req: Request, res: Response) {
     const id = parseInt(req.params.id as string);
-    const { adminNote } = req.body;
+    const adminNote = typeof req.body?.adminNote === "string" ? req.body.adminNote.trim() : "";
 
     if (!adminNote) {
         res.status(400).json({ error: "adminNote is required when rejecting" });
@@ -240,146 +258,89 @@ export async function rejectApplication(req: Request, res: Response) {
         return;
     }
 
-    await prisma.sellerApplication.update({
-        where: { id },
+    const email = await sellerEmail(req, res, application.userId);
+    if (!email) return;
+    const result = await prisma.sellerApplication.updateMany({
+        where: { id, status: "PENDING" },
         data: { status: "REJECTED", adminNote, reviewedAt: new Date() },
     });
-
-    const userProfile = await prisma.userProfile.findUnique({
-        where: { userId: application.userId },
-    });
-    if (!userProfile?.email) {
-        res.status(500).json({ error: "User email not found; cannot notify seller" });
+    if (!result.count) {
+        res.status(409).json({ error: "Application is not pending" });
         return;
     }
 
-    await publishSellerRejected({
-        userId: application.userId,
-        email: userProfile.email,
-        storeName: application.storeName,
-        adminNote,
-    });
-
+    await publishSellerRejected({ userId: application.userId, email, storeName: application.storeName, adminNote });
     res.json({ message: "Application rejected" });
 }
 
 export async function revokeSeller(req: Request, res: Response) {
-    const userId = parseInt(req.params.userId as string);
-    const { adminNote } = req.body;
-
-    if (Number.isNaN(userId)) {
-        res.status(400).json({ error: "Invalid userId" });
-        return;
-    }
-
+    const adminNote = typeof req.body?.adminNote === "string" ? req.body.adminNote.trim() : "";
     if (!adminNote) {
         res.status(400).json({ error: "adminNote is required when revoking" });
         return;
     }
-
-    const application = await prisma.sellerApplication.findFirst({
-        where: { userId, status: "APPROVED" },
-    });
-    if (!application) {
-        res.status(404).json({ error: "User is not an approved seller" });
-        return;
-    }
-
-    if (!await requireNonAdminAccount(req, res, userId)) return;
-
-    // Hide this seller's live listings from the marketplace. Tag them with
-    // hiddenByRevoke so a later reinstate restores exactly these assets.
-    await prisma.asset.updateMany({
-        where: { sellerId: userId, status: "PUBLISHED" },
-        data: { status: "TAKEN_DOWN", hiddenByRevoke: true },
-    });
-
-    // Mark the application REVOKED (distinct from a rejected applicant) so it
-    // can be listed and reinstated later.
-    await prisma.sellerApplication.update({
-        where: { id: application.id },
-        data: { status: "REVOKED", adminNote },
-    });
-
-    await prisma.roleChangeLog.create({
-        data: {
-            targetUserId: userId,
-            adminUserId: req.user!.userId,
-            action: "REVOKE",
-            role: "SELLER",
-            reason: adminNote,
-        },
-    });
-
-    const userProfile = await prisma.userProfile.findUnique({ where: { userId } });
-    if (!userProfile?.email) {
-        res.status(500).json({ error: "User email not found; cannot notify seller" });
-        return;
-    }
-
-    // Tell auth-service to drop the SELLER role and notify the seller.
-    await publishSellerRevoked({
-        userId,
-        email: userProfile.email,
-        storeName: application.storeName,
-        adminNote,
-    });
-
-    res.json({ message: "Seller role revoked and listings hidden" });
+    await changeSellerStatus(req, res, adminNote);
 }
 
 export async function reinstateSeller(req: Request, res: Response) {
-    const userId = parseInt(req.params.userId as string);
+    await changeSellerStatus(req, res, null);
+}
 
-    if (Number.isNaN(userId)) {
-        res.status(400).json({ error: "Invalid userId" });
-        return;
-    }
-
+async function changeSellerStatus(req: Request, res: Response, adminNote: string | null) {
+    const userId = Number(req.params.userId);
+    const revoking = adminNote !== null;
+    const status = revoking ? "REVOKED" : "APPROVED";
+    const previous = revoking ? "APPROVED" : "REVOKED";
+    const eligible = revoking ? {} : reinstatable;
     const application = await prisma.sellerApplication.findFirst({
-        where: { userId, status: "REVOKED" },
+        where: { userId, status: previous, ...eligible },
+        orderBy: { id: "desc" },
     });
     if (!application) {
-        res.status(404).json({ error: "User is not a revoked seller" });
+        res.status(404).json({ error: revoking ? "User is not an approved seller" : "User is not a revoked seller" });
+        return;
+    }
+    const email = await sellerEmail(req, res, userId);
+    if (!email) return;
+
+    const changed = await prisma.$transaction(async (tx) => {
+        const result = await tx.sellerApplication.updateMany({
+            where: { id: application.id, status: previous, ...eligible },
+            data: { status, adminNote },
+        });
+        if (!result.count) return false;
+
+        // Only restore listings hidden by this role change.
+        await tx.asset.updateMany({
+            where: {
+                sellerId: userId, isDeleted: false,
+                status: revoking ? "PUBLISHED" : "TAKEN_DOWN",
+                hiddenByRevoke: revoking ? undefined : true,
+            },
+            data: { status: revoking ? "TAKEN_DOWN" : "PUBLISHED", hiddenByRevoke: revoking },
+        });
+        await tx.roleChangeLog.create({
+            data: {
+                targetUserId: userId,
+                adminUserId: req.user!.userId,
+                action: revoking ? "REVOKE" : "GRANT",
+                role: "SELLER",
+                reason: adminNote ?? "Seller reinstated by admin",
+            },
+        });
+        return true;
+    });
+    if (!changed) {
+        res.status(409).json({ error: "Seller status has changed. Refresh and try again." });
         return;
     }
 
-    if (!await requireNonAdminAccount(req, res, userId)) return;
-
-    // Re-publish exactly the listings that this revoke hid, then clear the tag.
-    await prisma.asset.updateMany({
-        where: { sellerId: userId, hiddenByRevoke: true },
-        data: { status: "PUBLISHED", hiddenByRevoke: false },
-    });
-
-    // Restore the application to APPROVED.
-    await prisma.sellerApplication.update({
-        where: { id: application.id },
-        data: { status: "APPROVED", adminNote: null },
-    });
-
-    await prisma.roleChangeLog.create({
-        data: {
-            targetUserId: userId,
-            adminUserId: req.user!.userId,
-            action: "GRANT",
-            role: "SELLER",
-            reason: "Seller reinstated by admin",
-        },
-    });
-
-    const userProfile = await prisma.userProfile.findUnique({ where: { userId } });
-    if (!userProfile?.email) {
-        res.status(500).json({ error: "User email not found; cannot notify seller" });
-        return;
+    const event = { userId, email, storeName: application.storeName };
+    if (adminNote !== null) {
+        await publishSellerRevoked({ ...event, adminNote });
+        res.json({ message: "Seller role revoked and listings hidden" });
+    } else {
+        await publishSellerReinstated(event);
+        res.json({ message: "Seller reinstated and listings restored" });
     }
-
-    // Tell auth-service to grant the SELLER role back and notify the seller.
-    await publishSellerReinstated({
-        userId,
-        email: userProfile.email,
-        storeName: application.storeName,
-    });
-
-    res.json({ message: "Seller reinstated and listings restored" });
 }
