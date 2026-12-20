@@ -1,7 +1,7 @@
 import amqplib from "amqplib";
-import { prisma } from "./prisma";
 import type { AccountModerationEvent } from "../../../../shared/types/events";
 import { ACCOUNT_MODERATION_QUEUE, ACCOUNT_MODERATION_QUEUE_OPTIONS } from "../../../../shared/utils/messaging";
+import { prisma } from "../lib/prisma";
 
 async function publishPendingModeration() {
     const pending = await prisma.accountModeration.findMany({

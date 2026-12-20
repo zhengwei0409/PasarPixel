@@ -1,14 +1,7 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { test } = require("node:test");
-const { runInNewContext } = require("node:vm");
-const ts = require("typescript");
 
-const compiled = ts.transpileModule(
-    readFileSync(join(__dirname, "../src/controllers/auth.controller.ts"), "utf8"),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } },
-).outputText;
 
 function setup({ hasPassword = true, concurrentChange = false, googleId = null } = {}) {
     const writes = [];
@@ -31,7 +24,7 @@ function setup({ hasPassword = true, concurrentChange = false, googleId = null }
         "../../../../shared/types/adminAccount": {},
     };
     const exports = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'auth', {
         exports, Buffer,
         require: (name) => {
             assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
@@ -114,12 +107,8 @@ for (const [payload, account, valid] of [
     [{ sub: 7, sessionVersion: 1 }, { sessionVersion: 1 }, true],
 ]) {
     test(`authenticated password routes check token ${JSON.stringify(payload)} against ${JSON.stringify(account)}`, async () => {
-        const middleware = ts.transpileModule(
-            readFileSync(join(__dirname, "../src/middleware/requireAuth.ts"), "utf8"),
-            { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } },
-        ).outputText;
         const exports = {};
-        runInNewContext(middleware, {
+        loadHandlers(__dirname, 'middleware/requireAuth', {
             exports,
             require: (name) => {
                 if (name === "../lib/prisma") return { prisma: { user: { findUnique: async () => account } } };

@@ -2,8 +2,8 @@ import { config } from "dotenv";
 config();
 
 import app from "./app";
-import { startConsumer } from "./lib/consumer";
-import { startAccountModerationPublisher } from "./lib/accountModerationPublisher";
+import { startConsumer } from "./consumers";
+import { startAccountModerationPublisher } from "./services/moderationPublisher.service";
 
 const PORT = 3001;
 

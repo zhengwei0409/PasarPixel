@@ -1,20 +1,14 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
-const { runInNewContext } = require('node:vm');
-const ts = require('typescript');
 const jwt = require('jsonwebtoken');
-const compiled = ts.transpileModule(readFileSync(join(__dirname, '../src/controllers/auth.controller.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText;
 
 const currentUser = { id: 7, email: 'current@example.com', sessionVersion: 0, roles: [{ role: { name: 'BUYER' } }] };
 
 async function me(payload, user = currentUser, unavailable = false) {
     let lookups = 0;
     const exports = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'auth', {
         exports, process: { env: { JWT_SECRET: 'test-only-secret' } },
         require: name => {
             if (name === 'jsonwebtoken') return jwt;
@@ -88,7 +82,7 @@ test('admin account listing uses current permissions and only reports an ongoing
             ];
         } },
     };
-    runInNewContext(compiled, { exports, require: (name) => name === '../lib/prisma' ? { prisma } : {} });
+    loadHandlers(__dirname, 'auth', { exports, require: (name) => name === '../lib/prisma' ? { prisma } : {} });
     async function list() {
         const res = {
             statusCode: 200,
@@ -144,7 +138,7 @@ test('moderation requires an admin and a reason, records one decision per transi
             decisions.push(JSON.parse(JSON.stringify(data)));
         } },
     };
-    runInNewContext(compiled, { exports, require: (name) => {
+    loadHandlers(__dirname, 'auth', { exports, require: (name) => {
         if (name === '../lib/prisma') return { prisma };
         if (name === '../../../../shared/types/adminAccount') return { ACCOUNT_MODERATION_REASON_LIMIT: 500 };
         return {};

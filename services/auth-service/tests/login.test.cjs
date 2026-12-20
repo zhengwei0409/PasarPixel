@@ -1,16 +1,9 @@
+const { loadHandlers } = require('../../../tests/handlers.cjs');
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { test } = require("node:test");
-const { runInNewContext } = require("node:vm");
-const ts = require("typescript");
 
 // Run the real controller with isolated database, signing, and verification
 // dependencies so these checks do not require PostgreSQL or an OTP secret.
-const source = readFileSync(join(__dirname, "../src/controllers/auth.controller.ts"), "utf8");
-const compiled = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText;
 
 function setup({ twoFactor = false, recovery = false, tokenPreference, suspended = false } = {}) {
     const persisted = [];
@@ -74,7 +67,7 @@ function setup({ twoFactor = false, recovery = false, tokenPreference, suspended
         },
     };
     const exports = {};
-    runInNewContext(compiled, {
+    loadHandlers(__dirname, 'auth', {
         exports,
         require: (name) => {
             assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
