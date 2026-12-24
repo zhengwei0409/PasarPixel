@@ -19,6 +19,7 @@ export function useNotifications(enabled: boolean = true) {
         queryFn: ({ pageParam, signal }) => listNotifications(pageParam, signal),
         getNextPageParam: (page) => page.nextOffset,
         select: combineNotifications,
+        staleTime: 0,
         enabled,
     });
 }

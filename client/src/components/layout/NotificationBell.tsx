@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Popover } from "radix-ui";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ function formatTime(iso: string): string {
 
 export default function NotificationBell() {
     const [open, setOpen] = useState(false);
+    const readOnOpen = useRef(false);
     const focusIndex = useRef<number | null>(null);
     const [expandedId, setExpandedId] = useState<Notification["id"] | null>(null);
 
@@ -35,15 +36,29 @@ export default function NotificationBell() {
     const markAsRead = useMarkAsRead();
     const markAllAsRead = useMarkAllAsRead();
 
+    useEffect(() => {
+        if (!open || !readOnOpen.current || isFetching || isError || !notifications) return;
+
+        // Only process the first successful load. Later arrivals stay unread.
+        readOnOpen.current = false;
+        if (!markAllAsRead.isPending && (unreadCount > 0 || notifications.some((n) => !n.readAt))) {
+            markAllAsRead.mutate();
+        }
+    }, [open, isFetching, isError, notifications, unreadCount, markAllAsRead]);
+
     const handleClickNotification = (n: Notification) => {
-        if (!n.readAt) markAsRead.mutate(n.id);
+        if (!n.readAt && !markAllAsRead.isPending) markAsRead.mutate(n.id);
         setExpandedId((prev) => (prev === n.id ? null : n.id));
     };
 
     const badge = unreadCount > 9 ? "9+" : String(unreadCount);
 
     return (
-        <Popover.Root open={open} onOpenChange={(value) => { focusIndex.current = null; setOpen(value); }}>
+        <Popover.Root open={open} onOpenChange={(value) => {
+            focusIndex.current = null;
+            readOnOpen.current = value;
+            setOpen(value);
+        }}>
             <Popover.Trigger asChild>
                 <Button
                     variant="ghost"
@@ -62,20 +77,13 @@ export default function NotificationBell() {
 
             <Popover.Portal>
                 <Popover.Content align="end" sideOffset={12} collisionPadding={16} aria-label="Notifications" className="site-navbar-theme z-50 w-[360px] max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--nav-line)] bg-[var(--nav-surface)] text-[var(--nav-ink)] shadow-[0_12px_40px_-12px_rgba(37,40,35,0.2)] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-150 motion-reduce:animate-none">
-                    <div className="flex items-center justify-between border-b border-[var(--nav-line)] px-4 py-4">
-                        <h3 className="text-sm font-medium">Notifications</h3>
-                        {unreadCount > 0 && (
-                            <button
-                                onClick={() => markAllAsRead.mutate()}
-                                disabled={markAllAsRead.isPending}
-                                className="cursor-pointer rounded-sm text-xs text-[var(--nav-accent)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus)] disabled:cursor-wait disabled:opacity-50"
-                            >
-                                Mark all as read
-                            </button>
-                        )}
-                    </div>
+                    <h3 className="border-b border-[var(--nav-line)] p-4 text-sm font-medium">Notifications</h3>
 
-                    {(markAsRead.isError || markAllAsRead.isError) && <p role="alert" className="px-4 py-2 text-sm text-destructive">Couldn’t update read status. Try again.</p>}
+                    {(markAsRead.isError || markAllAsRead.isError) && (
+                        <p role="alert" className="px-4 py-2 text-sm text-destructive">
+                            Couldn’t update read status. Reopen notifications to retry.
+                        </p>
+                    )}
                     <div className="max-h-[min(400px,60dvh)] overflow-y-auto overscroll-contain rounded-b-xl">
                         {isLoading ? (
                             <p className="px-4 py-8 text-center text-sm text-[var(--nav-muted)]">
