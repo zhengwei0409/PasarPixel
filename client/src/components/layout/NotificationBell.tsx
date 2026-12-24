@@ -23,7 +23,9 @@ function formatTime(iso: string): string {
 }
 
 export default function NotificationBell() {
-    const [open, setOpen] = useState(false);
+    // Keep notifications read during this visit highlighted, including later pages.
+    const [openedAt, setOpenedAt] = useState<number | null>(null);
+    const open = openedAt !== null;
     const readOnOpen = useRef(false);
     const focusIndex = useRef<number | null>(null);
     const [expandedId, setExpandedId] = useState<Notification["id"] | null>(null);
@@ -57,7 +59,7 @@ export default function NotificationBell() {
         <Popover.Root open={open} onOpenChange={(value) => {
             focusIndex.current = null;
             readOnOpen.current = value;
-            setOpen(value);
+            setOpenedAt(value ? Date.now() : null);
         }}>
             <Popover.Trigger asChild>
                 <Button
@@ -111,7 +113,9 @@ export default function NotificationBell() {
                                     onClick={() => handleClickNotification(n)}
                                     aria-expanded={expandedId === n.id}
                                     className={`w-full cursor-pointer border-b border-[var(--nav-line)] px-4 py-4 text-left transition-colors last:border-b-0 hover:bg-[var(--nav-tint)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--nav-focus)] motion-reduce:transition-none ${
-                                        n.readAt ? "bg-[var(--nav-surface)]" : "bg-[var(--nav-unread)]"
+                                        !n.readAt || (openedAt !== null && Date.parse(n.readAt) >= openedAt)
+                                            ? "bg-[var(--nav-unread)]"
+                                            : "bg-[var(--nav-surface)]"
                                     }`}
                                 >
                                     <p className="text-sm font-medium">{n.title}</p>
