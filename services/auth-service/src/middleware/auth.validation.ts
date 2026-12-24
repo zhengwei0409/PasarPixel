@@ -119,9 +119,9 @@ export function validateVerifyLogin(req: Request, res: Response, next: NextFunct
 }
 
 export function validateRefreshToken(req: Request, res: Response, next: NextFunction) {
-    const { refreshToken } = req.body;
+    const { refreshToken } = req.body ?? {};
 
-    if (!refreshToken) {
+    if (typeof refreshToken !== "string" || !refreshToken) {
         res.status(400).json({ error: "Refresh token is required" });
         return;
     }

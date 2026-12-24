@@ -75,6 +75,7 @@ Set `EC2_DEPLOY_MODE=pull` in GitHub Actions Variables to skip the OIDC deploy
 job. Once the server is configured, install the pull service from the EC2 checkout:
 
 ```bash
+sudo install -m 0755 infra/ec2/clean-images.py /usr/local/sbin/pasarpixel-clean-images
 sudo install -m 0755 infra/ec2/pull-deploy.sh /usr/local/sbin/pasarpixel-pull-deploy
 sudo install -m 0644 infra/ec2/pasarpixel-deploy.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload
@@ -85,6 +86,22 @@ sudo systemctl start pasarpixel-deploy.service
 Every five minutes EC2 checks GitHub for a successful build of the current
 `main` commit, then pulls and verifies that release. Check deployments with
 `sudo journalctl -u pasarpixel-deploy.service`.
+
+### Automatic cleanup for pull deployments
+
+The pull timer checks once per UTC day and after each successful release.
+It keeps the current successful release recorded in
+`/var/lib/pasarpixel-deploy/deployed-sha`. Rolling back to an older release
+may require pulling its images from GHCR again.
+It skips images used by any container, including stopped containers, and
+checks that the exact PasarPixel release tag is available from GHCR before
+removing it locally. Volumes, containers and other repositories are untouched.
+
+Preview candidates with `sudo /usr/local/sbin/pasarpixel-clean-images`.
+Review results with `sudo journalctl -u pasarpixel-deploy.service`.
+If the root disk has less than 5 GiB available, the timer defers new pulls
+and checks again on its next run. Check `df -h /` and `docker system df` if
+space stays low. This guard assumes Docker uses the root disk.
 
 ## 3. Configure the server
 
@@ -172,7 +189,10 @@ URLs. Resend sender-domain requirements are independent of website HTTPS.
 
 Run the workflow after SSM is online, variables are set, package visibility is
 public and server configuration is filled. The script pulls images first,
-waits for container health and checks the public HTTPS URL. Caddy obtains and
+waits for container health and checks the public homepage. It also runs
+`bash infra/ec2/check-api.sh "https://${SITE_ADDRESS}/api"` to verify that Auth
+rejects an unknown refresh token with HTTP 401 and the public asset catalog
+returns HTTP 200. Both checks exercise database reads. Caddy obtains and
 persists certificates automatically. Inbound TCP 80 and 443 must be open, and
 DuckDNS must point to the current EC2 public IP.
 
@@ -209,8 +229,8 @@ buyer License NFTs and SOL purchases are implemented behind `PURCHASE_ENABLED`, 
 - Deployments can briefly interrupt service and run database migrations. There
   is no automatic database rollback. Take a backup before destructive changes.
 - Named volumes persist through updates. Never use `down -v` to update.
-- Images are not automatically pruned, so monitor the 20 GiB disk. Remove old
-  images carefully while preserving any releases you need for rollback.
+- Automatic cleanup applies only to pull deployments. For direct SSM deployments,
+  review `df -h /` and `docker system df` before pulling new images.
 - SSM/GitHub configuration is prepared locally; it is not applied by editing
   these files. The user must run setup and provide server-only credentials.
 

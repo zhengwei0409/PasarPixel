@@ -1,13 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import axios from "axios";
+import { verifySession, type AuthUser } from "../../../../shared/utils/verifySession";
+export type { AuthUser };
 
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || "http://localhost:3001";
-
-export interface AuthUser {
-    userId: number;
-    email: string;
-    roles: string[];
-}
 
 declare global {
     namespace Express {
@@ -25,14 +20,11 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
         return;
     }
 
-    try {
-        const { data } = await axios.get<AuthUser>(`${AUTH_SERVICE_URL}/auth/me`, {
-            headers: { authorization: authHeader },
-        });
-
-        req.user = data;
-        next();
-    } catch {
-        res.status(401).json({ error: "Invalid or expired token" });
+    const result = await verifySession(AUTH_SERVICE_URL, authHeader);
+    if ("status" in result) {
+        res.status(result.status).json({ error: result.error });
+        return;
     }
+    req.user = result.user;
+    next();
 }

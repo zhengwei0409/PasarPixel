@@ -27,11 +27,12 @@ compose=(docker compose --env-file infra/docker/.env.ec2 -f infra/docker/docker-
 site_address=$(docker inspect "$("${compose[@]}" ps -q client)" \
   --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^SITE_ADDRESS=//p')
 for attempt in $(seq 1 30); do
-  if curl --fail --silent --show-error --max-time 10 "https://${site_address}/" >/dev/null; then
+  if curl --fail --silent --show-error --max-time 10 "https://${site_address}/" >/dev/null &&
+     bash infra/ec2/check-api.sh "https://${site_address}/api"; then
     echo "Deployed ${commit_sha} to https://${site_address}"
     exit 0
   fi
   sleep 5
 done
-echo 'Containers started, but the public HTTPS check failed. Check DNS, ports 80/443 and Caddy logs.'
+echo 'Containers started, but public checks failed. Check Caddy, auth-service, main-api and PostgreSQL logs.'
 exit 1

@@ -37,7 +37,7 @@ before(async () => {
     authApp.get('/auth/me', (req, res) => {
         const token = req.get('Authorization');
         if (!['Bearer admin', 'Bearer buyer'].includes(token)) return res.sendStatus(401);
-        res.json({ userId: actorId, roles: [token === 'Bearer admin' ? 'ADMIN' : 'BUYER'] });
+        res.json({ userId: actorId, email: "actor@example.test", roles: [token === 'Bearer admin' ? 'ADMIN' : 'BUYER'] });
     });
     auth = await listen(authApp);
     process.env.AUTH_SERVICE_URL = `http://127.0.0.1:${auth.address().port}`;

@@ -246,3 +246,12 @@ test('a failed old-account request is never retried with a different account', a
     assert.equal(f.requests.length, 1);
     assert.equal(f.session.getAuthUser().sub, '2');
 });
+
+test('session outage leaves seller signed in without replaying uploads or refreshing', async () => {
+    const f = fixture(() => ({ status: 503, data: {} }));
+    f.signIn(token({ roles: ['SELLER'] }));
+    await assert.rejects(f.api.post('/assets', {}));
+    await assert.rejects(f.api.get('/notifications/unread-count'));
+    assert.deepEqual(f.requests.map(request => request.url), ['/assets', '/notifications/unread-count']);
+    assert.ok(f.session.getAuthUser());
+});

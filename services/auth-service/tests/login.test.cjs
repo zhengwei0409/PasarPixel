@@ -9,7 +9,7 @@ function setup({ twoFactor = false, recovery = false, tokenPreference, suspended
     const persisted = [];
     let signedChallenge;
     let timeOffset = 0;
-    const user = { id: 1, email: "buyer@example.com", passwordHash: "hash", sessionVersion: 0, suspendedAt: suspended ? new Date() : null };
+    const user = { id: 1, roles: [], email: "buyer@example.com", passwordHash: "hash", sessionVersion: 0, suspendedAt: suspended ? new Date() : null };
     const twoFactorRecord = { id: 1, isEnabled: true, secret: "secret", failedAttempts: 0, lockedUntil: null };
     const recoveryCode = { id: 1, code: "recovery-hash", isUsed: false };
     const db = {
@@ -95,7 +95,7 @@ function setup({ twoFactor = false, recovery = false, tokenPreference, suspended
         return response;
     }
 
-    return { request, persisted, recoveryCode, user, advanceTime: (ms) => { timeOffset += ms; } };
+    return { request, db, persisted, recoveryCode, user, advanceTime: (ms) => { timeOffset += ms; } };
 }
 
 function assertDuration(record, days, startedAt) {
@@ -229,3 +229,22 @@ for (const tokenPreference of [undefined, false]) {
         assertDuration(persisted[0], 7, startedAt);
     });
 }
+
+test("refresh rejects malformed requests before querying Prisma", async () => {
+    const { request } = setup();
+    for (const body of [undefined, { refreshToken: {} }]) {
+        assert.equal((await request("refreshToken", body)).statusCode, 400);
+    }
+});
+
+test("refresh reports a temporary lookup failure and succeeds on the next attempt", async () => {
+    const { request, db } = setup();
+    const lookup = db.refreshToken.findUnique;
+    db.refreshToken.findUnique = async () => { throw new Error("offline"); };
+    const body = { refreshToken: "existing-token" };
+    const result = await request("refreshToken", body);
+    assert.equal(result.statusCode, 503);
+    assert.match(result.body.error, /try again/i);
+    db.refreshToken.findUnique = lookup;
+    assert.equal((await request("refreshToken", body)).body.accessToken, "access-token");
+});

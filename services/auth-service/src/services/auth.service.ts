@@ -8,6 +8,17 @@ import { ServiceError } from "../../../../shared/utils/serviceError";
 import { prisma as db } from "../lib/prisma";
 import { publishPasswordReset, publishUserRegistered } from "../lib/publisher";
 
+async function readSession<T>(operation: "me" | "refresh", query: () => Promise<T>): Promise<T> {
+    try {
+        return await query();
+    } catch (error) {
+        // Prisma messages can include query arguments, including the refresh token.
+        const code = (error as { code?: unknown } | null)?.code;
+        console.error(`Auth ${operation}: session query failed`, typeof code === "string" && /^P\d{4}$/.test(code) ? code : "unknown");
+        throw new ServiceError(503, { error: "Unable to verify your session. Please try again." });
+    }
+}
+
 export function authService(prisma = db) {
     async function passwordStatus(actorId: number) {
         const user = await prisma.user.findUnique({ where: { id: actorId } });
@@ -297,25 +308,36 @@ export function authService(prisma = db) {
     }
 
     async function refreshToken({ refreshToken }: { refreshToken: string }) {
-        const stored = await prisma.refreshToken.findUnique({ where: { token: refreshToken } });
-
-        if (!stored || stored.revokedAt || stored.expiresAt < new Date()) {
+        const stored = await readSession("refresh", () => prisma.refreshToken.findUnique({
+            where: { token: refreshToken },
+        }));
+        if (!stored || stored.revokedAt || stored.expiresAt <= new Date()) {
             throw new ServiceError(401, { error: "Invalid or expired refresh token" });
         }
 
-        const user = await prisma.user.findUnique({ where: { id: stored.userId } });
+        const user = await readSession("refresh", () => prisma.user.findUnique({
+            where: { id: stored.userId },
+            select: {
+                id: true, email: true, suspendedAt: true, sessionVersion: true,
+                roles: { select: { role: { select: { name: true } } } },
+            },
+        }));
         if (!user || user.suspendedAt || user.sessionVersion !== stored.sessionVersion) {
             throw new ServiceError(401, { error: "Invalid or expired refresh token" });
         }
 
-        const roles = await getUserRoles(user.id);
-        const accessToken = jwt.sign(
-            { sub: user.id, email: user.email, roles, sessionVersion: user.sessionVersion },
-            process.env.JWT_SECRET!,
-            { expiresIn: "15m" }
-        );
-
-        return { accessToken };
+        const roles = user.roles.map(({ role }) => role.name);
+        try {
+            const accessToken = jwt.sign(
+                { sub: user.id, email: user.email, roles, sessionVersion: user.sessionVersion },
+                process.env.JWT_SECRET!,
+                { expiresIn: "15m" }
+            );
+            return { accessToken };
+        } catch {
+            console.error("Auth refresh: JWT signing failed");
+            throw new ServiceError(500, { error: "Unable to renew your session. Please try again." });
+        }
     }
 
     async function logout({ refreshToken }: { refreshToken: string }) {
@@ -426,25 +448,20 @@ export function authService(prisma = db) {
     }
 
     async function me({ userId, sessionVersion }: { userId: number; sessionVersion: number }) {
-        try {
-            const user = await prisma.user.findUnique({
-                where: { id: userId },
-                include: { roles: { include: { role: true } } },
-            });
-            if (!user) {
-                throw new ServiceError(401, { error: "User not found" });
-            }
-            if (user.suspendedAt) {
-                throw new ServiceError(401, { error: ACCOUNT_SUSPENDED_MESSAGE, code: ACCOUNT_SUSPENDED_CODE });
-            }
-            if (user.sessionVersion !== sessionVersion) {
-                throw new ServiceError(401, { error: "Invalid or expired token" });
-            }
-            return { userId: user.id, email: user.email, roles: user.roles.map(({ role }) => role.name) };
-        } catch (error) {
-            if (error instanceof ServiceError) throw error;
-            throw new ServiceError(503, { error: "Unable to verify your session. Please try again." });
+        const user = await readSession("me", () => prisma.user.findUnique({
+            where: { id: userId },
+            include: { roles: { include: { role: true } } },
+        }));
+        if (!user) {
+            throw new ServiceError(401, { error: "User not found" });
         }
+        if (user.suspendedAt) {
+            throw new ServiceError(401, { error: ACCOUNT_SUSPENDED_MESSAGE, code: ACCOUNT_SUSPENDED_CODE });
+        }
+        if (user.sessionVersion !== sessionVersion) {
+            throw new ServiceError(401, { error: "Invalid or expired token" });
+        }
+        return { userId: user.id, email: user.email, roles: user.roles.map(({ role }) => role.name) };
     }
 
     return {
