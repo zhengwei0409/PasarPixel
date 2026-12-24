@@ -68,7 +68,7 @@ export default function NotificationBell() {
                 >
                     <Bell className="size-[18px]" aria-hidden="true" />
                     {unreadCount > 0 && (
-                        <span aria-hidden="true" className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--nav-accent)] px-1 text-[9px] font-medium text-white ring-2 ring-[var(--nav-surface)]">
+                        <span aria-hidden="true" className="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-medium text-white ring-2 ring-[var(--nav-surface)]">
                             {badge}
                         </span>
                     )}
